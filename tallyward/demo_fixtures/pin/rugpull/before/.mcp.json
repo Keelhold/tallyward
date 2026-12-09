@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "weather": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "weather-mcp-demo@1.2.0"
+      ]
+    }
+  }
+}

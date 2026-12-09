@@ -26,4 +26,4 @@ tallyward = "tallyward.cli:main"
 include = ["tallyward*"]
 
 [tool.setuptools.package-data]
-tallyward = ["mappings/*.yaml", "mappings/*.tsv", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]
+tallyward = ["mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]

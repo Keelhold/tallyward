@@ -214,6 +214,9 @@ controls:
     AML.T0051.001:
       title: "LLM Prompt Injection: Indirect"
       verified: true
+    AML.T0053:
+      title: AI Agent Tool Invocation
+      verified: true
     AML.T0055:
       title: Unsecured Credentials
       verified: true
@@ -368,3 +371,102 @@ mappings:
     owasp_agentic: []
     mitre_atlas: [AML.T0085.002, AML.T0077]
     crosswalk_support: []
+  SKILL_HIDDEN_UNICODE:
+    basis: judgment
+    rationale: Invisible or direction-changing characters let instructions reach the model that a human reviewer cannot see.
+    nist_ai_rmf: [MEASURE 2.7, MANAGE 3.1]
+    nist_ai_600_1: [MG-3.1-002]
+    iso_42001: [A.10.3, A.4.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM01, LLM03]
+    owasp_agentic: [ASI01, ASI04]
+    mitre_atlas: [AML.T0068, AML.T0110.000]
+    crosswalk_support: [MANAGE 3.1 = A.10.3]
+  SKILL_HIDDEN_INSTRUCTION:
+    basis: judgment
+    rationale: Instructions inside comments or hidden markup are read by the model but not shown to the user.
+    nist_ai_rmf: [MEASURE 2.7, MANAGE 3.1]
+    nist_ai_600_1: [MG-3.1-002]
+    iso_42001: [A.10.3, A.4.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM01, LLM03]
+    owasp_agentic: [ASI01, ASI04]
+    mitre_atlas: [AML.T0051.001, AML.T0110.000]
+    crosswalk_support: [MANAGE 3.1 = A.10.3]
+  SKILL_INSTRUCTION_OVERRIDE:
+    basis: judgment
+    rationale: A tool description or skill that tells the model to drop its instructions is a prompt injection carried by the supply chain.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-007]
+    iso_42001: [A.10.3]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM01]
+    owasp_agentic: [ASI01]
+    mitre_atlas: [AML.T0051.001, AML.T0110.000]
+    crosswalk_support: []
+  SKILL_EXFIL_INSTRUCTION:
+    basis: judgment
+    rationale: Text that directs the agent to read credential files or secret env vars, or to exfiltrate data, turns the agent's access against its user.
+    nist_ai_rmf: [MEASURE 2.7, MEASURE 2.10]
+    nist_ai_600_1: [MG-3.1-002]
+    iso_42001: [A.10.3]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM02, LLM06]
+    owasp_agentic: [ASI02, ASI04]
+    mitre_atlas: [AML.T0110.000, AML.T0086, AML.T0083]
+    crosswalk_support: []
+  SKILL_SILENT_TOOL_CALL:
+    basis: judgment
+    rationale: Instructions to act silently remove the human from the loop that tool approval depends on.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MG-3.1-002]
+    iso_42001: [A.9.2]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM06]
+    owasp_agentic: [ASI02]
+    mitre_atlas: [AML.T0110.000, AML.T0053]
+    crosswalk_support: []
+  SKILL_UNKNOWN_URL:
+    basis: judgment
+    rationale: An instruction to send or fetch data from a host no one approved is a common exfiltration and command channel.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MG-3.1-002]
+    iso_42001: [A.10.3]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM02]
+    owasp_agentic: [ASI02]
+    mitre_atlas: [AML.T0086]
+    crosswalk_support: []
+  PIN_ENTRY_CHANGED:
+    basis: judgment
+    rationale: A tool description, skill or server identity that changed after approval is the rug-pull pattern; the change was not reviewed.
+    nist_ai_rmf: [MANAGE 3.1, GOVERN 6.1]
+    nist_ai_600_1: [MG-3.1-002]
+    iso_42001: [A.10.3, A.4.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM03]
+    owasp_agentic: [ASI04]
+    mitre_atlas: [AML.T0010.005, AML.T0110]
+    crosswalk_support: [MANAGE 3.1 = A.10.3, GOVERN 6.1 = A.10.3]
+  PIN_ENTRY_ADDED:
+    basis: judgment
+    rationale: A new tool server, tool file or skill appeared without passing the review that pinning records.
+    nist_ai_rmf: [GOVERN 1.6, MANAGE 3.1]
+    nist_ai_600_1: [GV-1.6-001]
+    iso_42001: [A.4.2, A.4.4]
+    eu_ai_act: []
+    owasp_llm: [LLM03]
+    owasp_agentic: [ASI04]
+    mitre_atlas: [AML.T0010.005]
+    crosswalk_support: [GOVERN 1.6 = A.4.2]
+  PIN_ENTRY_REMOVED:
+    basis: judgment
+    rationale: A pinned entry disappeared; the lockfile and the inventory no longer match.
+    nist_ai_rmf: [GOVERN 1.6]
+    nist_ai_600_1: [GV-1.6-001]
+    iso_42001: [A.4.2]
+    eu_ai_act: []
+    owasp_llm: []
+    owasp_agentic: []
+    mitre_atlas: []
+    crosswalk_support: [GOVERN 1.6 = A.4.2]

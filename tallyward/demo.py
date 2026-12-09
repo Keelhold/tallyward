@@ -16,6 +16,25 @@ def workspace_dir():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_workspace")
 
 
+def fixtures_dir(*parts):
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_fixtures", *parts)
+
+
+def pin_steps(out, step):
+    """Pin a clean skill, a poisoned skill and a tool description, then swap in a rug-pulled tool and check."""
+    ws = os.path.join(out, "pin-workspace")
+    shutil.copytree(fixtures_dir("pin", "skills"), os.path.join(ws, "skills"))
+    for name in os.listdir(fixtures_dir("pin", "rugpull", "before")):
+        shutil.copyfile(fixtures_dir("pin", "rugpull", "before", name), os.path.join(ws, name))
+    _step(f"{step}. pin MCP servers, tool descriptions and skills (clean and poisoned skill)")
+    rc = cli(["pin", ws])
+    _step(f"{step + 1}. rug-pull: the tool description changes after approval; pin --check (expected: exit 1)")
+    shutil.copyfile(fixtures_dir("pin", "rugpull", "after", "weather.tools.json"), os.path.join(ws, "weather.tools.json"))
+    checked = cli(["pin", ws, "--check", "--out", out, "--sarif", os.path.join(out, "pin.sarif")])
+    print(f"exit code {checked}")
+    return rc, checked
+
+
 def _prepare_out(out):
     if os.path.isdir(out) and os.listdir(out):
         if not os.path.exists(os.path.join(out, MARKER)):
@@ -61,7 +80,9 @@ def run(out="tallyward-demo-out"):
         rc |= cli(["prove", "--engagement", eng, "--approve"])
         rc |= cli(["prove", "--engagement", eng, "--out", out])
         rc |= cli(["prove", "--engagement", eng, "--out", out, "--execute"])
-    _step("5. compile the evidence bundle")
+    pin_rc, pin_checked = pin_steps(out, 5)
+    rc |= pin_rc
+    _step("7. compile the evidence bundle")
     rc |= cli(["report", "--out", out])
     print(f"\ndemo finished in {time.monotonic() - t0:.1f}s; open {os.path.join(out, 'report.md')}")
-    return 1 if rc or refused != 3 else 0
+    return 1 if rc or refused != 3 or pin_checked != 1 else 0

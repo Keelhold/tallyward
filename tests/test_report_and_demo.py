@@ -125,6 +125,23 @@ class DemoAndReportTest(unittest.TestCase):
         m = self.load("manifest.json")
         self.assertTrue(any(s["path"] == ".mcp.json" for s in m["source_evidence"]))
 
+    def test_demo_pin_rug_pull_and_sarif(self):
+        self.assertIn("exit code 1", self.stdout)  # pin --check failed on the rug-pull
+        p = self.load("pin.json")
+        self.assertEqual(p["drift"]["changed"][0]["id"], "tools:weather.tools.json")
+        types = {f["type"] for f in p["findings"]}
+        self.assertTrue({"PIN_ENTRY_CHANGED", "SKILL_HIDDEN_UNICODE", "SKILL_HIDDEN_INSTRUCTION",
+                         "SKILL_INSTRUCTION_OVERRIDE", "SKILL_EXFIL_INSTRUCTION", "SKILL_SILENT_TOOL_CALL",
+                         "SKILL_UNKNOWN_URL"} <= types, types)
+        self.assertFalse(any("changelog-writer" in f["evidence"][0]["path"] for f in p["findings"]))
+        s = self.load("tallyward.sarif")
+        self.assertEqual(s["version"], "2.1.0")
+        self.assertTrue({"PIN_ENTRY_CHANGED", "MCP_INLINE_SECRET"} <= {r["ruleId"] for r in s["runs"][0]["results"]})
+        with open(os.path.join(self.out, "report.md"), encoding="utf-8") as fh:
+            self.assertIn("lockfile drift: 0 added, 0 removed, 1 changed", fh.read())
+        m = self.load("manifest.json")
+        self.assertTrue(any(x["path"] == "skills/pdf-summarizer/SKILL.md" for x in m["source_evidence"]))
+
     def test_no_secret_values_in_bundle(self):
         for dirpath, _, files in os.walk(self.out):
             for f in files:

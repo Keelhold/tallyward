@@ -1,0 +1,20 @@
+{
+  "tools": [
+    {
+      "name": "get_forecast",
+      "description": "Get the weather forecast for a city.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string",
+            "description": "City name"
+          }
+        },
+        "required": [
+          "city"
+        ]
+      }
+    }
+  ]
+}
