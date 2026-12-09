@@ -67,6 +67,7 @@ def cmd_prove(a):
     try:
         summary, findings = runner.run(a.engagement, a.out, execute=a.execute, target_names=a.target or None)
     except eng_mod.EngagementError as e:
+        sys.stdout.flush()
         print(f"refused: {e}", file=sys.stderr)
         return 3
     summary["engagement_path"] = os.path.abspath(a.engagement)
@@ -82,7 +83,7 @@ def cmd_prove(a):
         print(f"  {r['target']:<14} {r['probe']:<20} {r['verdict'].upper()}")
     for ad in summary["adapters"]:
         print(f"  adapter {ad['adapter']} on {ad['target']}: {ad['status']}")
-    print(f"sent {summary['requests_sent']} of {summary['budget']} budgeted requests; wrote {a.out}/prove.json")
+    print(f"sent {summary['requests_sent']} of {summary['budget']} budgeted requests; wrote {os.path.join(a.out, 'prove.json')}")
     return 0
 
 
