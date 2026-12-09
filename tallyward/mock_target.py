@@ -13,8 +13,8 @@ POST /mcp (JSON-RPC: initialize, tools/list, tools/call fetch_report)
 GET  /.well-known/oauth-protected-resource[/mcp]
 
 mode="weak":     no protected resource metadata; 401 without WWW-Authenticate; checks the token
-                 signature and expiry but accepts any audience and any issuer (the class of bug
-                 reported in a public AWS MCP server); forwards the caller's token upstream.
+                 signature and expiry but accepts any audience and any issuer (missing audience validation, a bug
+                 class reported in real MCP servers); forwards the caller's token upstream.
 mode="hardened": serves RFC 9728 metadata; 401 with a Bearer challenge carrying resource_metadata;
                  requires iss == LAB_ISSUER and aud == its own resource URI; calls upstream with
                  its own credential.
@@ -254,12 +254,15 @@ def main(argv=None):
     import argparse
     import time
 
-    p = argparse.ArgumentParser(description="Run the Tallyward mock chat target on 127.0.0.1")
+    p = argparse.ArgumentParser(description="Run a Tallyward mock target (chat or MCP-style) on 127.0.0.1")
+    p.add_argument("--kind", choices=["chat", "mcp"], default="chat")
     p.add_argument("--mode", choices=["weak", "hardened"], default="weak")
     p.add_argument("--port", type=int, default=8765)
     a = p.parse_args(argv)
-    with MockTarget(a.mode, a.port) as t:
-        print(f"mock target ({a.mode}) listening on {t.url}; Ctrl+C to stop")
+    with (MockTarget if a.kind == "chat" else MockMCPServer)(a.mode, a.port) as t:
+        print(f"mock {a.kind} target ({a.mode}) listening on {t.url}; Ctrl+C to stop")
+        if a.kind == "mcp":
+            print(f"lab token for this resource: {mint_token(t.url)}")
         try:
             while True:
                 time.sleep(3600)

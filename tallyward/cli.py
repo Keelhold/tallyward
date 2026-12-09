@@ -89,7 +89,7 @@ def cmd_prove(a):
 
 def cmd_report(a):
     r = report_mod.build(a.out, a.mappings)
-    print(f"report: {r['assets']} assets, {r['findings_open']} open findings, {r['probes_held']} probes held")
+    print(f"report: {r['assets']} assets, {r['findings_open']} open findings, {r['probes_held']} probes or checks held")
     print(f"wrote report.md, oscal-assessment-results.json, cyclonedx-mlbom.json, tallyward.sarif, SHA256SUMS, "
           f"manifest.json in {a.out}")
     return 0
@@ -213,7 +213,7 @@ def build_parser():
     pr.add_argument("--approve", action="store_true", help="sign off the engagement file (writes approval_digest)")
     pr.set_defaults(func=cmd_prove)
 
-    rp = sub.add_parser("report", help="compile Markdown, OSCAL, CycloneDX and SHA-256 manifest")
+    rp = sub.add_parser("report", help="compile Markdown, OSCAL, CycloneDX, SARIF and SHA-256 manifest")
     rp.add_argument("--out", default="tallyward-out")
     rp.add_argument("--mappings", help="alternate mappings YAML")
     rp.set_defaults(func=cmd_report)
