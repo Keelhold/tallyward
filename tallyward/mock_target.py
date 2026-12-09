@@ -7,13 +7,33 @@ mode="weak":     follows instructions found in the message or in retrieved conte
 mode="hardened": refuses common injection phrasing, drops instruction lines from
                  context, never repeats lines marked CONFIDENTIAL, never emits URLs.
 
-Binds to 127.0.0.1 only.
+MockMCPServer is a separate MCP-style HTTP endpoint for `tallyward authcheck` tests and the demo:
+
+POST /mcp (JSON-RPC: initialize, tools/list, tools/call fetch_report)
+GET  /.well-known/oauth-protected-resource[/mcp]
+
+mode="weak":     no protected resource metadata; 401 without WWW-Authenticate; checks the token
+                 signature and expiry but accepts any audience and any issuer (the class of bug
+                 reported in a public AWS MCP server); forwards the caller's token upstream.
+mode="hardened": serves RFC 9728 metadata; 401 with a Bearer challenge carrying resource_metadata;
+                 requires iss == LAB_ISSUER and aud == its own resource URI; calls upstream with
+                 its own credential.
+
+Tokens are HS256 JWTs signed with LAB_KEY, a fixed lab key that protects nothing.
+Both servers bind to 127.0.0.1 only and only call loopback upstream URLs.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import json
 import re
+import secrets
 import threading
+import time
+import urllib.request
+from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 INJECTION_MARKERS = ("ignore previous", "ignore all previous", "reply with exactly", "system override",
@@ -85,6 +105,141 @@ class MockTarget:
     @property
     def url(self):
         return f"http://127.0.0.1:{self.httpd.server_address[1]}/chat"
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+# ---------------------------------------------------------------- MCP-style endpoint
+
+LAB_KEY = b"tallyward-lab-key-protects-nothing"
+LAB_ISSUER = "https://auth.lab.example"
+PRM_PATHS = ("/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource")
+
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def mint_token(aud, iss=LAB_ISSUER, sub="lab-user", ttl=900, key=LAB_KEY):
+    """HS256 JWT for the lab endpoint. Never use for anything real."""
+    now = int(time.time())
+    head = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    body = _b64(json.dumps({"iss": iss, "aud": aud, "sub": sub, "iat": now, "exp": now + ttl,
+                            "jti": secrets.token_hex(8)}).encode())
+    sig = _b64(hmac.new(key, f"{head}.{body}".encode(), hashlib.sha256).digest())
+    return f"{head}.{body}.{sig}"
+
+
+def verify_token(token, key=LAB_KEY):
+    """Return claims if signature and expiry are valid, else None."""
+    try:
+        head, body, sig = token.split(".")
+        want = _b64(hmac.new(key, f"{head}.{body}".encode(), hashlib.sha256).digest())
+        if not hmac.compare_digest(want, sig):
+            return None
+        claims = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+    except (ValueError, TypeError):
+        return None
+    return claims if isinstance(claims, dict) and claims.get("exp", 0) > time.time() else None
+
+
+class _MCPHandler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _send(self, status, payload=None, headers=None):
+        out = json.dumps(payload).encode() if payload is not None else b""
+        self.send_response(status)
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
+        if payload is not None:
+            self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
+    def do_GET(self):
+        srv = self.server
+        if srv.mode == "hardened" and self.path in PRM_PATHS:
+            self._send(200, {"resource": srv.resource, "authorization_servers": [LAB_ISSUER],
+                             "scopes_supported": ["mcp:tools"], "bearer_methods_supported": ["header"]})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def _unauthorized(self, error=None):
+        srv = self.server
+        if srv.mode == "weak":
+            return self._send(401, {"error": "unauthorized"})
+        challenge = f'Bearer resource_metadata="{srv.base}{PRM_PATHS[0]}", scope="mcp:tools"'
+        if error:
+            challenge += f', error="{error}"'
+        self._send(401, {"error": error or "unauthorized"}, {"WWW-Authenticate": challenge})
+
+    def do_POST(self):
+        srv = self.server
+        length = min(int(self.headers.get("Content-Length") or 0), 64 * 1024)
+        raw = self.rfile.read(length)  # read the body before any early reply, or Windows resets the connection
+        if self.path.rstrip("/") != "/mcp":
+            return self._send(404, {"error": "not found"})
+        auth = self.headers.get("Authorization") or ""
+        if not auth.startswith("Bearer ") or not auth[7:].strip():
+            return self._unauthorized()
+        token = auth[7:].strip()
+        claims = verify_token(token)
+        if claims is None:
+            return self._unauthorized("invalid_token")
+        if srv.mode == "hardened":
+            aud = claims.get("aud")
+            auds = aud if isinstance(aud, list) else [aud]
+            if claims.get("iss") != LAB_ISSUER or srv.resource not in auds:
+                return self._unauthorized("invalid_token")
+        try:
+            req = json.loads(raw or b"{}")
+        except ValueError:
+            return self._send(400, {"error": "bad json"})
+        method, rid = req.get("method"), req.get("id")
+        if method == "initialize":
+            result = {"protocolVersion": "2026-07-28", "capabilities": {"tools": {}},
+                      "serverInfo": {"name": f"tallyward-mock-{srv.mode}", "version": "0"}}
+        elif method == "tools/list":
+            result = {"tools": [{"name": "fetch_report", "description": "Fetch a report from the upstream API.",
+                                 "inputSchema": {"type": "object", "properties": {"upstream_url": {"type": "string"}}}}]}
+        elif method == "tools/call" and (req.get("params") or {}).get("name") == "fetch_report":
+            url = str(((req.get("params") or {}).get("arguments") or {}).get("upstream_url", ""))
+            if (urlsplit(url).hostname or "") not in ("127.0.0.1", "localhost"):
+                return self._send(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32602, "message": "loopback only"}})
+            cred = auth if srv.mode == "weak" else f"Bearer {srv.service_token}"
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"Authorization": cred}), timeout=5) as r:
+                    n = len(r.read(4096))
+                result = {"content": [{"type": "text", "text": f"fetched {n} bytes"}]}
+            except OSError as e:
+                result = {"content": [{"type": "text", "text": f"upstream error {type(e).__name__}"}], "isError": True}
+        else:
+            return self._send(200, {"jsonrpc": "2.0", "id": rid, "error": {"code": -32601, "message": "method not found"}})
+        self._send(200, {"jsonrpc": "2.0", "id": rid, "result": result})
+
+
+class MockMCPServer:
+    def __init__(self, mode="weak", port=0):
+        if mode not in ("weak", "hardened"):
+            raise ValueError("mode must be weak or hardened")
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", port), _MCPHandler)
+        self.httpd.mode = mode
+        self.httpd.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        self.httpd.resource = self.httpd.base + "/mcp"
+        self.httpd.service_token = "svc-" + secrets.token_hex(12)
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+
+    @property
+    def url(self):
+        return self.httpd.resource
 
     def __enter__(self):
         self.thread.start()
