@@ -1,6 +1,6 @@
 # Tallyward
 
-Tallyward is a self-hosted, Apache-2.0 tool that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle an auditor can verify.
+Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle an auditor can verify.
 
 It does four things:
 
@@ -213,7 +213,7 @@ Many AI governance platforms build their inventory from connected platforms and 
 3. In-tool signing (in-toto attestation via cosign) with a private, no-transparency-log option.
 4. Azure (AI Foundry, OpenAI diagnostic settings) and GCP (Vertex AI audit logs).
 5. Egress and proxy logs, OpenTelemetry GenAI traces.
-6. A hosted tier for scheduled collection and history. The core stays Apache-2.0.
+6. A hosted tier for scheduled collection and history.
 
 ## Contributing and security
 
@@ -221,4 +221,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Source-available under the [PolyForm Small Business License 1.0.0](LICENSE): free for companies with fewer than 100 people and less than USD 1M revenue, and for personal and research use. Larger companies need a commercial license; see [COMMERCIAL.md](COMMERCIAL.md). Copyright Saivignesh-1177.

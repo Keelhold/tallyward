@@ -32,4 +32,4 @@ Subclass `Probe` in `tallyward/probes/builtin.py`, plant the canary from `build(
 
 ## Commits and conduct
 
-Write commit messages that say what changed and why. By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are licensed under Apache-2.0.
+Write commit messages that say what changed and why. By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). Contributions are accepted only under the [Contributor License Agreement](CLA.md): write "I agree to the Contributor License Agreement" in your pull request.
