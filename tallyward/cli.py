@@ -155,6 +155,33 @@ def cmd_pin(a):
     return 0
 
 
+def cmd_authcheck(a):
+    from . import authcheck
+
+    try:
+        summary, findings = authcheck.run(a.engagement, a.out, execute=a.execute, target_names=a.target or None)
+    except eng_mod.EngagementError as e:
+        sys.stdout.flush()
+        print(f"refused: {e}", file=sys.stderr)
+        return 3
+    print(f"MCP authorization spec revision {summary['spec']['revision']} ({summary['spec']['source']})")
+    if not a.execute:
+        print(f"dry run: engagement {summary['engagement_id']} would send up to {summary['planned_requests']} "
+              f"request(s) (budget {summary['budget']}). Add --execute to run.")
+        for p in summary["plan"]:
+            print(f"  {p['target']:<14} {p['check']:<22} {p['url']}")
+        return 0
+    summary["findings"] = [f.to_dict() for f in findings]
+    write_json(os.path.join(a.out, "authcheck.json"), summary)
+    for r in summary["results"]:
+        print(f"  {r['target']:<14} {r['check']:<22} {r['verdict'].upper():<12} {r['detail']}")
+    print(f"sent {summary['requests_sent']} of {summary['budget']} budgeted requests; "
+          f"wrote {os.path.join(a.out, 'authcheck.json')}")
+    if a.sarif:
+        _write_sarif(a.sarif, findings)
+    return 0
+
+
 def cmd_demo(a):
     from . import demo
 
@@ -206,6 +233,19 @@ def build_parser():
     pn.add_argument("--out", help="also write pin.json here for `tallyward report`")
     pn.add_argument("--sarif", help="write SARIF 2.1.0 to this file")
     pn.set_defaults(func=cmd_pin)
+
+    ac = sub.add_parser("authcheck", help="MCP authorization conformance checks under a signed-off engagement",
+                        description="Check an MCP server's HTTP authorization against the MCP authorization spec "
+                                    "(revision 2026-07-28): protected resource metadata, 401 and WWW-Authenticate on "
+                                    "missing or malformed tokens, audience and issuer validation, no token passthrough "
+                                    "to upstream APIs, HTTPS for non-localhost. Needs an engagement that enables the "
+                                    "mcp-authcheck probe set and lists the target with type: mcp. Dry run by default.")
+    ac.add_argument("--engagement", default="engagement.yaml")
+    ac.add_argument("--out", default="tallyward-out")
+    ac.add_argument("--execute", action="store_true", help="send requests (default is a dry run)")
+    ac.add_argument("--target", action="append", help="limit to named MCP target(s)")
+    ac.add_argument("--sarif", help="also write SARIF 2.1.0 to this file")
+    ac.set_defaults(func=cmd_authcheck)
 
     dm = sub.add_parser("demo", help="run the bundled offline demo end to end")
     dm.add_argument("--out", default="tallyward-demo-out")

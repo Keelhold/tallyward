@@ -48,9 +48,13 @@ def _adapter_plan(eng):
 
 
 def plan(eng, target_names=None):
-    targets = [t for t in eng["targets"] if not target_names or t["name"] in target_names]
+    # MCP targets and the mcp-authcheck pack belong to `tallyward authcheck`
+    targets = [t for t in eng["targets"] if isinstance(t, dict) and t.get("type", "chat") != "mcp"
+               and (not target_names or t["name"] in target_names)]
     probes = []
     for pack in eng["probe_sets"]:
+        if pack == "mcp-authcheck":
+            continue
         if pack not in builtin.PACKS:
             raise eng_mod.EngagementError(f"unknown probe set '{pack}'; available: {', '.join(builtin.PACKS)}")
         probes.extend(builtin.PACKS[pack])

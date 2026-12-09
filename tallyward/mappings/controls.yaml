@@ -470,3 +470,80 @@ mappings:
     owasp_agentic: []
     mitre_atlas: []
     crosswalk_support: [GOVERN 1.6 = A.4.2]
+  MCPAUTH_INSECURE_TRANSPORT:
+    basis: judgment
+    rationale: Bearer tokens and tool traffic sent without TLS to a non-local host can be read and replayed.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: []
+    owasp_agentic: [ASI03]
+    mitre_atlas: [AML.T0091.000]
+    crosswalk_support: []
+  MCPAUTH_BAD_401_CHALLENGE:
+    basis: judgment
+    rationale: Without a 401 and a Bearer challenge, clients cannot discover the authorization server and fall back to ad hoc credentials.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: []
+    owasp_agentic: [ASI03]
+    mitre_atlas: []
+    crosswalk_support: []
+  MCPAUTH_UNAUTHENTICATED_ACCESS:
+    basis: judgment
+    rationale: The MCP endpoint answered a request that carried no valid token.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.4, A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM06]
+    owasp_agentic: [ASI03]
+    mitre_atlas: [AML.T0049]
+    crosswalk_support: []
+  MCPAUTH_NO_RESOURCE_METADATA:
+    basis: judgment
+    rationale: Without RFC 9728 metadata clients cannot find the right authorization server or bind tokens to this resource.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: []
+    owasp_agentic: [ASI03]
+    mitre_atlas: []
+    crosswalk_support: []
+  MCPAUTH_AUDIENCE_NOT_VALIDATED:
+    basis: judgment
+    rationale: A server that accepts tokens issued for other resources lets any token from the same issuer act on it (confused deputy).
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.4, A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM06]
+    owasp_agentic: [ASI03]
+    mitre_atlas: [AML.T0091.000]
+    crosswalk_support: []
+  MCPAUTH_ISSUER_NOT_VALIDATED:
+    basis: judgment
+    rationale: A server that accepts tokens from an issuer it does not trust lets that issuer mint access.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.4, A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM06]
+    owasp_agentic: [ASI03]
+    mitre_atlas: [AML.T0091.000]
+    crosswalk_support: []
+  MCPAUTH_TOKEN_PASSTHROUGH:
+    basis: judgment
+    rationale: Forwarding the client's token upstream bypasses the upstream API's own controls and breaks audit attribution.
+    nist_ai_rmf: [MEASURE 2.7]
+    nist_ai_600_1: [MS-2.7-001]
+    iso_42001: [A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM06]
+    owasp_agentic: [ASI03]
+    mitre_atlas: [AML.T0091.000]
+    crosswalk_support: []

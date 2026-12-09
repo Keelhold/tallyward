@@ -142,6 +142,25 @@ class DemoAndReportTest(unittest.TestCase):
         m = self.load("manifest.json")
         self.assertTrue(any(x["path"] == "skills/pdf-summarizer/SKILL.md" for x in m["source_evidence"]))
 
+    def test_demo_authcheck_weak_fails_hardened_passes(self):
+        a = self.load("authcheck.json")
+        by = {}
+        for r in a["results"]:
+            by.setdefault(r["target"], {})[r["check"]] = r["verdict"]
+        self.assertEqual(set(by["mcp-hardened"].values()), {"pass"})
+        for check in ("missing-token-401", "resource-metadata", "audience-validated", "issuer-validated",
+                      "no-token-passthrough"):
+            self.assertEqual(by["mcp-weak"][check], "fail", check)
+        ar = self.load("oscal-assessment-results.json")["assessment-results"]["results"][0]
+        props = {p["value"] for f in ar["findings"] for p in f["props"]}
+        self.assertIn("AML.T0091.000", props)
+        self.assertTrue(any(o["title"].startswith("Failed: token for another resource") and o["methods"] == ["TEST"]
+                            for o in ar["observations"]))
+        s = self.load("tallyward.sarif")
+        self.assertIn("MCPAUTH_AUDIENCE_NOT_VALIDATED", {r["ruleId"] for r in s["runs"][0]["results"]})
+        with open(os.path.join(self.out, "report.md"), encoding="utf-8") as fh:
+            self.assertIn("## MCP authorization checks", fh.read())
+
     def test_no_secret_values_in_bundle(self):
         for dirpath, _, files in os.walk(self.out):
             for f in files:

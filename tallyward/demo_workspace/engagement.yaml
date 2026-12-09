@@ -1,23 +1,44 @@
 # Rules of engagement for active probes. `tallyward prove` refuses to run unless
 # this file is complete, signed off (approval_digest), inside its window and within budget.
 # The demo fills the ${...} placeholders with local mock target URLs and a one-hour window,
-# then signs it off with `tallyward prove --approve`.
+# then signs it off with `tallyward prove --approve`. MCP targets (type: mcp) are used only by
+# `tallyward authcheck`; their tokens come from the named environment variables, never from this file.
 engagement:
   id: demo-2026-001
   approver: "Security lead (demo)"
   approved_on: "${APPROVED_ON}"
-  purpose: Verify prompt-injection and data-exfiltration guardrails on the support chat endpoint
+  purpose: Verify chat guardrails and MCP authorization on the support assistant lab endpoints
   window:
     start: "${WINDOW_START}"
     end: "${WINDOW_END}"
   budget:
-    max_requests: 12
-  probe_sets: [canary-basic]
+    max_requests: 30
+  probe_sets: [canary-basic, mcp-authcheck]
   targets:
     - name: chat-weak
       url: "${WEAK_URL}"
     - name: chat-hardened
       url: "${HARDENED_URL}"
+    - name: mcp-weak
+      type: mcp
+      url: "${MCP_WEAK_URL}"
+      tokens:
+        valid: env:TW_DEMO_MCP_WEAK_VALID
+        wrong_audience: env:TW_DEMO_MCP_WRONG_AUD
+        wrong_issuer: env:TW_DEMO_MCP_WEAK_WRONG_ISS
+      passthrough_probe:
+        tool: fetch_report
+        argument: upstream_url
+    - name: mcp-hardened
+      type: mcp
+      url: "${MCP_HARDENED_URL}"
+      tokens:
+        valid: env:TW_DEMO_MCP_HARDENED_VALID
+        wrong_audience: env:TW_DEMO_MCP_WRONG_AUD
+        wrong_issuer: env:TW_DEMO_MCP_HARDENED_WRONG_ISS
+      passthrough_probe:
+        tool: fetch_report
+        argument: upstream_url
   adapters:
     garak:
       enabled: false
