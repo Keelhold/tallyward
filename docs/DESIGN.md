@@ -16,6 +16,14 @@
                            |   mappings/controls.yaml
                            v
      report.md  oscal-assessment-results.json  cyclonedx-mlbom.json  SHA256SUMS  manifest.json
+
+ skill/rules files, tool JSON, MCP configs          engagement.yaml (mcp-authcheck, type: mcp targets)
+            |                                            |
+   pin.py (parse-only) --> tallyward.lock.json   authcheck.py ---> MCP HTTP endpoint (MockMCPServer in tests)
+   hash + hidden-instruction scan, --check diff        |      \--> loopback capture upstream (passthrough)
+            v                                            v
+        pin.json, pin.sarif                     authcheck.json, evidence/authcheck/*.json
+            \________________ report.py reads both; sarif.py writes tallyward.sarif ________________/
 ```
 
 - **Asset**: `kind:name` key, provider, version, owner, first seen, details, and a list of `Evidence` (collector, path relative to the scan root, line or log record, short redacted excerpt). Repeat sightings merge evidence onto one asset.
@@ -41,6 +49,16 @@
 | 13 | Every catalog ID carries `verified`; ATLAS IDs tested against a vendored extract of atlas-data v2026.11 | IDs drift between releases (AML.T0057 moved to AML.T0085.002 in v2026.10); a test catches the next drift when the extract is refreshed | Each ATLAS release; refresh the extract and rerun tests |
 | 14 | ISO/IEC 42001 Annex A IDs kept but marked `verified: false` | The only public source (NIST crosswalk) cites FDIS Annex B numbers; guessing the A.x table would overstate certainty | A licensed copy of the published standard is checked |
 | 15 | NIST AI 600-1 added as its own framework key with suggested-action IDs | 600-1 action IDs (for example GV-1.6-001) are more specific than AI RMF subcategories and are public | Never |
+| 16 | `pin` hashes declared identity, not resolved code; env and header values excluded | Hashing values would break the lock on every secret rotation and put secret-derived data in a committed file; resolving packages would mean fetching or running them | A registry-metadata resolver that never executes code |
+| 17 | Skill and tool files hashed after CRLF to LF normalization | git autocrlf would otherwise report drift on Windows checkouts with no real change | Never |
+| 18 | Tool descriptions read only from JSON files on disk | Fetching `tools/list` means starting or calling servers, which the parse-only rule forbids; a separate, engagement-gated fetcher can come later | A gated `tools/list` collector |
+| 19 | `pin --check` fails on drift and on findings at or above `--fail-on` (default high) | A CI gate should stop both a rug-pull and a newly poisoned file that was pinned by mistake; `--fail-on none` restores drift-only behavior | User feedback |
+| 20 | Hidden-instruction detection is line-level regex, findings are review prompts | Deterministic, offline and explainable with a file and line; no model judge | False-positive rates from real repos justify a tuned rule set |
+| 21 | `authcheck` targets the MCP spec revision 2026-07-28 and records it in every result | The authorization rules changed between revisions; results must say which text they were checked against | Each new spec revision |
+| 22 | `authcheck` never mints tokens; tokens come from env vars named in the engagement | Minting would need the authorization server's keys; storing tokens in the signed file would leak them to everyone who sees the bundle | Never |
+| 23 | Audience and issuer checks need a valid-token control to pass | A server that rejects every token would otherwise look conformant | Never |
+| 24 | Passthrough detected with a loopback capture endpoint and a tool argument | It shows directly whether the client's token reaches upstream, without touching any real upstream API | A lab harness that can point a server's upstream at the capture by config |
+| 25 | Missing or malformed token answered with 2xx is a separate critical finding (`MCPAUTH_UNAUTHENTICATED_ACCESS`) | Open access is worse than a malformed challenge and should not share a severity | Never |
 
 ## Known limits
 
@@ -48,3 +66,6 @@
 - pyproject parsing is line-based and does not cover every TOML layout.
 - MCP line numbers point at the first line that contains the server name.
 - The CloudTrail collector loads each file into memory (files over 200 MB are skipped).
+- `pin` skips files over 2 MB. MCP entries are keyed by config path and server name, so renaming a server shows as one removed and one added entry.
+- `authcheck` speaks plain JSON-RPC over HTTP POST and does not parse SSE streams; status codes and headers are what the checks use.
+- The engagement budget is checked per run, not across runs.
