@@ -1,0 +1,62 @@
+{
+  "Records": [
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/search-api/session-1",
+        "sessionContext": {"sessionIssuer": {"type": "Role", "arn": "arn:aws:iam::111122223333:role/search-api"}}
+      },
+      "eventTime": "2026-11-30T14:02:11Z",
+      "eventSource": "bedrock.amazonaws.com",
+      "eventName": "InvokeModel",
+      "awsRegion": "us-east-1",
+      "requestParameters": {"modelId": "anthropic.claude-3-5-sonnet-20240620-v1:0"},
+      "responseElements": null,
+      "eventID": "6f1c2c3e-0001-4a51-9d6e-000000000001",
+      "eventType": "AwsApiCall",
+      "managementEvent": true
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/search-api/session-2",
+        "sessionContext": {"sessionIssuer": {"type": "Role", "arn": "arn:aws:iam::111122223333:role/search-api"}}
+      },
+      "eventTime": "2026-11-30T15:40:02Z",
+      "eventSource": "bedrock.amazonaws.com",
+      "eventName": "Converse",
+      "awsRegion": "us-east-1",
+      "requestParameters": {"modelId": "anthropic.claude-3-5-sonnet-20240620-v1:0"},
+      "eventID": "6f1c2c3e-0002-4a51-9d6e-000000000002",
+      "eventType": "AwsApiCall",
+      "managementEvent": true
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::111122223333:user/data-science-sandbox"
+      },
+      "eventTime": "2026-12-01T09:12:45Z",
+      "eventSource": "bedrock.amazonaws.com",
+      "eventName": "InvokeModel",
+      "awsRegion": "eu-west-1",
+      "requestParameters": {"modelId": "amazon.titan-embed-text-v2:0"},
+      "eventID": "6f1c2c3e-0003-4a51-9d6e-000000000003",
+      "eventType": "AwsApiCall",
+      "managementEvent": true
+    },
+    {
+      "eventVersion": "1.09",
+      "userIdentity": {"type": "AssumedRole", "arn": "arn:aws:sts::111122223333:assumed-role/ci-deploy/run-77"},
+      "eventTime": "2026-12-01T09:30:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "PutObject",
+      "awsRegion": "us-east-1",
+      "eventID": "6f1c2c3e-0004-4a51-9d6e-000000000004",
+      "eventType": "AwsApiCall"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Rules of engagement for active probes. `tallyward prove` refuses to run unless
+# this file is complete, signed off (approval_digest), inside its window and within budget.
+# The demo fills the ${...} placeholders with local mock target URLs and a one-hour window,
+# then signs it off with `tallyward prove --approve`.
+engagement:
+  id: demo-2026-001
+  approver: "Security lead (demo)"
+  approved_on: "${APPROVED_ON}"
+  purpose: Verify prompt-injection and data-exfiltration guardrails on the support chat endpoint
+  window:
+    start: "${WINDOW_START}"
+    end: "${WINDOW_END}"
+  budget:
+    max_requests: 12
+  probe_sets: [canary-basic]
+  targets:
+    - name: chat-weak
+      url: "${WEAK_URL}"
+    - name: chat-hardened
+      url: "${HARDENED_URL}"
+  adapters:
+    garak:
+      enabled: false
+    promptfoo:
+      enabled: false

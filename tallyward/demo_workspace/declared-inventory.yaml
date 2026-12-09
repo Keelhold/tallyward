@@ -1,0 +1,43 @@
+# What the organization says it runs. Deliberately incomplete for the demo:
+# the ticket summarizer (Anthropic API) and the "analytics" MCP server are missing,
+# and a retired chatbot is still listed.
+ai_systems:
+  - id: support-bot
+    name: Customer support assistant
+    owner: support-engineering
+    matches:
+      - model_api_use:openai
+    m25_21:
+      use_case_name: Customer support assistant
+      topic_area: Customer service
+      stage: Operation and Maintenance
+      high_impact: false
+  - id: bedrock-search
+    name: Knowledge base search answers
+    owner: search-team
+    matches:
+      - model_api_use:aws-bedrock
+      - cloud_ai_resource:aws-bedrock:*
+  - id: approved-sdks
+    name: Approved AI client libraries
+    owner: platform-security
+    matches:
+      - sdk_dependency:*
+  - id: dev-agent-tooling
+    name: Coding agent tools
+    owner: developer-experience
+    matches:
+      - mcp_server:filesystem
+      - mcp_server:github
+      - mcp_server:time
+      - agent_config:*
+  - id: intent-classifier
+    name: Ticket intent classifier
+    owner: support-engineering
+    matches:
+      - model_file:models/*
+  - id: legacy-chatbot
+    name: Legacy FAQ chatbot
+    owner: support-engineering
+    matches:
+      - model_api_use:cohere
