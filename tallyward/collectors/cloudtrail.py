@@ -67,7 +67,7 @@ def _records(data):
                     except ValueError:
                         pass
             return out
-        return []
+        return [data] if "eventSource" in data else []
     if isinstance(data, list):
         return [r for r in data if isinstance(r, dict) and "eventSource" in r]
     return []
