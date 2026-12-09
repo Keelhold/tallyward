@@ -16,6 +16,7 @@ FRAMEWORK_LABEL = {"nist_ai_rmf": "NIST AI RMF", "nist_ai_600_1": "NIST AI 600-1
                    "owasp_llm": "OWASP LLM", "owasp_agentic": "OWASP Agentic", "mitre_atlas": "MITRE ATLAS"}
 OSCAL_VERSION = "1.1.2"
 NS = "urn:tallyward"
+EXTRA_PHASES = ("pin", "authcheck")  # optional phase outputs read from the output directory
 SEV_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 
 
@@ -46,8 +47,14 @@ def collect_results(out_dir):
     if os.path.exists(os.path.join(out_dir, "prove.json")):
         prove = read_json(os.path.join(out_dir, "prove.json"))
         findings += [Finding.from_dict(f) for f in prove.get("findings", [])]
+    extra = {}
+    for name in EXTRA_PHASES:
+        p = os.path.join(out_dir, f"{name}.json")
+        if os.path.exists(p):
+            extra[name] = read_json(p)
+            findings += [Finding.from_dict(f) for f in extra[name].get("findings", [])]
     findings.sort(key=lambda f: (f.status == "pass", SEV_ORDER.get(f.severity, 9), f.type, f.asset_key or ""))
-    return inv, findings, diff, prove
+    return inv, findings, diff, prove, extra
 
 
 # ---------------------------------------------------------------- Markdown
@@ -56,7 +63,8 @@ def _ids(ctrls):
     return "; ".join(f"{FRAMEWORK_LABEL[k]}: {', '.join(v)}" for k, v in ctrls.items() if v) or "none mapped"
 
 
-def markdown(inv, findings, diff, prove, mappings):
+def markdown(inv, findings, diff, prove, mappings, extra=None):
+    extra = extra or {}
     fails = [f for f in findings if f.status == "fail"]
     passes = [f for f in findings if f.status == "pass"]
     kinds = Counter(a.kind for a in inv.assets.values())
@@ -74,6 +82,15 @@ def markdown(inv, findings, diff, prove, mappings):
     if prove:
         L.append(f"- Probe run: engagement `{prove['engagement_id']}`, approver {prove['approver']}, "
                  f"{prove.get('requests_sent', 0)} of {prove['budget']} budgeted requests")
+    if extra.get("pin"):
+        pn, d = extra["pin"], extra["pin"].get("drift")
+        L.append(f"- Agent tool and skill pinning: {pn['entries']} entries ({pn['mode']})"
+                 + (f"; lockfile drift: {len(d['added'])} added, {len(d['removed'])} removed, {len(d['changed'])} changed"
+                    if d else ""))
+    if extra.get("authcheck"):
+        ac = extra["authcheck"]
+        L.append(f"- MCP authorization checks: engagement `{ac['engagement_id']}`, spec revision {ac['spec']['revision']}, "
+                 f"{ac.get('requests_sent', 0)} of {ac['budget']} budgeted requests")
     L += ["", "## Findings", "", "| Severity | Finding | Asset | Controls | Evidence |", "|---|---|---|---|---|"]
     for f in fails:
         ctrls, basis = controls_for(mappings, f.type)
@@ -85,6 +102,13 @@ def markdown(inv, findings, diff, prove, mappings):
             L.append(f"| {r['target']} | {r['probe']} | {r['verdict']} |")
         for a in prove.get("adapters", []):
             L.append(f"\nAdapter {a['adapter']} on {a['target']}: {a['status']}")
+    if extra.get("authcheck", {}).get("results"):
+        ac = extra["authcheck"]
+        L += ["", "## MCP authorization checks", "",
+              f"Spec: MCP authorization, revision {ac['spec']['revision']} ({ac['spec']['source']}).", "",
+              "| Target | Check | Verdict | Detail |", "|---|---|---|---|"]
+        for r in ac["results"]:
+            L.append(f"| {r['target']} | {r['check']} | {r['verdict']} | {r['detail']} |")
     L += ["", "## AI asset inventory", "", "| Kind | Name | Version | Owner | First evidence |", "|---|---|---|---|---|"]
     for a in sorted(inv.assets.values(), key=lambda a: a.key):
         e = a.evidence[0] if a.evidence else None
@@ -119,7 +143,7 @@ def oscal_assessment_results(inv, findings, prove, mappings, evidence_hrefs):
         obs_uuid = str(uuid.uuid4())
         obs = {"uuid": obs_uuid, "title": f.title, "description": f.detail or f.title,
                "props": [_prop("finding-type", f.type), _prop("severity", f.severity), _prop("phase", f.phase)],
-               "methods": ["TEST"] if f.phase == "prove" else ["EXAMINE"],
+               "methods": ["TEST"] if f.phase in ("prove", "authcheck") else ["EXAMINE"],
                "types": ["finding"] if f.status == "fail" else ["control-objective"],
                "collected": now}
         rel_ev = [{"href": e.path, "description": f"{e.source}{' line ' + str(e.line) if e.line else ''}"
@@ -238,12 +262,15 @@ def evidence_files(out_dir):
     return sorted(out)
 
 
-def source_evidence(inv, findings):
-    """Source files referenced by evidence, resolved against the scanned roots."""
+def source_evidence(inv, findings, pin_root=None):
+    """Source files referenced by evidence, resolved against the scanned roots (pin findings: the pinned root)."""
     seen = {}
     for item in list(inv.assets.values()) + findings:
+        if getattr(item, "phase", None) in ("prove", "authcheck"):
+            continue  # evidence paths point into the output directory
+        roots = [pin_root] if getattr(item, "phase", None) == "pin" and pin_root else inv.scanned_roots
         for e in item.evidence:
-            for root in inv.scanned_roots:
+            for root in roots:
                 p = os.path.join(root, e.path) if not os.path.isabs(e.path) else e.path
                 if os.path.isfile(p):
                     seen[e.path] = p
@@ -253,13 +280,15 @@ def source_evidence(inv, findings):
 
 def build(out_dir, mappings_path=None):
     mappings = load_mappings(mappings_path)
-    inv, findings, diff, prove = collect_results(out_dir)
+    from . import sarif
+    inv, findings, diff, prove, extra = collect_results(out_dir)
     eng_src, eng_dst = (prove or {}).get("engagement_path", ""), os.path.join(out_dir, "engagement.yaml")
     if eng_src and os.path.exists(eng_src) and not (os.path.exists(eng_dst) and os.path.samefile(eng_src, eng_dst)):
         import shutil
         shutil.copyfile(eng_src, eng_dst)
     with open(os.path.join(out_dir, "report.md"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(markdown(inv, findings, diff, prove, mappings))
+        fh.write(markdown(inv, findings, diff, prove, mappings, extra))
+    write_json(os.path.join(out_dir, "tallyward.sarif"), sarif.build(findings, mappings))
     write_json(os.path.join(out_dir, "cyclonedx-mlbom.json"), cyclonedx(inv))
     hrefs = [(r, sha256_file(os.path.join(out_dir, r))) for r in evidence_files(out_dir)
              if r.startswith("evidence/") or r == "engagement.yaml"]
@@ -272,7 +301,7 @@ def build(out_dir, mappings_path=None):
     write_json(os.path.join(out_dir, "manifest.json"), {
         "tool": "tallyward", "version": __version__, "generated_at": utcnow(), "algorithm": "SHA-256",
         "bundle_files": [{"path": r, "sha256": d} for d, r in sums],
-        "source_evidence": [{"path": k, "sha256": sha256_file(p)} for k, p in sorted(source_evidence(inv, findings).items())],
+        "source_evidence": [{"path": k, "sha256": sha256_file(p)} for k, p in sorted(source_evidence(inv, findings, (extra.get("pin") or {}).get("root")).items())],
         "signing": "unsigned; see docs/SIGNING.md for cosign sign-blob over SHA256SUMS"})
     return {"findings_open": sum(f.status == "fail" for f in findings),
             "probes_held": sum(f.status == "pass" for f in findings),
