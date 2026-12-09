@@ -13,7 +13,9 @@ def walk(root: str):
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for name in sorted(filenames):
-            yield os.path.join(dirpath, name)
+            path = os.path.join(dirpath, name)
+            if not os.path.islink(path):
+                yield path
 
 
 def read_text(path: str):
