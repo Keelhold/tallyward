@@ -6,7 +6,7 @@ It does three things:
 
 1. **Discover** AI usage from evidence: SDK imports and lockfiles, model files, MCP client configs, agent instruction files, and exported AWS CloudTrail and Bedrock logging configuration.
 2. **Prove** that controls hold with small, canary-based probes, and only when a signed-off engagement file allows it.
-3. **Report** findings mapped to NIST AI RMF, ISO/IEC 42001 Annex A, the EU AI Act, OWASP (LLM Top 10 2025 and Agentic Top 10 2026) and MITRE ATLAS, as Markdown, OSCAL assessment results, a CycloneDX 1.6 ML-BOM and a SHA-256 manifest.
+3. **Report** findings mapped to NIST AI RMF, NIST AI 600-1, ISO/IEC 42001 Annex A, the EU AI Act, OWASP (LLM Top 10 2025 and Agentic Top 10 2026) and MITRE ATLAS, as Markdown, OSCAL assessment results, a CycloneDX 1.6 ML-BOM and a SHA-256 manifest.
 
 Status: v0.1.0, first working slice. Python 3.10+, standard library only, no runtime dependencies.
 
@@ -146,12 +146,13 @@ aws cloudtrail get-event-selectors --trail-name <trail> > trail-event-selectors.
 
 ## Framework mapping caveats
 
-`tallyward/mappings/controls.yaml` maps each finding type to framework identifiers. Read its header before relying on it:
+`tallyward/mappings/controls.yaml` maps each finding type to framework identifiers. Its header records the source URL, version and retrieval date (2026-12-08) for each framework. Read it before relying on the mappings:
 
-- No official crosswalk exists from these finding types to any of these frameworks. **Every mapping is the maintainers' judgment** and is marked `basis: judgment`. Treat it as a starting point for your assessor.
-- Each framework entry records the source URL and version used. Only identifiers and short titles are stored; ISO text is not reproduced.
+- Each identifier and title was checked against the source: MITRE ATLAS atlas-data v2026.11, OWASP LLM Top 10 2025 and Agentic Top 10 2026 on genai.owasp.org, the NIST AI 100-1 and AI 600-1 PDFs, and the EU AI Act text (CELEX 32024R1689). Every ATLAS ID is tested against a vendored extract of that release (`mappings/atlas-techniques-v2026.11.tsv`).
+- **ISO/IEC 42001 Annex A IDs are marked `verified: false`.** The standard is paywalled; the only public source used is NIST's AI RMF to ISO/IEC FDIS 42001 crosswalk, which lists the controls by their Annex B guidance numbers. The report lists unverified IDs.
+- No official crosswalk exists from these finding types to any framework. **Every mapping is the maintainers' judgment** and is marked `basis: judgment`. `crosswalk_support` lists NIST to ISO pairs inside a mapping that the NIST crosswalk also pairs; it does not make the finding-to-control link official.
+- Only identifiers and short titles are stored; ISO text is not reproduced.
 - EU AI Act articles apply only where the system is in scope (for example, Annex III high-risk). The mapping does not decide scope.
-- MITRE ATLAS titles change between releases; IDs are the stable part. Re-check them against the pinned release.
 - Whether an ISO/IEC 42001 auditor accepts OSCAL evidence from a tool like this has not been tested.
 
 ## Output files
@@ -168,7 +169,7 @@ aws cloudtrail get-event-selectors --trail-name <trail> > trail-event-selectors.
 
 ## Related tools
 
-Commercial AI governance platforms, including ServiceNow AI Control Tower, build inventory mostly from connected platforms and declared records; Tallyward focuses on file and log evidence and on probe results, and is meant to run alongside such systems. For deeper red-teaming use garak, PyRIT or promptfoo; for MCP scanning see Cisco MCP Scanner and Snyk Agent Scan (per its documentation the latter starts stdio servers by default; Tallyward never does).
+Many AI governance platforms build their inventory from connected platforms and declared records; Tallyward starts from file and log evidence instead, and is meant to run alongside such systems. For deeper red-teaming use garak, PyRIT or promptfoo; for MCP scanning see Cisco MCP Scanner and Snyk Agent Scan (per its documentation the latter starts stdio servers by default; Tallyward never does).
 
 ## Roadmap
 

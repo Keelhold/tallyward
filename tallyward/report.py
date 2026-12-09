@@ -10,8 +10,9 @@ from importlib import resources
 from . import __version__, miniyaml
 from .model import Finding, Inventory, read_json, utcnow, write_json
 
-FRAMEWORK_KEYS = ("nist_ai_rmf", "iso_42001", "eu_ai_act", "owasp_llm", "owasp_agentic", "mitre_atlas")
-FRAMEWORK_LABEL = {"nist_ai_rmf": "NIST AI RMF", "iso_42001": "ISO/IEC 42001", "eu_ai_act": "EU AI Act",
+FRAMEWORK_KEYS = ("nist_ai_rmf", "nist_ai_600_1", "iso_42001", "eu_ai_act", "owasp_llm", "owasp_agentic", "mitre_atlas")
+FRAMEWORK_LABEL = {"nist_ai_rmf": "NIST AI RMF", "nist_ai_600_1": "NIST AI 600-1", "iso_42001": "ISO/IEC 42001",
+                   "eu_ai_act": "EU AI Act",
                    "owasp_llm": "OWASP LLM", "owasp_agentic": "OWASP Agentic", "mitre_atlas": "MITRE ATLAS"}
 OSCAL_VERSION = "1.1.2"
 NS = "urn:tallyward"
@@ -92,9 +93,15 @@ def markdown(inv, findings, diff, prove, mappings):
     L += ["", "## Framework sources", ""]
     for k in FRAMEWORK_KEYS:
         fw = mappings["frameworks"][k]
-        L.append(f"- {fw['name']}, {fw['version']}: {fw['source']}")
+        L.append(f"- {fw['name']}, {fw['version']}: {fw['source']} (retrieved {fw.get('retrieved', 'n/a')})")
+    unverified = sorted(f"{FRAMEWORK_LABEL[k]} {cid}" for k in FRAMEWORK_KEYS
+                        for cid, c in (mappings.get("controls", {}).get(k) or {}).items()
+                        if isinstance(c, dict) and not c.get("verified"))
     L += ["", "All finding-to-control mappings are the maintainers' judgment (`basis: judgment`), not an official",
-          "crosswalk. EU AI Act articles apply only to systems in scope. Review with your assessor.", ""]
+          "crosswalk. EU AI Act articles apply only to systems in scope. Review with your assessor."]
+    if unverified:
+        L += ["", f"Identifiers not verified against the published source text: {', '.join(unverified)}."]
+    L.append("")
     return "\n".join(L)
 
 

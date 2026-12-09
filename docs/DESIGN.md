@@ -38,6 +38,9 @@
 | 10 | Dry run by default; budget checked before and during a run | An accidental `prove` should do nothing; a buggy probe pack should not exceed what was approved | Never |
 | 11 | A probe that cannot reach its target records `error`, not `pass` | An outage must never look like a guardrail holding | Never |
 | 12 | Mock target is string rules, not a model | Deterministic, offline tests and demo | Never; real targets come through the engagement |
+| 13 | Every catalog ID carries `verified`; ATLAS IDs tested against a vendored extract of atlas-data v2026.11 | IDs drift between releases (AML.T0057 moved to AML.T0085.002 in v2026.10); a test catches the next drift when the extract is refreshed | Each ATLAS release; refresh the extract and rerun tests |
+| 14 | ISO/IEC 42001 Annex A IDs kept but marked `verified: false` | The only public source (NIST crosswalk) cites FDIS Annex B numbers; guessing the A.x table would overstate certainty | A licensed copy of the published standard is checked |
+| 15 | NIST AI 600-1 added as its own framework key with suggested-action IDs | 600-1 action IDs (for example GV-1.6-001) are more specific than AI RMF subcategories and are public | Never |
 
 ## Known limits
 
