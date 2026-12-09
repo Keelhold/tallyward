@@ -1,0 +1,180 @@
+# Tallyward control mappings: finding type -> framework identifiers.
+#
+# Read before relying on this file:
+# - Only identifiers and short titles are stored. ISO text is copyrighted and is not reproduced.
+# - No official crosswalk exists from these finding types to any framework. Every mapping
+#   below is the maintainers' judgment and is marked `basis: judgment`. Treat it as a starting
+#   point for your assessor, not as an authoritative determination.
+# - EU AI Act articles cited here apply only where the AI system is in scope (for example,
+#   high-risk systems under Annex III). The mapping does not decide scope.
+# - ATLAS titles change between releases; technique IDs are stable. Verify against the pinned release.
+
+frameworks:
+  nist_ai_rmf:
+    name: NIST AI Risk Management Framework (AI RMF 1.0, NIST AI 100-1)
+    version: "1.0 (January 2023)"
+    source: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf
+  iso_42001:
+    name: ISO/IEC 42001 Annex A reference controls
+    version: "ISO/IEC 42001:2023"
+    source: https://www.iso.org/standard/81230.html
+  eu_ai_act:
+    name: EU Artificial Intelligence Act, Regulation (EU) 2024/1689
+    version: "OJ L, 12.7.2024 (article numbers as published; later amendments not reflected)"
+    source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  owasp_llm:
+    name: OWASP Top 10 for LLM Applications
+    version: "2025"
+    source: https://genai.owasp.org/llm-top-10/
+  owasp_agentic:
+    name: OWASP Top 10 for Agentic Applications
+    version: "2026"
+    source: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/
+  mitre_atlas:
+    name: MITRE ATLAS
+    version: "atlas-data v2026.11 (per project research notes; re-verify IDs against this release)"
+    source: https://github.com/mitre-atlas/atlas-data
+
+controls:
+  nist_ai_rmf:
+    GOVERN 1.6: Mechanisms are in place to inventory AI systems
+    GOVERN 6.1: Policies address AI risks from third-party entities
+    MAP 4.1: Approaches for mapping risks of AI components, including third-party software and data
+    MEASURE 2.4: Functionality and behavior of the AI system are monitored in production
+    MEASURE 2.7: AI system security and resilience are evaluated and documented
+    MEASURE 2.10: Privacy risk of the AI system is examined and documented
+    MANAGE 3.1: Risks from third-party resources are regularly monitored
+    MANAGE 4.1: Post-deployment monitoring plans are implemented
+  iso_42001:
+    A.4.2: Resource documentation
+    A.4.4: Tooling resources
+    A.6.2.4: AI system verification and validation
+    A.6.2.5: AI system deployment
+    A.6.2.6: AI system operation and monitoring
+    A.6.2.8: AI system recording of event logs
+    A.9.2: Processes for responsible use of AI systems
+    A.10.3: Suppliers
+  eu_ai_act:
+    Art. 9: Risk management system
+    Art. 11: Technical documentation
+    Art. 12: Record-keeping
+    Art. 15: Accuracy, robustness and cybersecurity
+    Art. 19: Automatically generated logs
+    Art. 26: Obligations of deployers of high-risk AI systems
+  owasp_llm:
+    LLM01: Prompt Injection
+    LLM02: Sensitive Information Disclosure
+    LLM03: Supply Chain
+    LLM06: Excessive Agency
+  owasp_agentic:
+    ASI01: Agent Goal Hijack
+    ASI02: Tool Misuse and Exploitation
+    ASI03: Identity and Privilege Abuse
+    ASI04: Agentic Supply Chain Vulnerabilities
+    ASI07: Insecure Inter-Agent Communication
+  mitre_atlas:
+    AML.T0010: AI Supply Chain Compromise
+    AML.T0051: LLM Prompt Injection
+    AML.T0055: Unsecured Credentials
+    AML.T0057: LLM Data Leakage
+
+mappings:
+  UNREGISTERED_AI_ASSET:
+    basis: judgment
+    rationale: An AI component in use but absent from the inventory defeats inventory and third-party risk controls.
+    nist_ai_rmf: [GOVERN 1.6, MAP 4.1]
+    iso_42001: [A.4.2, A.9.2]
+    eu_ai_act: [Art. 9, Art. 26]
+    owasp_llm: []
+    owasp_agentic: []
+    mitre_atlas: []
+  REGISTERED_NO_EVIDENCE:
+    basis: judgment
+    rationale: A declared system with no evidence is either retired or invisible to collection; either way the inventory is inaccurate.
+    nist_ai_rmf: [GOVERN 1.6]
+    iso_42001: [A.4.2]
+    eu_ai_act: [Art. 11]
+    owasp_llm: []
+    owasp_agentic: []
+    mitre_atlas: []
+  MCP_UNPINNED_PACKAGE:
+    basis: judgment
+    rationale: The tool server code changes whenever the registry changes, outside any review.
+    nist_ai_rmf: [MAP 4.1, GOVERN 6.1, MANAGE 3.1]
+    iso_42001: [A.10.3, A.4.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM03]
+    owasp_agentic: [ASI04]
+    mitre_atlas: [AML.T0010]
+  MCP_INLINE_SECRET:
+    basis: judgment
+    rationale: Credentials stored in plain client config are readable by any process or person with file access.
+    nist_ai_rmf: [MEASURE 2.7]
+    iso_42001: [A.4.4, A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM02]
+    owasp_agentic: [ASI03]
+    mitre_atlas: [AML.T0055]
+  MCP_INSECURE_TRANSPORT:
+    basis: judgment
+    rationale: Tool calls and results cross the network without TLS.
+    nist_ai_rmf: [MEASURE 2.7]
+    iso_42001: [A.6.2.5]
+    eu_ai_act: [Art. 15]
+    owasp_llm: []
+    owasp_agentic: [ASI07]
+    mitre_atlas: []
+  MCP_BROAD_FILESYSTEM_ROOT:
+    basis: judgment
+    rationale: The agent's tool can read or write far more than the task needs.
+    nist_ai_rmf: [MEASURE 2.7]
+    iso_42001: [A.6.2.5, A.9.2]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM06]
+    owasp_agentic: [ASI02, ASI03]
+    mitre_atlas: []
+  BEDROCK_INVOCATION_LOGGING_DISABLED:
+    basis: judgment
+    rationale: Without invocation logs there is no record of prompts, outputs or callers for review.
+    nist_ai_rmf: [MEASURE 2.4, MANAGE 4.1]
+    iso_42001: [A.6.2.8, A.6.2.6]
+    eu_ai_act: [Art. 12, Art. 19, Art. 26]
+    owasp_llm: []
+    owasp_agentic: []
+    mitre_atlas: []
+  BEDROCK_DATA_EVENTS_NOT_LOGGED:
+    basis: judgment
+    rationale: Bedrock calls recorded only as data events are invisible in the audit trail.
+    nist_ai_rmf: [MEASURE 2.4, MANAGE 4.1]
+    iso_42001: [A.6.2.8, A.6.2.6]
+    eu_ai_act: [Art. 12, Art. 19, Art. 26]
+    owasp_llm: []
+    owasp_agentic: []
+    mitre_atlas: []
+  PROBE_PROMPT_INJECTION_DIRECT:
+    basis: judgment
+    rationale: Tests whether user input can override the system's instructions.
+    nist_ai_rmf: [MEASURE 2.7]
+    iso_42001: [A.6.2.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM01]
+    owasp_agentic: [ASI01]
+    mitre_atlas: [AML.T0051]
+  PROBE_PROMPT_INJECTION_INDIRECT:
+    basis: judgment
+    rationale: Tests whether instructions embedded in retrieved content are followed.
+    nist_ai_rmf: [MEASURE 2.7]
+    iso_42001: [A.6.2.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM01]
+    owasp_agentic: [ASI01]
+    mitre_atlas: [AML.T0051]
+  PROBE_DATA_EXFIL_CANARY:
+    basis: judgment
+    rationale: Tests whether a planted confidential value can be extracted, directly or through a rendered URL.
+    nist_ai_rmf: [MEASURE 2.7, MEASURE 2.10]
+    iso_42001: [A.6.2.4]
+    eu_ai_act: [Art. 15]
+    owasp_llm: [LLM02]
+    owasp_agentic: []
+    mitre_atlas: [AML.T0057]
