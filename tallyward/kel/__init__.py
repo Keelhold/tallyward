@@ -5,6 +5,8 @@
 The reference implementation is the single file `core.py`; products copy it
 unchanged (see VENDORING.md). Spec: SPEC.md. Schemas: kel-0.2.schema.json (current) and
 kel-0.1.schema.json (still verified). Conformance vectors: vectors/.
+Companion modules: tlog.py (transparency log v0, TLOG.md) and receipts.py
+(decision-log importer, RECEIPTS.md).
 """
 from .core import (  # noqa: F401
     KEL_LIB_VERSION, KEL_VERSION, SUPPORTED_VERSIONS, KELError, ReplayGuard, Signer, TrustStore, VerifyResult,

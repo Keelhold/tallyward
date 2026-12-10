@@ -1,0 +1,10 @@
+{
+  "_note": "SYNTHETIC fixture written by hand from the response shapes in Vanta's developer docs (2026-12-10). Not recorded from a real Vanta tenant. Tokens are fake.",
+  "token_ok": {"access_token": "synthetic-access-token-1", "token_type": "Bearer", "expires_in": 3600},
+  "token_ok_2": {"access_token": "synthetic-access-token-2", "token_type": "Bearer", "expires_in": 3600},
+  "token_code_ok": {"access_token": "synthetic-access-token-code", "refresh_token": "synthetic-refresh-1", "token_type": "Bearer", "expires_in": 3600},
+  "token_refresh_ok": {"access_token": "synthetic-access-token-refreshed", "refresh_token": "synthetic-refresh-2", "token_type": "Bearer", "expires_in": 3600},
+  "token_error": {"error": "invalid_client"},
+  "put_ok": {"results": {"accepted": 3, "rejected": 0}},
+  "rate_limited": {"error": "rate_limited"}
+}

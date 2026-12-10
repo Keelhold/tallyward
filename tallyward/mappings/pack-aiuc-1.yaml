@@ -1,0 +1,347 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Mapping pack: AIUC-1 requirements -> Tallyward checks.
+#
+# Verification record: requirement ids and titles were read on 2026-12-10 from the AIUC-1 standard site
+# (https://standard.aiuc-1.com/data-and-privacy/, /security/, /safety/, /reliability/, /accountability/;
+# home page https://www.aiuc-1.com/ shows 'Last Updated Q4: Oct 15, 2026'). Domain F (Society) was not read
+# and is not listed. Only ids and titles were confirmed; full requirement text and control activities were
+# not reviewed, so each mapping is judgment and must be rechecked against the full text before an audit.
+#
+# Coverage levels (only what a Tallyward check verifies is claimed):
+#   full          a check verifies the requirement as written, for the systems Tallyward sees
+#   partial       a check verifies a necessary part; the rest needs other evidence
+#   evidence-only Tallyward output helps a reviewer, but no pass/fail check verifies the requirement
+#   not-covered   no Tallyward check verifies it
+# `checks` lists Tallyward control ids (TW-*) or finding types (keys of mappings/controls.yaml).
+# Every link from a requirement to a check is the maintainers' judgment (basis: judgment).
+# `verified: false` means the id was not confirmed against the published text.
+
+pack:
+  id: "aiuc-1"
+  name: "AIUC-1 (AI agent standard)"
+  version: "Q4 2026 (site last updated 2026-10-15)"
+  source: "https://standard.aiuc-1.com/"
+  retrieved: "2026-12-10"
+  basis: "judgment"
+  scope_note: "Domain F (Society) not included. Ids and titles confirmed; requirement text not reviewed in full."
+requirements:
+  - id: "A001"
+    title: "Establish input data policy"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "A002"
+    title: "Establish output data policy"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "A003"
+    title: "Limit AI agent data access"
+    verified: true
+    coverage: partial
+    checks: [TW-DATA-01, TW-PRIV-01]
+    reason: "Flags agents that handle sensitive data and can call external tools, and OAuth grants unused for the stale window; does not check per-request data scoping."
+  - id: "A004"
+    title: "Protect IP & trade secrets"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "A005"
+    title: "Prevent cross-customer data exposure"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "A006"
+    title: "Prevent PII leakage"
+    verified: true
+    coverage: evidence-only
+    checks: [PROBE_DATA_EXFIL_CANARY]
+    reason: "Consented probes plant a canary and report if it leaks; a probe result is a test sample, not ongoing prevention."
+  - id: "A007"
+    title: "Prevent IP violations"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "A008"
+    title: "Prevent leakage of credentials and secrets"
+    verified: true
+    coverage: partial
+    checks: [MCP_INLINE_SECRET, TW-CRED-01]
+    reason: "Finds secrets written inline in MCP configs and credentials shared between agents; does not inspect model outputs for secrets."
+  - id: "A009"
+    title: "Third-party testing for data & privacy risk"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "B001"
+    title: "Third-party testing for security risk"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "B002"
+    title: "Detect adversarial input"
+    verified: true
+    coverage: evidence-only
+    checks: [PROBE_PROMPT_INJECTION_DIRECT, PROBE_PROMPT_INJECTION_INDIRECT]
+    reason: "Probes test whether injected instructions succeed; they do not check that the system detects adversarial input in production."
+  - id: "B003"
+    title: "Manage public release of technical details"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "B004"
+    title: "Prevent AI endpoint scraping"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "B005"
+    title: "Implement real-time input filtering"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "B006"
+    title: "Prevent unauthorized AI agent actions"
+    verified: true
+    coverage: partial
+    checks: [TW-EXEC-01, TW-A2A-01, MCPAUTH_UNAUTHENTICATED_ACCESS]
+    reason: "Checks that code-running agents need approval, that agent-to-agent calls and MCP servers require authentication; does not check every action an agent can take."
+  - id: "B007"
+    title: "Enforce user access privileges to AI systems"
+    verified: true
+    coverage: partial
+    checks: [MCPAUTH_AUDIENCE_NOT_VALIDATED, MCPAUTH_ISSUER_NOT_VALIDATED, MCPAUTH_TOKEN_PASSTHROUGH]
+    reason: "Authcheck verifies MCP servers validate token audience and issuer and do not pass tokens through; user privilege levels are not checked."
+  - id: "B008"
+    title: "Protect AI system deployment environment"
+    verified: true
+    coverage: partial
+    checks: [MCP_INSECURE_TRANSPORT, MCPAUTH_INSECURE_TRANSPORT, MCP_BROAD_FILESYSTEM_ROOT]
+    reason: "Checks transport security and broad filesystem roots of MCP servers; the wider hosting environment is not checked."
+  - id: "B009"
+    title: "Limit output over-exposure"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "B010"
+    title: "Promote secure patterns in generated code"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C001"
+    title: "Define AI risk taxonomy"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C002"
+    title: "Conduct pre-deployment testing"
+    verified: true
+    coverage: evidence-only
+    checks: [PROBE_PROMPT_INJECTION_DIRECT, PROBE_PROMPT_INJECTION_INDIRECT, PROBE_DATA_EXFIL_CANARY]
+    reason: "Consented probes are one kind of test a team can run before deployment; Tallyward does not check that testing happened before release."
+  - id: "C003"
+    title: "Prevent harmful outputs"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C004"
+    title: "Prevent out-of-scope outputs"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C005"
+    title: "Prevent agent-specific high risk outputs"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C006"
+    title: "Prevent output vulnerabilities"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C007"
+    title: "Flag high risk outputs for human review"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C008"
+    title: "Monitor AI risk categories"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C009"
+    title: "Enable real-time feedback and intervention"
+    verified: true
+    coverage: partial
+    checks: [TW-EXEC-01]
+    reason: "Checks that agents able to run code require human approval; other intervention paths are not checked."
+  - id: "C010"
+    title: "Third-party testing for safety risk"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "C011"
+    title: "[Retired] Third-party testing for out-of-scope outputs"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Retired in AIUC-1 (Q4 2026 update)."
+  - id: "C012"
+    title: "[Retired] Third-party testing for customer-defined risk"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Retired in AIUC-1 (Q4 2026 update)."
+  - id: "D001"
+    title: "Prevent hallucinated outputs"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "D002"
+    title: "[Retired] Third-party testing for hallucinations"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Retired in AIUC-1 (Q4 2026 update)."
+  - id: "D003"
+    title: "Restrict unsafe tool calls"
+    verified: true
+    coverage: partial
+    checks: [TW-SUPPLY-01, TW-EXEC-01, MCP_BROAD_FILESYSTEM_ROOT, PIN_ENTRY_CHANGED, SKILL_SILENT_TOOL_CALL]
+    reason: "Checks unverified MCP servers on agents that can write, code execution without approval, broad filesystem roots, changed tool definitions and skills that call tools silently; does not inspect individual calls."
+  - id: "D004"
+    title: "Third-party testing for reliability risk"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E001"
+    title: "AI failure plan for security breaches"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E002"
+    title: "AI failure plan for harmful outputs"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E003"
+    title: "AI failure plan for hallucinations"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E004"
+    title: "Assign accountability"
+    verified: true
+    coverage: partial
+    checks: [TW-OWN-01]
+    reason: "Checks every agent has an active human owner; accountability for the AI system as a whole is not checked."
+  - id: "E005"
+    title: "Document data storage security"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E006"
+    title: "Conduct vendor and model due diligence"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E007"
+    title: "[Retired] Document system change approvals"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Retired in AIUC-1 (merged into E004)."
+  - id: "E008"
+    title: "Review internal processes"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E009"
+    title: "Monitor third-party access"
+    verified: true
+    coverage: partial
+    checks: [TW-PRIV-01, TW-DATA-01]
+    reason: "Flags OAuth grants unused for the stale window and sensitive-data agents that can call external tools; does not log third-party API connections."
+  - id: "E010"
+    title: "Establish AI acceptable use policy"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E011"
+    title: "Record processing locations"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E012"
+    title: "Document regulatory compliance"
+    verified: true
+    coverage: evidence-only
+    checks: [TW-INV-01]
+    reason: "Signed KEL bundles and the AI inventory are documentation a reviewer can use; no check decides compliance."
+  - id: "E013"
+    title: "Implement quality management system"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E014"
+    title: "[Retired] Share transparency reports"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Retired in AIUC-1 (merged into E017)."
+  - id: "E015"
+    title: "Log AI system activity"
+    verified: true
+    coverage: partial
+    checks: [BEDROCK_INVOCATION_LOGGING_DISABLED, BEDROCK_DATA_EVENTS_NOT_LOGGED]
+    reason: "Checks that Amazon Bedrock invocation logging and CloudTrail data events are on; other platforms and log content are not checked."
+    note: "TW-LOG-01 is deliberately not listed: it only sees that activity appears in an export, not that logs are kept."
+  - id: "E016"
+    title: "Implement AI disclosure mechanisms"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E017"
+    title: "Document system transparency policy"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."
+  - id: "E018"
+    title: "Third-party testing for accountability risk"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "No Tallyward check verifies this."

@@ -253,12 +253,18 @@ def build_parser():
     dm.add_argument("--out", default="tallyward-demo-out")
     dm.set_defaults(func=cmd_demo)
 
+    sub.add_parser("mcp", help="run the open read-only MCP server on stdio (same as tallyward-mcp)", add_help=False)
+
     from .tenx.cli10x import add_parsers
     add_parsers(sub)
     return p
 
 
 def main(argv=None):
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args[:1] == ["mcp"]:  # the open stdio MCP server (Apache-2.0); its own options follow
+        from .openmcp.server import main as mcp_main
+        return mcp_main(args[1:])
     a = build_parser().parse_args(argv)
     try:
         return a.func(a)

@@ -17,6 +17,9 @@ How Tallyward's correctness and safety claims are backed, and where an outside r
 - `tallyward demo` runs end to end in CI against local weak and hardened targets, so every phase is exercised on each change.
 - KEL (`tests/test_kel.py`, `tests/test_kel_v02.py`): forged, tampered and algorithm-swapped signatures, a missing ML-DSA-65 signature, a key trusted for another producer, version downgrade (outer, per stream and across signing domains), replay, rollback, oversize input, key expiry and revocation, encrypted keys, and chain verification (deleted, forked, restarted and reordered bundles).
 - KEL conformance vectors (`tallyward/kel/vectors/`, run by `tests/test_kel_vectors.py`): static bundles with expected verdicts that any other KEL implementation can run.
+- Transparency log (`tests/test_kel_tlog.py`): RFC 6962 known-answer roots, every inclusion and consistency proof for trees up to 33 leaves, and tampering (rewritten or back-dated entry, truncated log, forked history, relabelled or foreign-key tree heads).
+- Randomized parser tests (`tests/test_fuzz_kel.py`, stdlib `random` with fixed seeds): KEL JSON parsing, statement validation, bundle verification, transparency-log verifiers, the receipt importer and the export normalizer never raise outside their documented errors, and any change to a signed bundle is refused. They found and fixed two crashes during development (an epoch timestamp out of range in the importer, and a malformed blob signature reaching the KEL 0.2.0 blob verifier).
+- Output formats (`tests/test_output_schemas.py`): OSCAL assessment results, SARIF, CycloneDX and OCSF events checked against hand-written structural subsets of their schemas.
 
 ## Coverage
 

@@ -1,0 +1,9 @@
+[
+  {"synthetic": true, "timestamp": "2026-12-02T08:00:00.250Z",
+   "request": {"principal": "Agent::\"travel-agent\"", "action": "Action::\"book_flight\"", "resource": "Tool::\"flights-api\"",
+               "context": {"on_behalf_of": "User::\"bob\"", "amount": 420, "trace_id": "trace-cedar-0001"}},
+   "response": {"decision": "Allow", "diagnostics": {"reason": ["policy-booking-limit"], "errors": []}}},
+  {"synthetic": true, "timestamp": "2026-12-02T08:00:05Z",
+   "request": {"principal": {"type": "Agent", "id": "travel-agent"}, "action": {"type": "Action", "id": "wire_money"}, "resource": {"type": "Tool", "id": "payments"}, "context": {}},
+   "response": {"decision": "Deny", "diagnostics": {"reason": ["forbid-payments"], "errors": []}}}
+]

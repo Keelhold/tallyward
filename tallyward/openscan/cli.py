@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from .. import __version__
@@ -29,6 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--fail-on", default="none", choices=("none", "low", "medium", "high", "critical"),
                     help="exit 1 if a control fails with this severity or higher (for CI); default: never")
+    ap.add_argument("--sarif", metavar="PATH", help="also write the failing controls as SARIF 2.1.0 (GitHub code scanning)")
     ap.add_argument("--restart-chain", action="store_true",
                     help="start a new evidence chain on purpose when evidence-chain.json is missing")
     a = ap.parse_args(argv)
@@ -38,6 +40,16 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as exc:  # KELError is a ValueError
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    if a.sarif:
+        from . import exports, sarif
+        sources = {}
+        for f in scan.collect(a.paths):
+            sources.setdefault(exports.load_export(f)["platform"], f)
+        os.makedirs(os.path.dirname(os.path.abspath(a.sarif)), exist_ok=True)
+        with open(a.sarif, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(sarif.build(s["controls"], sources), fh, indent=2)
+            fh.write("\n")
+        s["sarif"] = a.sarif
     gate = checks.at_or_above(s["controls"], a.fail_on)
     s["fail_on"] = {"threshold": a.fail_on, "failed": [r["control"] for r in gate]}
     if a.json:
@@ -46,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{s['assets']} AI assets ({', '.join(f'{k} {v}' for k, v in s['by_kind'].items())})")
     for c in s["controls"]:
         print(f"  {c['control']:<12} {c['result']:<5} {c['severity']:<8} {c['summary']}")
-    print(f"wrote aibom.json, controls.json, evidence/ in {a.out}"
+    print(f"wrote aibom.json, controls.json, evidence/ in {a.out}" + (f"; SARIF {a.sarif}" if a.sarif else "")
           + (f"; signed bundle {s['bundle']}" if s["bundle"] else " (unsigned: add --keys to sign)"))
     if gate:
         print(f"--fail-on {a.fail_on}: {len(gate)} control(s) failed at or above {a.fail_on}: "

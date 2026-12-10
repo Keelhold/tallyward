@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Notes pack: AICPA Technical Questions and Answers section 9561, 'SOC Examinations: Effect of the Service
+# Organization's Use of AI on SOC 1 and SOC 2 Examinations' (AICPA listing dated 2026-09-11; nonauthoritative).
+#
+# Verification record: the section number, title and scope (SOC 1 under AT-C 320, SOC 2 under AT-C 205) were
+# confirmed on 2026-12-10 from the AICPA download page
+# (https://www.aicpa-cima.com/resources/download/tqa-section-9561-soc-examinations-effect-of-the-service-organizations-use-of-ai-on-soc1-and-soc2-examinations).
+# The PDF itself was NOT read (download needs an account). The topics below come from a secondary summary
+# (https://schneiderdowns.com/our-thoughts-on/ai-in-soc-examinations-what-the-aicpas-new-tqa-section-9561-means-for-service-organizations/),
+# so they use topic keys, not question numbers, and every entry is verified: false. Replace them with the
+# question numbers (9561.xx) after reading the PDF.
+#
+# Coverage levels (only what a Tallyward check verifies is claimed):
+#   full          a check verifies the requirement as written, for the systems Tallyward sees
+#   partial       a check verifies a necessary part; the rest needs other evidence
+#   evidence-only Tallyward output helps a reviewer, but no pass/fail check verifies the requirement
+#   not-covered   no Tallyward check verifies it
+# `checks` lists Tallyward control ids (TW-*) or finding types (keys of mappings/controls.yaml).
+# Every link from a requirement to a check is the maintainers' judgment (basis: judgment).
+# `verified: false` means the id was not confirmed against the published text.
+
+pack:
+  id: "aicpa-tqa-9561"
+  name: "AICPA TQA section 9561: AI in SOC 1 and SOC 2 examinations (notes)"
+  version: "AICPA listing dated 2026-09-11 (PDF not read)"
+  source: "https://www.aicpa-cima.com/resources/download/tqa-section-9561-soc-examinations-effect-of-the-service-organizations-use-of-ai-on-soc1-and-soc2-examinations"
+  retrieved: "2026-12-10"
+  basis: "judgment"
+  scope_note: "Notes for auditors, not a control set. Question numbers unverified against published text."
+requirements:
+  - id: "9561/scoping"
+    title: "AI is in scope of a SOC examination only where it affects the services, system, risks and controls already in scope"
+    verified: false
+    coverage: evidence-only
+    checks: [TW-INV-01]
+    reason: "The AI inventory (AI-BOM) shows which AI assets exist on connected platforms, which helps scoping; no check decides scope."
+    note: "unverified against published text; topic from a secondary summary, question number not known"
+  - id: "9561/system-description"
+    title: "System description discloses the nature of AI used in the services where relevant"
+    verified: false
+    coverage: evidence-only
+    checks: [TW-INV-01]
+    reason: "The inventory lists AI assets for the description author; Tallyward does not review the description."
+    note: "unverified against published text; topic from a secondary summary, question number not known"
+  - id: "9561/subservice-ai-providers"
+    title: "Third-party AI providers are handled through the subservice organization model (inclusive or carve-out, CSOCs)"
+    verified: false
+    coverage: not-covered
+    checks: []
+    reason: "Tallyward does not assess subservice organizations or their complementary controls."
+    note: "unverified against published text; topic from a secondary summary, question number not known"
+  - id: "9561/processing-integrity"
+    title: "SOC 2 processing integrity: model validation, output review and error correction"
+    verified: false
+    coverage: not-covered
+    checks: []
+    reason: "No check validates model outputs."
+    note: "unverified against published text; topic from a secondary summary, question number not known"
+  - id: "9561/no-new-criteria"
+    title: "AI does not add new SOC criteria; existing trust services criteria apply"
+    verified: false
+    coverage: not-covered
+    checks: []
+    reason: "Interpretive point, not a control to verify."
+    note: "unverified against published text; topic from a secondary summary, question number not known"

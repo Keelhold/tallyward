@@ -1,5 +1,7 @@
 # Tallyward
 
+<!-- mcp-name: io.github.Keelhold/tallyward -->
+
 Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle with SHA-256 checksums over every file, ready for you to sign with cosign or your own PKI ([docs/SIGNING.md](docs/SIGNING.md)). Its newer `scan` path signs its own evidence with the open Keelhold Evidence Link (KEL) format (Ed25519 + ML-DSA-65; see below).
 
 It does four things:
@@ -49,6 +51,17 @@ Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs
 - Auditor package (zip, offline verify), public trust page, CycloneDX/OCSF/Vanta/Sentinel/Jira/Slack/Teams payloads, usage meter for partner billing.
 - `python -m tallyward demo-10x` runs all of it on a fake organisation with 40 AI assets.
 
+Added in the P1 round (open parts are Apache-2.0):
+
+- **GitHub Action** ([action.yml](action.yml), [docs/ACTION.md](docs/ACTION.md)): runs `tallyward-scan` with `fail-on` and SARIF 2.1.0 for code scanning. Not yet listed on GitHub Marketplace.
+- **Local MCP server** (`tallyward-mcp`, [docs/MCP.md](docs/MCP.md)): read-only tools to scan exports, verify KEL bundles and transparency-log proofs, and explain controls. [server.json](server.json) holds MCP Registry metadata; nothing is published.
+- **Transparency log v0** ([tallyward/kel/TLOG.md](tallyward/kel/TLOG.md)): append-only Merkle log of bundle digests (RFC 6962 hashing), hybrid-signed tree heads, offline inclusion and consistency proofs.
+- **Decision-log importer** ([tallyward/kel/RECEIPTS.md](tallyward/kel/RECEIPTS.md)): OPA, Cedar and Amazon Verified Permissions decision logs (and a provisional agent-gateway shape) become KEL `action_receipt` records; raw inputs are only hashed.
+- **Findings lifecycle** ([docs/FINDINGS.md](docs/FINDINGS.md)): stable ids, open/acknowledged/suppressed/resolved, owners, tamper-evident history, suppressions with expiry and a second-person approver signed into KEL, per-rule thresholds.
+- **Mapping packs** ([docs/MAPPING_PACKS.md](docs/MAPPING_PACKS.md)): AIUC-1, EU AI Act Art. 12/19/26 logging, AICPA TQA 9561 topics, with coverage levels and unverified ids marked.
+- **Vanta integration library** ([docs/VANTA.md](docs/VANTA.md)): OAuth 2.0 and an hourly sync of findings as Vanta vulnerability resources, tested on fixtures only; unconfirmed payload fields are listed.
+- Listing assets: a draft A2A Agent Card ([docs/agent-card.json](docs/agent-card.json)), an SSDF self-assessment ([docs/SSDF.md](docs/SSDF.md)) and an AI-assisted development disclosure ([docs/AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md)).
+
 ## Planned, not built
 
 - garak and promptfoo adapters exist in `tallyward/probes/runner.py` but are **experimental and untested against real installs**. They run only if the tool is already installed and the engagement enables it; output is saved as a log and not yet normalized into findings.
@@ -56,8 +69,8 @@ Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs
 - OPA/Rego policies, egress and proxy log collectors, OpenTelemetry GenAI trace ingestion.
 - Signing of the v0.1 `discover`/`prove`/`report` bundle inside the tool. Today you sign that bundle yourself with cosign (see [docs/SIGNING.md](docs/SIGNING.md)); the `scan` path already signs its evidence with KEL.
 - Request formats other than `{"message", "context"}` JSON for the built-in probes.
-- OSCAL and SARIF output are not validated against their JSON schemas in CI yet; tests check the required structure.
-- `pin` reads tool descriptions only from JSON files already on disk; it does not connect to MCP servers to fetch `tools/list`. No GitHub Action wrapper yet; run `tallyward pin --check` as a CI step.
+- OSCAL, SARIF, CycloneDX and OCSF output are checked against hand-written structural subsets of their schemas (`tests/test_output_schemas.py`), not against the full official schemas.
+- `pin` reads tool descriptions only from JSON files already on disk; it does not connect to MCP servers to fetch `tools/list`. No GitHub Action wrapper yet; run `tallyward pin --check` as a CI step (the GitHub Action runs `tallyward-scan` only).
 - The hidden-instruction scan is regex heuristics. It will miss rephrased or encoded instructions and can flag benign text; treat findings as review prompts.
 - `authcheck` does not yet test PKCE, client ID metadata documents, dynamic client registration, SSRF in metadata discovery, scope step-up or A2A agent cards. It does not mint tokens: you supply valid, wrong-audience and wrong-issuer tokens through env vars. The passthrough check needs a `passthrough_probe` tool that calls a URL you pass, and the target must be able to reach the tester's loopback capture, so in practice it works on a local lab server. The HTTPS check is tested on URLs, not against a TLS server.
 - Each `prove` or `authcheck` run checks the budget on its own; the budget is not tracked across runs.
@@ -234,7 +247,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_
 Tallyward has three licences; [LICENSING.md](LICENSING.md) lists which file is under which.
 
 - **KEL specification** (`tallyward/kel/*.md`): [CC-BY-4.0](tallyward/kel/LICENSE-SPEC).
-- **KEL schema, reference library and offline verifier** (`tallyward/kel/`), and the **open offline scan** (`tallyward/openscan/`, the `tallyward-scan` command): [Apache-2.0](tallyward/kel/LICENSE).
+- **KEL schema, reference library, offline verifier, transparency log and receipt importer** (`tallyward/kel/`), the **open offline scan** (`tallyward/openscan/`, the `tallyward-scan` command), the **MCP server** (`tallyward/openmcp/`) and the **GitHub Action** (`action.yml`): [Apache-2.0](tallyward/kel/LICENSE).
 - **Everything else**: source-available under the [PolyForm Small Business License 1.0.0](LICENSE): free for companies with fewer than 100 people and less than USD 1M revenue, and for personal and research use. Larger companies need a commercial license; see [COMMERCIAL.md](COMMERCIAL.md). Pricing for hosted plans is separate.
 
 The KEL specification, schema, test vectors and verifier will never be moved to a narrower licence. Copyright Saivignesh-1177.

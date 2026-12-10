@@ -10,10 +10,12 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "tallyward")
 SKIP = {"demo_fixtures", "demo_workspace", "__pycache__"}
-OPEN_DIRS = ("kel", "openscan")
+OPEN_DIRS = ("kel", "openscan", "openmcp")
 OPEN_FILES = {"tallyward/__init__.py", "tests/test_kel.py", "tests/test_kel_v02.py", "tests/test_kel_vectors.py",
-              "tests/jsonschema_mini.py", "tests/test_openscan.py", "tests/test_export_recipes.py"}
-ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan"}
+              "tests/jsonschema_mini.py", "tests/test_openscan.py", "tests/test_export_recipes.py",
+              "tests/test_kel_tlog.py", "tests/test_kel_receipts.py", "tests/test_fuzz_kel.py", "tests/test_openmcp.py",
+              "tests/test_action.py"}
+ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan", "tallyward.openmcp"}
 SPDX = re.compile(r"SPDX-License-Identifier: (\S+)")
 
 
@@ -75,6 +77,7 @@ class LicensingTest(unittest.TestCase):
                             ("tallyward/kel/LICENSE", "Apache License"),
                             ("tallyward/kel/LICENSE-SPEC", "Attribution 4.0 International"),
                             ("tallyward/openscan/LICENSE", "Apache License"),
+                            ("tallyward/openmcp/LICENSE", "Apache License"),
                             ("LICENSING.md", "will never be moved to a narrower licence")):
             with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
                 self.assertIn(needle, fh.read(), rel)

@@ -9,6 +9,33 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Added
+- **GitHub Action** (`action.yml`, Apache-2.0): composite action that runs `tallyward-scan` with `fail-on`,
+  writes SARIF 2.1.0 (new `tallyward-scan --sarif`, `tallyward/openscan/sarif.py`) and can upload it to code
+  scanning. Third-party actions pinned by SHA; inputs reach scripts through environment variables only.
+  Self-test workflow and example workflow. Docs: `docs/ACTION.md`.
+- **Local MCP server** `tallyward-mcp` / `tallyward mcp` (`tallyward/openmcp/`, Apache-2.0): stdio, read-only
+  tools `scan_exports`, `kel_verify`, `tlog_verify_inclusion`, `explain_control`, confined to `--root`
+  folders. `server.json` metadata for the MCP Registry (not published). Docs: `docs/MCP.md`.
+- **KEL transparency log v0** (`tallyward/kel/tlog.py`, spec `TLOG.md`): RFC 6962 Merkle log of statement
+  digests, hybrid-signed tree heads, inclusion and consistency proofs, offline verification, CLI.
+- **Decision-log importer** (`tallyward/kel/receipts.py`, spec `RECEIPTS.md`): OPA decision logs, Cedar
+  request/response pairs, Amazon Verified Permissions `IsAuthorized` pairs and a provisional agent-gateway
+  shape become KEL 0.2 `action_receipt` records. Fixtures are synthetic.
+- **Findings lifecycle** (`tallyward/tenx/findings.py`): stable ids, statuses, owners, hash-chained history,
+  suppressions (reason, expiry, second-person approver) signed into KEL, per-rule thresholds, CI gate.
+- **Mapping packs** for AIUC-1, EU AI Act logging articles and AICPA TQA 9561 topics (`tallyward/mappings/pack-*.yaml`,
+  `tallyward/tenx/packs.py`), with coverage levels and unverified ids marked.
+- **Vanta integration library** (`tallyward/tenx/vanta.py`): OAuth 2.0 (client credentials, authorization code
+  with state check, refresh, suspend) and an hourly sync of findings as vulnerability resources; network behind
+  a transport interface; tested on fixtures only.
+- Structural validation of OSCAL, SARIF, CycloneDX and OCSF outputs (`tests/test_output_schemas.py`) and
+  randomized parser tests with fixed seeds (`tests/test_fuzz_kel.py`).
+- Listing assets: draft A2A Agent Card (`docs/agent-card.json`), `docs/SSDF.md`, `docs/AI_DEVELOPMENT.md`.
+
+### Changed
+- Keydue, agent-ledger and ai-vendor-kit now vendor KEL library 0.2.0 and export KEL 0.2 bundles.
+
 ## [0.2.0] - not yet released (prepared 2026-12-10)
 
 ### Added

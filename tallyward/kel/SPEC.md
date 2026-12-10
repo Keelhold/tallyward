@@ -190,3 +190,12 @@ KEL is the signed *evidence envelope*. It does not replace inventories or findin
 evidence can be a CycloneDX ML-BOM or CBOM, OSCAL assessment results, SARIF, or an OCSF event, referenced by
 hash. Tallyward's outputs (CycloneDX, OCSF, Vanta, Sentinel, Jira/Slack/Teams) carry the bundle id,
 statement SHA-256 and record id so every ticket or event traces back to a verifiable record.
+
+## 9. Companion documents (drafts)
+
+- [TLOG.md](TLOG.md): transparency log v0, an append-only Merkle log of statement digests with signed tree
+  heads and offline inclusion and consistency proofs (RFC 6962 hashing).
+- [RECEIPTS.md](RECEIPTS.md): importing policy decision logs (OPA, Cedar, Amazon Verified Permissions, and a
+  provisional agent-gateway shape) as `action_receipt` records.
+
+Neither changes the bundle format or the KEL version.

@@ -50,7 +50,11 @@ class ReleaseToolingTest(unittest.TestCase):
         uses = re.compile(r"^\s*-?\s*uses:\s*(\S+)", re.M)
         for n in sorted(os.listdir(WF)):
             for ref in uses.findall(_read(".github", "workflows", n)):
+                if ref == "./":  # the repository's own action.yml (action-selftest.yml)
+                    continue
                 self.assertRegex(ref, r"@[0-9a-f]{40}$", f"{n}: {ref}")
+        for ref in uses.findall(_read("action.yml")):
+            self.assertRegex(ref, r"@[0-9a-f]{40}$", f"action.yml: {ref}")
 
     def test_release_attests_and_keeps_pypi_off(self):
         wf = _read(".github", "workflows", "release.yml")

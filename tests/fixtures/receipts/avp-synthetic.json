@@ -1,0 +1,5 @@
+{"synthetic": true, "timestamp": "2026-12-03T12:00:00Z",
+ "request": {"policyStoreId": "PSEXAMPLEabcdefg111111", "principal": {"entityType": "Acme::User", "entityId": "carol"},
+             "action": {"actionType": "Acme::Action", "actionId": "ViewReport"}, "resource": {"entityType": "Acme::Report", "entityId": "q4-board"},
+             "context": {"contextMap": {"mfa": {"boolean": true}}}},
+ "response": {"decision": "DENY", "determiningPolicies": [], "errors": [{"errorDescription": "entity not found"}]}}

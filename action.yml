@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Tallyward scan as a GitHub Action: runs the open, offline `tallyward-scan` (Apache-2.0) on
+# tallyward-export files in the repository, writes SARIF for GitHub code scanning and fails the
+# job when a control fails at or above `fail-on`. No account, no network calls beyond installing
+# this action and (optionally) uploading SARIF to the repository's own code scanning.
+# Docs: docs/ACTION.md
+name: Tallyward scan
+description: Offline AI-agent inventory and control checks (owners, stale OAuth grants, activity) with SARIF output.
+author: Keelhold
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  paths:
+    description: tallyward-export JSON files or folders, separated by spaces or new lines.
+    required: true
+  fail-on:
+    description: Fail the step when a control fails at this severity or higher (none, low, medium, high, critical).
+    required: false
+    default: high
+  out:
+    description: Output folder for aibom.json, controls.json, evidence/ and the SARIF file.
+    required: false
+    default: tallyward-scan-out
+  sarif:
+    description: Write SARIF 2.1.0 to <out>/tallyward.sarif (true or false).
+    required: false
+    default: "true"
+  upload-sarif:
+    description: Upload the SARIF to GitHub code scanning (needs `security-events write` permission).
+    required: false
+    default: "false"
+  org:
+    description: Organisation name to record (default taken from the exports).
+    required: false
+    default: ""
+  python-version:
+    description: Python used to run the scan.
+    required: false
+    default: "3.12"
+
+outputs:
+  sarif-file:
+    description: Path of the SARIF file (empty when sarif is false).
+    value: ${{ steps.scan.outputs.sarif-file }}
+  failed-controls:
+    description: Space-separated control ids that failed at or above fail-on.
+    value: ${{ steps.scan.outputs.failed-controls }}
+  exit-code:
+    description: 0 = nothing failed at or above fail-on; 1 = something did; 2 = error.
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install tallyward-scan from this action (no dependencies)
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --no-deps "$GITHUB_ACTION_PATH"
+    - name: Run tallyward-scan
+      id: scan
+      shell: bash
+      env:
+        TW_PATHS: ${{ inputs.paths }}
+        TW_FAIL_ON: ${{ inputs.fail-on }}
+        TW_OUT: ${{ inputs.out }}
+        TW_SARIF: ${{ inputs.sarif }}
+        TW_ORG: ${{ inputs.org }}
+      run: |
+        set +e
+        case "$TW_FAIL_ON" in none|low|medium|high|critical) ;; *) echo "fail-on must be none, low, medium, high or critical"; exit 2;; esac
+        read -r -d '' -a paths <<< "$TW_PATHS"
+        args=("${paths[@]}" --out "$TW_OUT" --fail-on "$TW_FAIL_ON" --json)
+        sarif_file=""
+        if [ "$TW_SARIF" = "true" ]; then sarif_file="$TW_OUT/tallyward.sarif"; args+=(--sarif "$sarif_file"); fi
+        if [ -n "$TW_ORG" ]; then args+=(--org "$TW_ORG"); fi
+        tallyward-scan "${args[@]}" > "$RUNNER_TEMP/tallyward-scan.json"
+        rc=$?
+        failed=$(python -c "import json,sys; d=json.load(open(sys.argv[1])); print(' '.join(d['fail_on']['failed']))" "$RUNNER_TEMP/tallyward-scan.json" 2>/dev/null)
+        {
+          echo "exit-code=$rc"
+          echo "sarif-file=$sarif_file"
+          echo "failed-controls=$failed"
+        } >> "$GITHUB_OUTPUT"
+        python - "$RUNNER_TEMP/tallyward-scan.json" >> "$GITHUB_STEP_SUMMARY" <<'PY' || true
+        import json, sys
+        d = json.load(open(sys.argv[1]))
+        print("### Tallyward scan\n")
+        print(f"{d['assets']} AI assets. Fail-on: {d['fail_on']['threshold']}.\n")
+        print("| Control | Result | Severity | Summary |\n|---|---|---|---|")
+        for c in d["controls"]:
+            print(f"| {c['control']} | {c['result']} | {c['severity']} | {c['summary']} |")
+        PY
+        exit 0
+    - name: Upload SARIF to code scanning
+      if: ${{ inputs.upload-sarif == 'true' && inputs.sarif == 'true' && steps.scan.outputs.exit-code != '2' }}
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: tallyward-scan
+    - name: Enforce fail-on
+      shell: bash
+      env:
+        TW_RC: ${{ steps.scan.outputs.exit-code }}
+        TW_FAILED: ${{ steps.scan.outputs.failed-controls }}
+      run: |
+        if [ "$TW_RC" = "0" ]; then echo "tallyward-scan: nothing failed at or above the threshold"; exit 0; fi
+        if [ "$TW_RC" = "1" ]; then echo "::error title=Tallyward scan::controls failed at or above the threshold: $TW_FAILED"; exit 1; fi
+        echo "::error title=Tallyward scan::scan error (exit $TW_RC); see the Run tallyward-scan step"; exit 2

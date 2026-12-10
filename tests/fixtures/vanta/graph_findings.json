@@ -1,0 +1,17 @@
+{
+  "_note": "SYNTHETIC Tallyward graph findings (shape of tallyward/tenx/graph.py analyze()['findings']) for the Vanta mapping tests. Fake agents, fake tenant.",
+  "findings": [
+    {"agent": "copilot-studio:agent-ghost-01", "name": "Old Invoice Bot", "platform": "copilot-studio", "blast_radius": 9,
+     "rule": "GHOST_AGENT_CANDIDATE", "title": "Ghost agent candidate", "severity": "critical", "owasp_asi": ["ASI03", "ASI10"],
+     "conditions": ["no_owner", "stale_oauth", "broad_grant"], "why": "No active human owner and a stale broad grant.", "evidence": {}},
+    {"agent": "bedrock:agent-support", "name": "Support Bot", "platform": "bedrock", "blast_radius": 5,
+     "rule": "UNVERIFIED_MCP_WITH_WRITE", "title": "Unverified MCP server on an agent that can write", "severity": "high",
+     "owasp_asi": ["ASI04", "ASI02"], "conditions": ["write", "unverified_mcp"], "why": "Unpinned MCP server.", "evidence": {}},
+    {"agent": "bedrock:agent-support", "name": "Support Bot", "platform": "bedrock", "blast_radius": 5,
+     "rule": "SHARED_AGENT_CREDENTIAL", "title": "Credential shared between agents", "severity": "medium",
+     "owasp_asi": ["ASI03"], "conditions": ["shared_credentials"], "why": "Several agents use one credential.", "evidence": {}},
+    {"agent": "openai:asst-writer", "name": "Writer", "platform": "openai", "blast_radius": 4,
+     "rule": "CODE_EXEC_WITHOUT_APPROVAL", "title": "Code execution without human approval", "severity": "high",
+     "owasp_asi": ["ASI05"], "conditions": ["code_exec_tools", "no_approval"], "why": "Runs code unconfirmed.", "evidence": {}}
+  ]
+}

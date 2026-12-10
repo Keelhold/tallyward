@@ -1,0 +1,5 @@
+{"synthetic": true, "source": "agentcore", "timestamp": "2026-12-04T09:30:00.5Z",
+ "request": {"gatewayId": "gw-acme-demo", "principal": "AgentCore::OAuthUser::\"dave@example.org\"",
+             "action": "AgentCore::Action::\"InventoryTool__get_stock\"", "resource": "AgentCore::Gateway::\"gw-acme-demo\"",
+             "context": {"input": {"sku": "A-1"}, "requestId": "req-7f3a"}},
+ "response": {"decision": "ALLOW", "diagnostics": {"reason": ["permit-inventory-read"], "errors": []}}}

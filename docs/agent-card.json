@@ -1,0 +1,48 @@
+{
+  "protocolVersion": "0.3.0",
+  "name": "Tallyward",
+  "description": "DRAFT, not served anywhere yet. Read-only AI governance evidence agent: scans AI platform exports for agent inventory and control gaps, verifies signed KEL evidence bundles and transparency-log proofs, and explains controls.",
+  "url": "https://tallyward.invalid/a2a",
+  "preferredTransport": "JSONRPC",
+  "version": "0.2.0",
+  "provider": {
+    "organization": "Keelhold",
+    "url": "https://github.com/Keelhold/tallyward"
+  },
+  "documentationUrl": "https://github.com/Keelhold/tallyward/blob/main/docs/MCP.md",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["application/json"],
+  "defaultOutputModes": ["application/json", "text/plain"],
+  "skills": [
+    {
+      "id": "scan_exports",
+      "name": "Scan AI platform exports",
+      "description": "Build an AI asset inventory from tallyward-export files and check base controls: active human owners, OAuth grants unused for 90+ days, recorded activity.",
+      "tags": ["ai-governance", "inventory", "agents", "read-only"],
+      "examples": ["Which of our agents have no active owner?"]
+    },
+    {
+      "id": "kel_verify",
+      "name": "Verify KEL evidence",
+      "description": "Verify Keelhold Evidence Link bundles offline: Ed25519 and ML-DSA-65 signatures, expiry, evidence hashes and the previous-bundle chain.",
+      "tags": ["evidence", "signatures", "audit", "read-only"],
+      "examples": ["Verify these three bundles against our trust file and check the chain."]
+    },
+    {
+      "id": "tlog_verify_inclusion",
+      "name": "Verify transparency-log inclusion",
+      "description": "Check that a KEL bundle is in a KEL transparency log under a signed tree head.",
+      "tags": ["transparency-log", "audit", "read-only"]
+    },
+    {
+      "id": "explain_control",
+      "name": "Explain a control",
+      "description": "Explain a Tallyward base control, its framework ids (maintainers' judgment) and how to fix a failing asset.",
+      "tags": ["controls", "remediation", "read-only"]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: Apache-2.0
+# Runs the repository's own action.yml on the synthetic example exports: once with a gate that
+# must pass and once with a gate that must fail.
+name: action-selftest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Gate that passes (fail-on none)
+        id: pass
+        uses: ./
+        with:
+          paths: examples/github-action/exports
+          fail-on: none
+          out: out-pass
+      - name: Gate that must fail (fail-on high; the example has an agent without an owner)
+        id: gate
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: examples/github-action/exports
+          fail-on: high
+          out: out-gate
+      - name: Check outputs
+        env:
+          PASS_RC: ${{ steps.pass.outputs.exit-code }}
+          PASS_SARIF: ${{ steps.pass.outputs.sarif-file }}
+          GATE_OUTCOME: ${{ steps.gate.outcome }}
+          GATE_FAILED: ${{ steps.gate.outputs.failed-controls }}
+        run: |
+          test "$PASS_RC" = "0"
+          test "$GATE_OUTCOME" = "failure"
+          test "$GATE_FAILED" = "TW-OWN-01"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['version']=='2.1.0'; assert d['runs'][0]['results']" "$PASS_SARIF"
+          test -f out-pass/aibom.json && test -f out-pass/controls.json
