@@ -12,7 +12,7 @@ Link (KEL) standard and the free offline scan are open. Every file that is not p
 | KEL reference library and offline verifier | `tallyward/kel/core.py`, `tallyward/kel/__init__.py` (`python -m tallyward.kel.core`) | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
 | KEL transparency log and receipt importer | `tallyward/kel/tlog.py`, `tallyward/kel/receipts.py` (specs `TLOG.md`, `RECEIPTS.md` are CC-BY-4.0 like the other KEL documents) | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
 | KEL tests | `tests/test_kel.py`, `tests/test_kel_v02.py`, `tests/test_kel_vectors.py`, `tests/test_kel_tlog.py`, `tests/test_kel_receipts.py`, `tests/test_fuzz_kel.py`, `tests/jsonschema_mini.py`, synthetic fixtures in `tests/fixtures/receipts/` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
-| Open offline scan | `tallyward/openscan/` (AI-BOM, export parsers for six platforms, the `export-0.1.schema.json` export format, read-only export recipes (`recipes.py`, `RECIPES.md`), base control checks, KEL signing, the `tallyward-scan` command), `tests/test_openscan.py`, `tests/test_export_recipes.py` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
+| Open offline scan | `tallyward/openscan/` (AI-BOM, export parsers for six platforms, the `export-0.1.schema.json` export format, read-only export recipes (`recipes.py`, `RECIPES.md`), base control checks, KEL signing, the `tallyward-scan` command, the repository scan and AI Agent Governance Index `repo.py`), `tests/test_openscan.py`, `tests/test_export_recipes.py`, `tests/test_repo_scan.py`, `examples/index-demo/` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
 | MCP server | `tallyward/openmcp/` (the `tallyward-mcp` command), `server.json`, `docs/MCP.md`, `tests/test_openmcp.py` | Apache-2.0 | [`tallyward/openmcp/LICENSE`](tallyward/openmcp/LICENSE) |
 | GitHub Action | `action.yml`, `.github/workflows/action-selftest.yml`, `examples/github-action/`, `docs/ACTION.md`, `tests/test_action.py`, and the open scan's SARIF writer `tallyward/openscan/sarif.py` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
 | Package version file | `tallyward/__init__.py` (version string only, so the open parts import cleanly) | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
@@ -30,7 +30,8 @@ days, recorded activity), `evidence/`, and with `--keys` a hybrid-signed KEL bun
 graph-based checks (ghost agents, unverified MCP with write, code execution without approval, unauthenticated
 agent delegation, memory written from external sources, shared credentials, sensitive data reachable by external
 tools) and the optional usage meter. Those additions are
-under PolyForm Small Business.
+under PolyForm Small Business, as is `tallyward readiness-report` (`tallyward/tenx/readiness.py`, sample in
+`examples/readiness-report/`).
 
 ## Our promise
 

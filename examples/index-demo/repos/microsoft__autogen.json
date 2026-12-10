@@ -1,0 +1,40 @@
+{
+  "commit": "8390985108cb1e3881f5f7297765758d8ad2540c",
+  "counts": {
+    "agent_config_files": 1,
+    "agent_configs_without_owner": 1,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_unpinned": 0,
+    "workflows": 12,
+    "workflows_pull_request_target": 0,
+    "workflows_without_top_level_permissions": 7,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".github/copilot-instructions.md"
+    ],
+    "agent_configs_without_owner": [
+      ".github/copilot-instructions.md"
+    ],
+    "ai_agent_workflows_with_write": [],
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_without_top_level_permissions": [
+      ".github/workflows/checks.yml",
+      ".github/workflows/codeql.yml",
+      ".github/workflows/integration.yml",
+      ".github/workflows/issue-user-responded.yml",
+      ".github/workflows/pytest-mem0.yml",
+      ".github/workflows/pytest-redis-memory.yml",
+      ".github/workflows/single-python-package.yml"
+    ],
+    "workflows_write_all": []
+  },
+  "issues": 8,
+  "repo": "microsoft/autogen"
+}

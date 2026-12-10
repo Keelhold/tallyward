@@ -1,4 +1,137 @@
 {
+  "blobs": [
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "Valid hybrid blob signature.",
+      "expect": {
+        "ok": true
+      },
+      "file": "blob-01-valid.sig.json",
+      "id": "blob-01-valid",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "format_version 2 is an unknown major version.",
+      "expect": {
+        "ok": false,
+        "problem": "format_version"
+      },
+      "file": "blob-02-unknown-format-version.sig.json",
+      "id": "blob-02-unknown-format-version",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "format_version is the string \"1\".",
+      "expect": {
+        "ok": false,
+        "problem": "format_version"
+      },
+      "file": "blob-03-format-version-not-integer.sig.json",
+      "id": "blob-03-format-version-not-integer",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "format_version is absent.",
+      "expect": {
+        "ok": false,
+        "problem": "format_version"
+      },
+      "file": "blob-04-missing-format-version.sig.json",
+      "id": "blob-04-missing-format-version",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "Only the Ed25519 half of the hybrid signature.",
+      "expect": {
+        "ok": false,
+        "problem": "no valid ML-DSA-65"
+      },
+      "file": "blob-05-missing-pq-half.sig.json",
+      "id": "blob-05-missing-pq-half",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "Only the ML-DSA-65 half of the hybrid signature.",
+      "expect": {
+        "ok": false,
+        "problem": "no valid Ed25519"
+      },
+      "file": "blob-06-missing-classical-half.sig.json",
+      "id": "blob-06-missing-classical-half",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "Ed25519 signature cut to 32 bytes (canonical base64url).",
+      "expect": {
+        "ok": false,
+        "problem": "wrong length"
+      },
+      "file": "blob-07-truncated-signature.sig.json",
+      "id": "blob-07-truncated-signature",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "Signature with base64 padding, which is not canonical base64url.",
+      "expect": {
+        "ok": false,
+        "problem": "base64url"
+      },
+      "file": "blob-08-padded-base64.sig.json",
+      "id": "blob-08-padded-base64",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "signatures is an object.",
+      "expect": {
+        "ok": false,
+        "problem": "list of 1..8"
+      },
+      "file": "blob-09-signatures-not-list.sig.json",
+      "id": "blob-09-signatures-not-list",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "A signature entry without its sig field.",
+      "expect": {
+        "ok": false,
+        "problem": "malformed blob signature entry"
+      },
+      "file": "blob-10-malformed-entry.sig.json",
+      "id": "blob-10-malformed-entry",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n",
+      "description": "An extra top-level field.",
+      "expect": {
+        "ok": false,
+        "problem": "unknown field"
+      },
+      "file": "blob-11-unknown-field.sig.json",
+      "id": "blob-11-unknown-field",
+      "producer": "vector-producer"
+    },
+    {
+      "data": "KEL conformance blob payload\n!",
+      "description": "The signed file was changed after signing.",
+      "expect": {
+        "ok": false,
+        "problem": "SHA-256 differs"
+      },
+      "file": "blob-12-changed-data.sig.json",
+      "id": "blob-12-changed-data",
+      "producer": "vector-producer"
+    }
+  ],
   "chains": [
     {
       "expect": {
@@ -62,12 +195,12 @@
   ],
   "format": "kel-conformance-vectors",
   "format_version": 1,
-  "generated_with": "KEL library 0.2.0",
+  "generated_with": "KEL library 0.2.1",
   "kel_versions": [
     "0.1",
     "0.2"
   ],
-  "rules": "Verify each vector as of verify_at with the trust file. A verdict matches when ok is equal and, for failures, one reported problem contains the expected text. Sequences use one replay guard, accepting each bundle that verifies. Chains verify every file, then check previous links in the order given (ordered, genesis not required).",
+  "rules": "Verify each vector as of verify_at with the trust file. A verdict matches when ok is equal and, for failures, one reported problem contains the expected text. Sequences use one replay guard, accepting each bundle that verifies. Chains verify every file, then check previous links in the order given (ordered, genesis not required). Blobs verify the detached signature file over the UTF-8 bytes of data for the named producer.",
   "sequences": [
     {
       "description": "the same bundle twice",

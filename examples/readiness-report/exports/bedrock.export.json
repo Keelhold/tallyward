@@ -1,0 +1,81 @@
+{
+  "format": "tallyward-export",
+  "format_version": "0.1",
+  "platform": "bedrock",
+  "tenant": "acme-demo",
+  "org_domains": [
+    "acme.example"
+  ],
+  "exported_at": "2026-12-10T08:00:00Z",
+  "fake": true,
+  "models": [
+    {
+      "modelId": "amazon.nova-pro-v1:0",
+      "modelName": "Nova Pro",
+      "providerName": "Amazon"
+    },
+    {
+      "modelId": "meta.llama3-70b-instruct-v1:0",
+      "modelName": "Llama 3 70B Instruct",
+      "providerName": "Meta"
+    },
+    {
+      "modelId": "amazon.titan-embed-text-v2:0",
+      "modelName": "Titan Text Embeddings V2",
+      "providerName": "Amazon"
+    }
+  ],
+  "agents": [
+    {
+      "agentId": "CLAIMS01",
+      "agentName": "claims-triage",
+      "foundationModel": "amazon.nova-pro-v1:0",
+      "agentResourceRoleArn": "arn:aws:iam::111122223333:role/claims-agent",
+      "rolePolicyActions": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "dynamodb:PutItem"
+      ],
+      "tags": {
+        "owner": "erin@acme.example"
+      },
+      "dataClasses": [
+        "phi"
+      ],
+      "userConfirmation": false,
+      "roleLastUsed": "2026-12-09T00:00:00Z",
+      "actionGroups": [
+        {
+          "actionGroupName": "claims-db-writer",
+          "executor": "lambda:claims-db-writer",
+          "capabilities": [
+            "db_write"
+          ],
+          "verified": true
+        },
+        {
+          "actionGroupName": "code-runner",
+          "executor": "lambda:code-runner",
+          "capabilities": [
+            "code_exec"
+          ],
+          "verified": true
+        }
+      ]
+    },
+    {
+      "agentId": "KBSRCH01",
+      "agentName": "kb-search",
+      "foundationModel": "meta.llama3-70b-instruct-v1:0",
+      "agentResourceRoleArn": "arn:aws:iam::111122223333:role/kb-agent",
+      "rolePolicyActions": [
+        "s3:GetObject",
+        "bedrock:Retrieve"
+      ],
+      "tags": {
+        "owner": "frank@acme.example"
+      },
+      "roleLastUsed": "2026-12-09T00:00:00Z"
+    }
+  ]
+}

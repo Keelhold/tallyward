@@ -242,8 +242,8 @@ def sign_tree_head(log_id: str, size: int, root: bytes, signers: list, producer:
 
 
 def _sig_shape_ok(sig: Any) -> bool:
-    """Strict shape of a kel-blob-signature before it reaches kel.verify_blob (which, in KEL library
-    0.2.0, assumes `signatures` is a list and does not check `format_version`)."""
+    """Strict shape of a kel-blob-signature before it reaches kel.verify_blob. KEL library 0.2.1 checks
+    the same shape itself; this stays as defence in depth for vendored 0.2.0 copies."""
     if not isinstance(sig, dict) or set(sig) != {"format", "format_version", "kel_version", "producer", "name",
                                                  "sha256", "signatures"}:
         return False

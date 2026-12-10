@@ -1,0 +1,697 @@
+{
+  "kel": "keelhold-evidence-link",
+  "kel_version": "0.2",
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "kid": "ed25519:aec127ef806e9df24a6fe30fcdcdb5b2",
+      "sig": "4JqUzZjZBJ48_e8i216ltG490xmTP9bCkV7XE_rpFMd9IYCmHQfZmdiLQJPSpf3xhpmJZmItlV_Y43SkFEYECg"
+    },
+    {
+      "alg": "ML-DSA-65",
+      "kid": "mldsa65:ea63d4d80f5e529f5c1101a3f27fa56c",
+      "sig": "F9l0ScIlkadbW0QkS0iz-HjFqd7xErj3MCid7gcB2fyx0ApDoKKKkWNbKkPyKrEK9YBmvP-kmkzoE1PCzj3fdJnAu_C9lq1cjABnvyTDTLoSYM8zIybEkdnw0aapGN1Or1ryjB880ESXQETbw-PJ0nerJQcJyIof6TS5AaQ4bJi_dMuiH-_SCGrExJJxlQT-H7bAklpchkXYeIVrkqdIVO31UAPXvdiiSjmCXqYH7YSgg9UBccpVNwiMYqTS-jLTxGJB-ceP5yUfR_eHRPlW-W33RIflAnzlSDklaKIrx2VczWcfZ4r0hXfV4gQUpapVuA0H0pbKEgyLZ3fwbqHzAWJbupRk6v2vBCp6HdL398R8XL92ijNQtZwrjDnVk9PClefSCUiDYABD1kfyrCgsuzCJ5j9PfMkrV2iCEoor7bflEJdZ9Dd4ESE45EVMKNMRq_vK16Xkzhea0ric2WCWIgW1YQsY-MxmHESJwPdZ8XmVXS5HtH3PPwZzuo6idGe5mkoje0CbGb1VpqtEDOya67aYNA0tXd2r20Q3KahorUeDE-uNjLo3l1_uCYidlTiXjYWzwT26QR5r6ZR7Ze2nFQviZrQXp3AlOWhwAvxlZGM8_pLgiYdkIDfkCAA9128dOsg2LCl3FHPUsO3SPtsxhusL-ptrCqOaPPwrCO4iTRXdDEBNQOmyXR7cdQNQFfzh6vfVL09UNdImCcbD36KVVb0wz9h_PioAdXaXdLmi8rkpuYitPzbQIOncRRDYNcwcYT7Rl6pP9ca3HkV657qcpmYMoVWpGXkr6Rf367Nro2hvtB6wSkG8vkMg77HWJYPpXbE1TR4kJ6OB9sTaeGdMCswqgluYqrPiBlPKK-l3iwug6c0CZ9k9a-M8N_Rogt-UssgyAqD6DsGIm_CbBQ5K4GVJD8BmRWBXPAYjHW_d4WtpkDKja3I672_5I9VigvCaKVlTbVI_sF--T13J9d7i4B2FPx-VMgF6pdE0YwQPRMGpR2TZC8MD7qYLVoLLrmZj51TsKKO-3bVeovVu3d5Hc1GgQ2JsnidgvMI6k8PZxOEusJ5XQmtR-S-BrTga4OTiC6eZlumUs-PzfEgVON9KffzOI0G6uEXcR3sAlfCLERrDmTtwViMqK820_2VidsSaVNFmB7lyPkTC9B-HUmpb_tMAZJY0W6bi3S65CcI3C3PF2R807HdCgtdGHjd_oizdv-gocGLOrm3AuEVjuYaXKmisbSEEqniNm4eOWmb2_uxTyuD-UEwCdkkAoN8U3JCA5clZNcER45_PXSLRE2zWWDj_kbFwWZn-hJN4ok39YonjMudcUoeCc74wcTGRyFqKRhfTizpJiiBD4d5t-VZVo1nZz1mRDVCptDgOChG8QBqjpJydH5PrUmuIp8h3VQG4Hj93ohzrO-CvLwy3cl3rVePYcFnYJ_ZjJn6jXTXyHWrFU6DgIkHNZfkfZ8FEpNu9DKXYhvwJm9-szXhWSxGg46yeaAxUDfAZHmrYITR1t7HCkp6rDVBifkcR01g0YJHkOtyrFDfArAT1R_kqKDLRohlsoKtZMVrAsd1i2idzRhlRu-oAM_uSpGjIsUte42yjmvou2TlfIkA53Zc_9NvV1KKSKUCBQKetSErAEFbsMrminMXKgoRV_RTWHfPs2qAvxFt9r3Pv7mFsIAY3BYFERxwHeYG85STamSZeTJU50AQGVBI_j7e9Czpc9SimAGOX4DMEkuduQGd432yiIDEER9iVTq6AG_DVTMgeRynIE9gySsAd64EdB-plhySSgJxoHDIKy-uHtDrmZm_Tq73V8BHhEztOJxxigqDOFy6KpcPgZ-wysS5ruF98_jU5tyxyKbS4BFdl1b-gVU_2WWRA2gCKrMbsOcsw7JzYGhFkTOPrPSrK5LIPj39bfV5dBhWuorySwmhMb99yKq6zBtfZz0BVs-ZCm-tRhUQAWvZfhZZIWo-_1DZ0eo_FD8JGZFF6lOV3tkv1ASRK7KWxqBOmHws5E24RtCUfWrKOY7LGqdhcuKfjb0_1EgmMvIj-UgC73tvu0ulArjOWiIAvtBAqSyLQgR5XrvLUCcIgJtKOF03wubOUe0RxtklMU1HdnjiizgLO28chcz1VYp9sHcW_43QLdN2HHKO2uhKrA91oKIRzkB0gW0Fafs6MuDpgt9GT0miPvbnLyjb8Zf_5Z2sUjeNVp_XonNj6zD_CuSFXBLn3xNaawfW9YsPpZPbPhVA_2DzTDqbYIKYG_trEk9K8HsDsbOZEAbUp7MVE6K9_1lybbtN4XH_5lTV5Gtv7gJS1uzvfxkg64ejC9EoSSz58e9q-6HmKjY4l-99coPC2LcgrKDCJdGD-4apMrmWg-cudjVbj8Jch5IUyE0UR4h72rSx83PEcAWDJt95NkklA92J4OKZT46HU9ZGDBhlYMAM40nFMXaIIUaHdEWBaCObxfg-7cFUWEw_CTtB6ebuavI4k4V8Yqf2YjBplSZFRly2oUe1zMuEfpIkdePvUP2CnemfpdfbeBjJhkanAbg0dmQbnZ0JqgQFKU_tiVbtCNPOTT5iT_7JnD71CT-ghOnMnD--lhrGz29hzHrrudBBOXupEr9UrHopnHJBwnsHgY8A1Dh_7WuIOiWqJI4fjiq1FI6OvG38aRf6NBBSSSyNBozndQq_gz8_E8-_rXLoy3hWThMWw3lCYYU37YM2QWx7E-RHNZSdFwpyRJFOo_SVCs4pgOiiMRCCLDgTCv0aj2Z_bP2gYSlPX1lz4hVaORz9PPRsTvLtC2Em4S51JFKmlrxYlcjX_SEkWtq2WsRSox4BIMDjhaVl06gUXTgxBI2vThVoSJV1-2EmJ6Y9mzJ1G9STtABX9yvgkl_UldAZaCRS4-8OCFO_O4Mrs_Uzep-4BUPyiyFpLFX-nHIhTRUxJHam7gC3GXD9V9c_2GMmg5qEtoN3J7eJ3VOFu1J8ic6dsabzfGPHwvaCy17N5qyplJT7B46R-4BVgnfzOYQJnH09xo1mbNsxRLh-93FhKflRuvaeMv2A78P8bqLANPbiKKnuatgsrMUv3fXTWT7T81hSGr1XoaOuJv9qx5-0mBey6HSyKk_MKWdH8xzVYJh-k5dIUglcYyYHihhhtxNs98ZxcLz-AJTHfnzetCs5VdvgEsZlFAmOeyO973PoFr7DxThtLdN8zJgpb6w6E21wkytcX3oXZJRZJIrmNRO0o11ORBCdtDgAlts5iNdMfLB4uCCcSqMWIqRXezUylGaK3AQV5Jgctw3eidz8PXwmMjIS6iN1U2zwzkWDk5z3KTJpOHl8_LKPw3FIwHHSf4ajNm4Rx80oFjRSwh8VqGE1C_GyAvIELNwCpqa5-pZTNF4of82LrmyRMkG3kjrA6bnLa45eyk_k7X38MdOamtMkq0TAlDnK5y1w9YnQI7McnY0F9V7MECNh-Af5JQ1qPVknnVTYlRVHEDfPRZ1faUV-Jte8PQpjVwT2y7fUJKCbjjzzcBtY21Y1-dU_OO1oT-7Z3lXloN6MBGzqEcVAFwj-Gg_z1Derj6mfiFhtoOwmfw7ovWs8XIPXQ6Vg-HBtHYAVWF4iVV9bvnzUkEoGc6yhmPKy0CxXBdyJjn0653NcGeDFN6qfHob5ngFcd07v28cpEk1JCq0voBfm1Gt6sw-phS4tPFo2u8_NihK1NeB6JAwAqjkOnBsE2Lm9jyqn_zm5UomHk8bUVwYN3uTFtSxHAfABxYDI7TUx4GHOH7ZPtN0Vl9N9F4Hx1_uBIeIPm7MFbnlRvoctTfzPmehvwwlgKTvAnAeq1_80GxEU9KSfmDuq3InLLjPq-JE4cObywQdbliJ8w6BoC68q8WbAPE1KX4bdUYRScUE2Gr7h0eSJOcRJhYuszazHml8LQm3zFxP3FrRjf_5rbdRbcwOuAS00q7epqFMFj1v3zDJ5FTrZ915r27-_Od65_iik-iuqNZRfyBzc0w-nQUJD7N55z4BUo0GinS0hkyKZTqNKjQFRFB0aV_cJV9ErQvh5PEfZDpu5XmO5iAiaOH5YJW8pvy_VFVq1o5dLX31IKyhARUv-u3yFalWPCgF3-WlNFn6fAzSOlSD5ann6Uvsr_MA6Fp50FaX1kvz7AJOAmq546Qcc9dtui51N0dwQJ38n1K0F9T9oPHAqMMR89ECF3PrMlgOdrN_lT5pnNa1Djx2g2So9U7F5B24Ln4xxGxvgp-MrtOuf2cVbr4CX2h9ecOHh9eh4WyvN1pvlAtxxGxxWTQMvMIxwUFEunsvxO_q_78MeD20TZfAupq4eFsr3OvZ2t0GZ5aaEiuwOy1tGTt4aS_e3xahEBk9ENEzJkquUkYWa3Bh0fQmKxuMbsLjJ5ja6x-gQXHjhcXekFGlKKi5GircAAAAAAAAAAAAAAAAAABgoTGiEq"
+    }
+  ],
+  "statement": {
+    "bundle_id": "kel-da03dab83fcaf437019eec3b5dc2f060",
+    "expires_at": "2027-03-10T19:04:04Z",
+    "issued_at": "2026-12-10T19:04:04Z",
+    "kel_version": "0.2",
+    "previous": null,
+    "producer": {
+      "product": "tallyward",
+      "version": "0.2.0"
+    },
+    "records": [
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-INV-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "as_of": "2026-12-10",
+          "assets": 40,
+          "by_kind": {
+            "agent": 15,
+            "mcp_server": 5,
+            "model": 8,
+            "tool": 8,
+            "vendor": 4
+          },
+          "by_platform": {
+            "azure_ai": 6,
+            "bedrock": 9,
+            "entra": 6,
+            "github": 8,
+            "okta": 5,
+            "vertex": 6
+          },
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "aibom_summary",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 11",
+            "Art. 26"
+          ],
+          "iso_42001": [
+            "A.4.2"
+          ],
+          "nist_ai_rmf": [
+            "GOVERN 1.6",
+            "MAP 4.1"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-INV-01-20261210T190404Z",
+        "result": "pass",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "none",
+        "summary": "40 AI assets across 6 platform(s)",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "AI inventory exists and covers every connected platform"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-OWN-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "azure_ai:agent:procurement",
+            "entra:agent:finance-recon",
+            "entra:agent:it-helpdesk",
+            "github:agent:acme/release-tools/release-notes",
+            "okta:agent:contract-review-bot",
+            "okta:agent:survey-analyzer"
+          ],
+          "failing_count": 6,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 14",
+            "Art. 26"
+          ],
+          "iso_42001": [
+            "A.3.2"
+          ],
+          "nist_ai_rmf": [
+            "GOVERN 2.1"
+          ],
+          "owasp_asi": [
+            "ASI03",
+            "ASI10"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-OWN-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "high",
+        "summary": "9 of 15 agents have an active owner",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "Every agent has an active human owner"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-PRIV-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "entra:agent:finance-recon",
+            "github:agent:acme/release-tools/release-notes",
+            "okta:agent:contract-review-bot"
+          ],
+          "failing_count": 3,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "iso_42001": [
+            "A.6.2.6"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.7"
+          ],
+          "owasp_asi": [
+            "ASI03"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-PRIV-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "medium",
+        "summary": "3 agent(s) hold OAuth grants unused for 90+ days",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "No agent holds an OAuth grant unused for 90+ days"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-TOXIC-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "entra:agent:finance-recon",
+            "github:agent:acme/release-tools/release-notes",
+            "okta:agent:contract-review-bot"
+          ],
+          "failing_count": 3,
+          "ghost_agent_candidates": [
+            "entra:agent:finance-recon",
+            "github:agent:acme/release-tools/release-notes",
+            "okta:agent:contract-review-bot"
+          ],
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "toxic_combination",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 9",
+            "Art. 15"
+          ],
+          "iso_42001": [
+            "A.6.2.6"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.7",
+            "MANAGE 4.1"
+          ],
+          "owasp_asi": [
+            "ASI03",
+            "ASI10"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-TOXIC-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "critical",
+        "summary": "3 agent(s) fail: GHOST_AGENT_CANDIDATE",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "No ghost-agent candidates (no owner + stale OAuth/sign-in + broad grant)"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-SUPPLY-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "github:agent:acme/release-tools/release-notes",
+            "github:agent:acme/support-bot/support-bot"
+          ],
+          "failing_count": 2,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "iso_42001": [
+            "A.10.3"
+          ],
+          "nist_ai_rmf": [
+            "GOVERN 6.1",
+            "MANAGE 3.1"
+          ],
+          "owasp_asi": [
+            "ASI04"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-SUPPLY-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "high",
+        "summary": "2 agent(s) fail: UNVERIFIED_MCP_WITH_WRITE",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "MCP servers used by agents that can write are pinned or verified"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-EXEC-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "bedrock:agent:CLAIMS01"
+          ],
+          "failing_count": 1,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 14"
+          ],
+          "iso_42001": [
+            "A.9.2"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.7"
+          ],
+          "owasp_asi": [
+            "ASI05"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-EXEC-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "high",
+        "summary": "1 agent(s) fail: CODE_EXEC_WITHOUT_APPROVAL",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "Agents that can run code require human approval"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-A2A-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "azure_ai:agent:procurement"
+          ],
+          "failing_count": 1,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "iso_42001": [
+            "A.6.2.6"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.7"
+          ],
+          "owasp_asi": [
+            "ASI07",
+            "ASI08"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-A2A-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "medium",
+        "summary": "1 agent(s) fail: UNAUTHENTICATED_AGENT_DELEGATION",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "Agent-to-agent calls are authenticated"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-MEM-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "vertex:agent:data-pipeline"
+          ],
+          "failing_count": 1,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "iso_42001": [
+            "A.6.2.6"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.7"
+          ],
+          "owasp_asi": [
+            "ASI06"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-MEM-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "high",
+        "summary": "1 agent(s) fail: MEMORY_WRITTEN_FROM_EXTERNAL",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "Agent memory is not written from external sources"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-CRED-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "vertex:agent:data-pipeline",
+            "vertex:agent:marketing-copy"
+          ],
+          "failing_count": 2,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "iso_42001": [
+            "A.6.2.6"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.7"
+          ],
+          "owasp_asi": [
+            "ASI03"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-CRED-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "medium",
+        "summary": "2 agent(s) fail: SHARED_AGENT_CREDENTIAL",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "No credential is shared between agents"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-DATA-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [
+            "entra:agent:finance-recon",
+            "okta:agent:contract-review-bot",
+            "okta:agent:travel-booking"
+          ],
+          "failing_count": 3,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment"
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "nist_ai_rmf": [
+            "MEASURE 2.10"
+          ],
+          "owasp_asi": [
+            "ASI02"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-DATA-01-20261210T190404Z",
+        "result": "fail",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "high",
+        "summary": "3 agent(s) fail: SENSITIVE_DATA_TO_EXTERNAL_TOOL",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "Agents that handle sensitive data cannot call tools outside the organisation"
+      },
+      {
+        "actor": {
+          "id": "tallyward/0.2.0",
+          "name": "tallyward scan",
+          "type": "tool"
+        },
+        "control_id": "TW-LOG-01",
+        "correlation_id": "tallyward-scan-20261210T190404Z",
+        "data": {
+          "failing": [],
+          "failing_count": 0,
+          "iso_note": "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified.",
+          "kind": "control_check",
+          "mapping_basis": "judgment",
+          "scope_note": "TW-LOG-01 only checks that activity was seen for each agent in the export. It does not check that the platform keeps automatic logs, so it is not mapped to EU AI Act Art. 12."
+        },
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "aibom.json",
+            "sha256": "3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3",
+            "size": 30837
+          },
+          {
+            "media_type": "application/json",
+            "name": "graph.json",
+            "sha256": "2e1b999864c87e363ce3c861e371d8856c213c8c4dd0511bb38def2c3a46a422",
+            "size": 31367
+          }
+        ],
+        "frameworks": {
+          "nist_ai_rmf": [
+            "MEASURE 2.4"
+          ],
+          "owasp_asi": [
+            "ASI10"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-10T19:04:04Z",
+        "record_id": "TW-LOG-01-20261210T190404Z",
+        "result": "pass",
+        "rule_version": "tallyward-controls@sha256:ea67ce37dfde4c20",
+        "severity": "none",
+        "summary": "15 of 15 agents have recorded activity",
+        "target": {
+          "id": "acme-demo",
+          "kind": "organization"
+        },
+        "title": "Agent activity is recorded in the export (not a logging-capability check)"
+      }
+    ],
+    "subject": {
+      "org": "acme-demo"
+    }
+  }
+}

@@ -9,7 +9,28 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Security
+- **KEL library 0.2.1** (`tallyward/kel/core.py`): `verify_blob` checks the detached signature's shape and
+  `format_version` before any cryptography and refuses unknown major versions, missing or unknown fields,
+  non-list `signatures`, malformed entries, non-canonical base64url, wrong-length signatures and a missing
+  Ed25519 or ML-DSA-65 half with a clear problem (0.2.0 could raise `TypeError` on some malformed input).
+  New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
+
 ### Added
+- **Repository scan and AI Agent Governance Index** (`tallyward/openscan/repo.py`, Apache-2.0):
+  `tallyward-scan --github owner/repo` downloads a public repository's tarball without credentials and reads
+  matching files from the archive without extracting it (symlinks, large and secret-looking files skipped);
+  `--repo-dir` scans a local checkout offline; `--github-list` builds `index.json`, `INDEX.md` and per-repo
+  shields.io endpoint badges, waiting between repositories and stopping on HTTP 403/429. Counts agent config
+  files, MCP servers (and unpinned ones), workflows without top-level `permissions:` or with write-all, AI agent
+  workflows with write permissions and agent/MCP configs no CODEOWNERS rule covers. Heuristics, not an audit.
+  Demo over five public agent-framework repositories in `examples/index-demo/` (nothing published).
+- **Readiness report** `tallyward readiness-report <scan-dir>` (`tallyward/tenx/readiness.py`, PolyForm): one
+  self-contained HTML file (inline CSS, no scripts, no network, strict CSP) plus Markdown and JSON: executive
+  summary, agent/model inventory with ghost-agent candidates, gap table against the mapping packs (indicative,
+  not a conformity assessment; unverified ids marked), risk register, ranked fix plan and the embedded KEL
+  bundle with its SHA-256 and offline verify command. `--trust` verifies the bundle while generating. Sample
+  in `examples/readiness-report/` from the synthetic fake-org fixtures.
 - **GitHub Action** (`action.yml`, Apache-2.0): composite action that runs `tallyward-scan` with `fail-on`,
   writes SARIF 2.1.0 (new `tallyward-scan --sarif`, `tallyward/openscan/sarif.py`) and can upload it to code
   scanning. Third-party actions pinned by SHA; inputs reach scripts through environment variables only.

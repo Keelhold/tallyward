@@ -4,12 +4,12 @@
   "signatures": [
     {
       "alg": "Ed25519",
-      "kid": "ed25519:685853f12e3faff45e129eb38202a05e",
-      "sig": "3oEiZWsNPbEQ8h0o4FuwPhATF2QCEJFK9s5XPRCGvWSqhCAk7Zrwnagf0w6CdXRAb8_EO2jX2OOVMi9SanfqBQ"
+      "kid": "ed25519:61b7349e46cc153b27ff8cf5089468bf",
+      "sig": "2D2DlU3hL2dNo7-8BuSleDr-Zj4YUZXmPhWKFsw7DePVw3YP6OmtfTBZ0mYgVZFac6RwYid3szA-qRzSHYfIBg"
     }
   ],
   "statement": {
-    "bundle_id": "kel-d079ece6d7afa554399609998ff9094c",
+    "bundle_id": "kel-eefcb545c6b51841d56eac6a1556ebaa",
     "expires_at": "2027-03-01T00:00:00Z",
     "issued_at": "2026-12-01T00:00:00Z",
     "kel_version": "0.2",

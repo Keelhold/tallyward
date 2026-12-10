@@ -3,7 +3,7 @@
 
 # Keelhold Evidence Link (KEL) v0.2
 
-Status: **draft 0.2**, 2026-12-10. Reference implementation: `core.py` (this folder), library version 0.2.0.
+Status: **draft 0.2**, 2026-12-10. Reference implementation: `core.py` (this folder), library version 0.2.1.
 Schemas: `kel-0.2.schema.json` (current) and `kel-0.1.schema.json` (still accepted). Conformance vectors:
 `vectors/` (see its README).
 
@@ -180,6 +180,13 @@ open namespaced `frameworks`; domain string `keelhold-evidence-link/v0.2`. Key d
 `expires` and `revoked` (format version 2). 0.1 bundles still verify. Producers that vendor an older copy of
 `core.py` (0.1.x) keep emitting 0.1 bundles until they update their copy; a 0.1.x verifier refuses 0.2
 bundles, as designed.
+
+Changes in library 0.2.1 (format unchanged, still KEL 0.2): the detached blob-signature verifier checks the
+document shape before any cryptography. It refuses an unknown or non-integer `format_version` (only 1 is
+known), missing or unknown fields, a `signatures` value that is not a list of 1..8 `{alg, kid, sig}` string
+entries, non-canonical base64url, a signature of the wrong length for its algorithm, and a document without
+both hybrid halves, each with a clear problem instead of an exception. Conformance vectors `blob-01`..`blob-12`
+cover these cases.
 
 Deprecation: a field or version is removed only after at least 6 months' notice in this file and the
 repository CHANGELOG. Security fixes may be faster, and the notice says so.

@@ -1,0 +1,130 @@
+{
+  "errors": [],
+  "format": "tallyward-agent-governance-index",
+  "format_version": 1,
+  "generated_on": "2026-12-10",
+  "generator": "tallyward-scan 0.2.0",
+  "method": "Static reading of the default branch's files at the recorded commit; heuristics, not a security audit. A count is a prompt to look, not proof of a vulnerability.",
+  "repos": [
+    {
+      "commit": "7c7d5cb3ea9da0a83685cc9be6e73799470afe1c",
+      "counts": {
+        "agent_config_files": 1,
+        "agent_configs_without_owner": 1,
+        "ai_agent_workflows": 0,
+        "ai_agent_workflows_with_write": 0,
+        "codeowners": 0,
+        "mcp_config_files": 0,
+        "mcp_servers": 0,
+        "mcp_servers_unpinned": 0,
+        "workflows": 17,
+        "workflows_pull_request_target": 2,
+        "workflows_without_top_level_permissions": 3,
+        "workflows_write_all": 0
+      },
+      "issues": 4,
+      "repo": "langchain-ai/langgraph"
+    },
+    {
+      "commit": "870274cc8a623f98a349ad558b8652a14fc4b327",
+      "counts": {
+        "agent_config_files": 5,
+        "agent_configs_without_owner": 5,
+        "ai_agent_workflows": 0,
+        "ai_agent_workflows_with_write": 0,
+        "codeowners": 0,
+        "mcp_config_files": 0,
+        "mcp_servers": 0,
+        "mcp_servers_unpinned": 0,
+        "workflows": 20,
+        "workflows_pull_request_target": 3,
+        "workflows_without_top_level_permissions": 4,
+        "workflows_write_all": 0
+      },
+      "issues": 9,
+      "repo": "crewAIInc/crewAI"
+    },
+    {
+      "commit": "0b61afb89e726bc9d9e45b6a4d6299d4020a9b6e",
+      "counts": {
+        "agent_config_files": 5,
+        "agent_configs_without_owner": 0,
+        "ai_agent_workflows": 0,
+        "ai_agent_workflows_with_write": 0,
+        "codeowners": 1,
+        "mcp_config_files": 0,
+        "mcp_servers": 0,
+        "mcp_servers_unpinned": 0,
+        "workflows": 10,
+        "workflows_pull_request_target": 0,
+        "workflows_without_top_level_permissions": 1,
+        "workflows_write_all": 0
+      },
+      "issues": 1,
+      "repo": "openai/openai-agents-python"
+    },
+    {
+      "commit": "4067e652755203d67b880f6dc0536bdaaae18aad",
+      "counts": {
+        "agent_config_files": 27,
+        "agent_configs_without_owner": 25,
+        "ai_agent_workflows": 2,
+        "ai_agent_workflows_with_write": 2,
+        "codeowners": 1,
+        "mcp_config_files": 0,
+        "mcp_servers": 0,
+        "mcp_servers_unpinned": 0,
+        "workflows": 46,
+        "workflows_pull_request_target": 0,
+        "workflows_without_top_level_permissions": 0,
+        "workflows_write_all": 0
+      },
+      "issues": 27,
+      "repo": "pydantic/pydantic-ai"
+    },
+    {
+      "commit": "8390985108cb1e3881f5f7297765758d8ad2540c",
+      "counts": {
+        "agent_config_files": 1,
+        "agent_configs_without_owner": 1,
+        "ai_agent_workflows": 0,
+        "ai_agent_workflows_with_write": 0,
+        "codeowners": 0,
+        "mcp_config_files": 0,
+        "mcp_servers": 0,
+        "mcp_servers_unpinned": 0,
+        "workflows": 12,
+        "workflows_pull_request_target": 0,
+        "workflows_without_top_level_permissions": 7,
+        "workflows_write_all": 0
+      },
+      "issues": 8,
+      "repo": "microsoft/autogen"
+    }
+  ],
+  "repos_scanned": 5,
+  "repos_with": {
+    "agent_config_files": 5,
+    "agent_configs_without_owner": 4,
+    "ai_agent_workflows": 1,
+    "ai_agent_workflows_with_write": 1,
+    "mcp_servers": 0,
+    "mcp_servers_unpinned": 0,
+    "workflows": 5,
+    "workflows_pull_request_target": 2,
+    "workflows_without_top_level_permissions": 4,
+    "workflows_write_all": 0
+  },
+  "totals": {
+    "agent_config_files": 39,
+    "agent_configs_without_owner": 32,
+    "ai_agent_workflows": 2,
+    "ai_agent_workflows_with_write": 2,
+    "mcp_servers": 0,
+    "mcp_servers_unpinned": 0,
+    "workflows": 105,
+    "workflows_pull_request_target": 5,
+    "workflows_without_top_level_permissions": 15,
+    "workflows_write_all": 0
+  }
+}

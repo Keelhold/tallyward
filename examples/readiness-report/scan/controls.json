@@ -1,0 +1,125 @@
+{
+  "format": "tallyward-control-results",
+  "as_of": "2026-12-10",
+  "results": [
+    {
+      "control": "TW-INV-01",
+      "title": "AI inventory exists and covers every connected platform",
+      "result": "pass",
+      "severity": "none",
+      "failing": [],
+      "summary": "40 AI assets across 6 platform(s)"
+    },
+    {
+      "control": "TW-OWN-01",
+      "title": "Every agent has an active human owner",
+      "result": "fail",
+      "severity": "high",
+      "failing": [
+        "azure_ai:agent:procurement",
+        "entra:agent:finance-recon",
+        "entra:agent:it-helpdesk",
+        "github:agent:acme/release-tools/release-notes",
+        "okta:agent:contract-review-bot",
+        "okta:agent:survey-analyzer"
+      ],
+      "summary": "9 of 15 agents have an active owner"
+    },
+    {
+      "control": "TW-PRIV-01",
+      "title": "No agent holds an OAuth grant unused for 90+ days",
+      "result": "fail",
+      "severity": "medium",
+      "failing": [
+        "entra:agent:finance-recon",
+        "github:agent:acme/release-tools/release-notes",
+        "okta:agent:contract-review-bot"
+      ],
+      "summary": "3 agent(s) hold OAuth grants unused for 90+ days"
+    },
+    {
+      "control": "TW-TOXIC-01",
+      "title": "No ghost-agent candidates (no owner + stale OAuth/sign-in + broad grant)",
+      "result": "fail",
+      "severity": "critical",
+      "failing": [
+        "entra:agent:finance-recon",
+        "github:agent:acme/release-tools/release-notes",
+        "okta:agent:contract-review-bot"
+      ],
+      "summary": "3 agent(s) fail: GHOST_AGENT_CANDIDATE"
+    },
+    {
+      "control": "TW-SUPPLY-01",
+      "title": "MCP servers used by agents that can write are pinned or verified",
+      "result": "fail",
+      "severity": "high",
+      "failing": [
+        "github:agent:acme/release-tools/release-notes",
+        "github:agent:acme/support-bot/support-bot"
+      ],
+      "summary": "2 agent(s) fail: UNVERIFIED_MCP_WITH_WRITE"
+    },
+    {
+      "control": "TW-EXEC-01",
+      "title": "Agents that can run code require human approval",
+      "result": "fail",
+      "severity": "high",
+      "failing": [
+        "bedrock:agent:CLAIMS01"
+      ],
+      "summary": "1 agent(s) fail: CODE_EXEC_WITHOUT_APPROVAL"
+    },
+    {
+      "control": "TW-A2A-01",
+      "title": "Agent-to-agent calls are authenticated",
+      "result": "fail",
+      "severity": "medium",
+      "failing": [
+        "azure_ai:agent:procurement"
+      ],
+      "summary": "1 agent(s) fail: UNAUTHENTICATED_AGENT_DELEGATION"
+    },
+    {
+      "control": "TW-MEM-01",
+      "title": "Agent memory is not written from external sources",
+      "result": "fail",
+      "severity": "high",
+      "failing": [
+        "vertex:agent:data-pipeline"
+      ],
+      "summary": "1 agent(s) fail: MEMORY_WRITTEN_FROM_EXTERNAL"
+    },
+    {
+      "control": "TW-CRED-01",
+      "title": "No credential is shared between agents",
+      "result": "fail",
+      "severity": "medium",
+      "failing": [
+        "vertex:agent:data-pipeline",
+        "vertex:agent:marketing-copy"
+      ],
+      "summary": "2 agent(s) fail: SHARED_AGENT_CREDENTIAL"
+    },
+    {
+      "control": "TW-DATA-01",
+      "title": "Agents that handle sensitive data cannot call tools outside the organisation",
+      "result": "fail",
+      "severity": "high",
+      "failing": [
+        "entra:agent:finance-recon",
+        "okta:agent:contract-review-bot",
+        "okta:agent:travel-booking"
+      ],
+      "summary": "3 agent(s) fail: SENSITIVE_DATA_TO_EXTERNAL_TOOL"
+    },
+    {
+      "control": "TW-LOG-01",
+      "title": "Agent activity is recorded in the export (not a logging-capability check)",
+      "result": "pass",
+      "severity": "none",
+      "failing": [],
+      "summary": "15 of 15 agents have recorded activity"
+    }
+  ]
+}

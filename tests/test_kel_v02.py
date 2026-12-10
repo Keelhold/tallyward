@@ -58,6 +58,29 @@ class V02Test(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.kdir, ignore_errors=True)
 
+    def test_blob_verifier_refuses_malformed_input_without_raising(self):
+        good = kel.sign_blob(b"x", self.signers, "tallyward", "SUMS")
+        self.assertEqual(kel.verify_blob(b"x", good, self.trust, "tallyward"), [])
+        bad_values = {"format_version": [2, "1", True, None, 1.0], "signatures": [None, 5, "ab", {}, [], [1] * 9],
+                      "name": [None, 7, "", "a\x00b", "n" * 201], "sha256": [None, 3, "ABC"]}
+        for field, values in bad_values.items():
+            for v in values:
+                doc = dict(good, **{field: v})
+                with self.subTest(field=field, value=repr(v)[:30]):
+                    problems = kel.verify_blob(b"x", doc, self.trust, "tallyward")
+                    self.assertTrue(problems)
+                    self.assertTrue(all(isinstance(p, str) for p in problems))
+        for entry in (None, 1, {"alg": "Ed25519"}, {"alg": 1, "kid": 2, "sig": 3},
+                      {"alg": "RSA", "kid": "k", "sig": "AA"}):
+            doc = dict(good, signatures=[entry])
+            self.assertTrue(kel.verify_blob(b"x", doc, self.trust, "tallyward"))
+        no_version = {k: v for k, v in good.items() if k != "format_version"}
+        self.assertIn("format_version", kel.verify_blob(b"x", no_version, self.trust, "tallyward")[0])
+        unknown = kel.verify_blob(b"x", dict(good, format_version=2), self.trust, "tallyward")
+        self.assertIn("unsupported blob signature format_version 2", unknown[0])
+        one_half = dict(good, signatures=[s for s in good["signatures"] if s["alg"] == "Ed25519"])
+        self.assertTrue(any("no valid ML-DSA-65" in p for p in kel.verify_blob(b"x", one_half, self.trust, "tallyward")))
+
     def st(self, records=None, version=kel.KEL_VERSION, **kw):
         if records is None:
             records = [kel.make_record("C-1", "a control", "pass", record_id="r-1", kel_version=version,

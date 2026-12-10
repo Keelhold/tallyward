@@ -1,0 +1,11 @@
+{
+  "format": "kel-blob-signature",
+  "format_version": 1,
+  "kel_version": "0.2",
+  "name": "SHA256SUMS",
+  "producer": "vector-producer",
+  "sha256": "157f9518a29b7c191f5753edd4f1c81d9b16646832d05b3d83f291440a91e567",
+  "signatures": {
+    "alg": "Ed25519"
+  }
+}
