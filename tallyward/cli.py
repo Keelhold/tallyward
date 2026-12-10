@@ -133,7 +133,7 @@ def cmd_pin(a):
     else:
         pin.write_lock(lock, entries)
         print(f"pinned {len(entries)} entries ({', '.join(f'{k} {v}' for k, v in sorted(kinds.items())) or 'none'}) to {lock}")
-    content = [f for f in findings if f.type.startswith("SKILL_")]
+    content = [f for f in findings if f.type.startswith("SKILL_") or f.type == "PIN_UNSCANNED_FILE"]
     print(f"hidden-instruction findings: {len(content)}")
     for f in content:
         e = f.evidence[0]

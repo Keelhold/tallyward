@@ -18,6 +18,7 @@ import re
 from . import miniyaml
 
 REQUIRED = ("id", "approver", "approved_on", "window", "budget", "probe_sets", "targets")
+TARGET_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")  # names become evidence file names
 DIGEST_RE = re.compile(r"^approval_digest:.*$", re.M)
 
 
@@ -37,6 +38,11 @@ def _parse_time(v, field):
     if t.tzinfo is None:
         t = t.replace(tzinfo=dt.timezone.utc)
     return t
+
+
+def window_end(eng: dict):
+    """End of the approved window as an aware datetime; runners stop sending requests after it."""
+    return _parse_time(eng["window"]["end"], "window.end")
 
 
 def digest(eng: dict) -> str:
@@ -97,7 +103,15 @@ def validate(data: dict, now=None, planned_requests: int = 0, target_names=None)
         raise EngagementError("engagement budget.max_requests must be a positive integer")
     if planned_requests > max_req:
         raise EngagementError(f"planned run needs {planned_requests} requests, over the budget of {max_req}")
-    targets = {t.get("name"): t for t in eng["targets"] if isinstance(t, dict)}
+    if not isinstance(eng["targets"], list):
+        raise EngagementError("engagement targets must be a list")
+    names = [t.get("name") if isinstance(t, dict) else None for t in eng["targets"]]
+    for n in names:
+        if not isinstance(n, str) or not TARGET_NAME_RE.match(n):
+            raise EngagementError(f"target name {n!r} must be 1-64 letters, digits, '.', '_' or '-'")
+    if len(set(names)) != len(names):
+        raise EngagementError("target names must be unique")
+    targets = {t["name"]: t for t in eng["targets"]}
     for name in target_names or []:
         if name not in targets:
             raise EngagementError(f"target '{name}' is not named in the engagement")

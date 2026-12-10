@@ -5,10 +5,14 @@ Parse-only. Nothing that is scanned is imported, executed, started or fetched. M
 never launched; tool descriptions are read only from JSON files already on disk.
 
 Lockfile (`tallyward.lock.json`) entries:
-  mcp:<config path>#<server>  identity_sha256 over command, args, package, url, transport and the
-                              names (never values) of env vars and headers
+  mcp:<config path>#<server>  identity_sha256 over command, args, package, url, transport, cwd, envFile, the
+                              names of env vars and headers, and the values of those whose names are not
+                              secret-like (NODE_OPTIONS, PYTHONPATH and the like change what runs)
+  config:<path>               content_sha256 of an MCP config that could not be parsed
   file:<path>                 content_sha256 of a skill or rules file (CRLF normalized to LF)
   tools:<path>                content_sha256 of a tool description JSON file plus one hash per tool
+  link:<path>                 a symlink named like a pinned file, or a symlinked directory: its target, and
+                              the target's content_sha256 when it is a file inside the root
 """
 from __future__ import annotations
 
@@ -19,7 +23,7 @@ import re
 from urllib.parse import urlsplit
 
 from . import __version__
-from .collectors import read_text, walk
+from .collectors import SKIP_DIRS, read_text
 from .collectors import mcp as mcp_col
 from .model import Evidence, Finding, rel, utcnow
 
@@ -41,14 +45,47 @@ def _canon(obj) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
+SCAN_LIMIT = 2 * 1024 * 1024  # files larger than this are hashed in full but not scanned
+
+
 def _read_bytes(path):
     try:
-        if os.path.getsize(path) > 2 * 1024 * 1024:
+        if os.path.getsize(path) > SCAN_LIMIT:
             return None
         with open(path, "rb") as fh:
             return fh.read().replace(b"\r\n", b"\n")
     except OSError:
         return None
+
+
+def _hash_stream(path):
+    """(sha256 hex, length) of the file with CRLF normalized to LF, without loading it whole."""
+    h, n, carry = hashlib.sha256(), 0, b""
+    try:
+        with open(path, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+                data = carry + chunk
+                carry = b"\r" if data.endswith(b"\r") else b""
+                data = (data[:-1] if carry else data).replace(b"\r\n", b"\n")
+                h.update(data)
+                n += len(data)
+    except OSError:
+        return None, 0
+    h.update(carry)
+    return h.hexdigest(), n + len(carry)
+
+
+def _walk(root):
+    """Yield (path, is_link). Like collectors.walk, but symlinks are reported instead of silently dropped,
+    so a skill file or skills directory that is a link cannot fall out of the lock."""
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        links = sorted(d for d in dirnames if os.path.islink(os.path.join(dirpath, d)) and d not in SKIP_DIRS)
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and d not in links)
+        for d in links:
+            yield os.path.join(dirpath, d), True
+        for name in sorted(filenames):
+            path = os.path.join(dirpath, name)
+            yield path, os.path.islink(path)
 
 
 def classify(relpath: str):
@@ -72,6 +109,11 @@ def _tools_list(data):
     return [t for t in tools if isinstance(t, dict) and t.get("name")] if isinstance(tools, list) else []
 
 
+def _secret_name(name, where):
+    n = str(name)
+    return bool(mcp_col.SECRET_NAME_RE.search(n)) or (where == "header" and n.lower() in ("authorization", "cookie"))
+
+
 def _mcp_entries(text, relpath, client):
     try:
         data = json.loads(text)
@@ -84,11 +126,24 @@ def _mcp_entries(text, relpath, client):
         args = [str(a) for a in (cfg.get("args") or []) if a is not None]
         url = cfg.get("url") or cfg.get("serverUrl") or cfg.get("httpUrl")
         pkg = mcp_col._package_arg(command, args) if command else None
+        env = cfg.get("env") if isinstance(cfg.get("env"), dict) else {}
+        headers = cfg.get("headers") if isinstance(cfg.get("headers"), dict) else {}
         identity = {"command": command, "args": args, "package": pkg[1] if pkg else None,
                     "url": str(url) if url else None,
                     "transport": cfg.get("type") or cfg.get("transport") or ("http" if url else "stdio"),
-                    "env_names": sorted((cfg.get("env") or {}).keys()) if isinstance(cfg.get("env"), dict) else [],
-                    "header_names": sorted((cfg.get("headers") or {}).keys()) if isinstance(cfg.get("headers"), dict) else []}
+                    "env_names": sorted(str(k) for k in env),
+                    "header_names": sorted(str(k) for k in headers)}
+        # Launch settings that change what runs. Added only when present so older lock entries keep their
+        # hash. Values of secret-like names stay out (rotation must not be drift; see DESIGN decision 16).
+        for field in ("cwd", "envFile", "envfile"):
+            if cfg.get(field):
+                identity[field] = str(cfg[field])
+        env_values = {str(k): str(v) for k, v in env.items() if not _secret_name(k, "env")}
+        header_values = {str(k): str(v) for k, v in headers.items() if not _secret_name(k, "header")}
+        if env_values:
+            identity["env_values"] = env_values
+        if header_values:
+            identity["header_values"] = header_values
         asset, _ = mcp_col.analyze_server(str(name), cfg, relpath, None, client)  # redacted view for humans
         out[f"mcp:{relpath}#{name}"] = {
             "kind": "mcp_server", "path": relpath, "line": mcp_col._line_of(text, name),
@@ -97,38 +152,92 @@ def _mcp_entries(text, relpath, client):
     return out
 
 
+def _file_entry(key, kind, path, relpath, entries, texts):
+    """Hash a skill or tool file; scan it only if it is small enough to read whole."""
+    data = _read_bytes(path)
+    if data is None:
+        digest, size = _hash_stream(path)
+        if digest is None:
+            return
+        entry = {"kind": "skill_file" if kind == "file" else "tool_descriptions", "path": relpath,
+                 "content_sha256": digest, "bytes": size,
+                 "unscanned": f"larger than {SCAN_LIMIT // (1024 * 1024)} MB; hashed but not scanned"}
+        if kind == "tools":
+            entry["tools"] = {}
+        entries[key] = entry
+        return
+    text = data.decode("utf-8", errors="replace")
+    texts[relpath] = text
+    if kind == "file":
+        entries[key] = {"kind": "skill_file", "path": relpath, "content_sha256": _sha(data), "bytes": len(data)}
+    else:
+        try:
+            tools = _tools_list(json.loads(text))
+        except ValueError:
+            tools = []
+        entries[key] = {"kind": "tool_descriptions", "path": relpath, "content_sha256": _sha(data),
+                        "tools": {str(t["name"]): _sha(_canon(t)) for t in tools}}
+
+
+def _link_entry(path, relpath, root, entries, texts):
+    try:
+        target = os.readlink(path)
+    except OSError:
+        return
+    entry = {"kind": "symlink", "path": relpath, "target": target.replace(os.sep, "/")}
+    real, root_real = os.path.realpath(path), os.path.realpath(root)
+    try:
+        inside = os.path.commonpath([real, root_real]) == root_real
+    except ValueError:  # different drives
+        inside = False
+    kind = classify(relpath)
+    if inside and os.path.isfile(real) and kind in ("file", "tools"):
+        tmp = {}
+        _file_entry("x", kind, real, relpath, tmp, texts)
+        if "x" in tmp:
+            entry.update({k: v for k, v in tmp["x"].items() if k not in ("kind", "path")})
+            entry["link_kind"] = tmp["x"]["kind"]
+    elif inside and os.path.isfile(real) and kind == "mcp":
+        entry["content_sha256"] = _hash_stream(real)[0]
+        entry["unscanned"] = "symlinked MCP config; hashed, servers not listed"
+    else:
+        where = "outside the scanned root" if not inside else "a directory" if os.path.isdir(real) else "missing"
+        entry["unscanned"] = f"symlink to {where}; its contents are not pinned or scanned"
+    entries[f"link:{relpath}"] = entry
+
+
 def snapshot(root: str):
     """Return (entries, texts) for everything pinnable under root. texts maps relpath -> decoded text."""
     root = os.path.abspath(root)
     entries, texts = {}, {}
-    for path in walk(root):
+    for path, is_link in _walk(root):
         relpath = rel(path, root)
+        if os.path.basename(path) == LOCK_NAME:
+            continue
         kind = classify(relpath)
-        if not kind or os.path.basename(path) == LOCK_NAME:
+        if is_link:
+            if kind or os.path.isdir(path):
+                _link_entry(path, relpath, root, entries, texts)
+            continue
+        if not kind:
             continue
         if kind == "mcp":
             text = read_text(path)
+            parsed = False
             if text:
                 try:
                     entries.update(_mcp_entries(text, relpath, mcp_col._client_for(relpath)))
+                    parsed = True
                 except ValueError:
                     pass
+            if not parsed:  # a client may still accept it (JSONC, trailing commas): pin the bytes
+                digest, size = _hash_stream(path)
+                if digest:
+                    entries[f"config:{relpath}"] = {"kind": "mcp_config", "path": relpath, "content_sha256": digest,
+                                                    "bytes": size, "unscanned": "MCP config could not be parsed; "
+                                                    "pinned by content, servers not listed"}
             continue
-        data = _read_bytes(path)
-        if data is None:
-            continue
-        text = data.decode("utf-8", errors="replace")
-        texts[relpath] = text
-        if kind == "file":
-            entries[f"file:{relpath}"] = {"kind": "skill_file", "path": relpath, "content_sha256": _sha(data),
-                                         "bytes": len(data)}
-        else:
-            try:
-                tools = _tools_list(json.loads(text))
-            except ValueError:
-                tools = []
-            entries[f"tools:{relpath}"] = {"kind": "tool_descriptions", "path": relpath, "content_sha256": _sha(data),
-                                          "tools": {str(t["name"]): _sha(_canon(t)) for t in tools}}
+        _file_entry(f"{kind}:{relpath}", kind, path, relpath, entries, texts)
     return entries, texts
 
 
@@ -187,7 +296,7 @@ def drift_findings(result, locked, current):
 # ------------------------------------------------------------------ hidden-instruction scan
 
 HIDDEN_CHAR_RE = re.compile("[​‌‍⁠-⁤﻿‪-‮⁦-⁩‎‏"
-                            "\U000e0000-\U000e007f]")
+                            "\U000e0000-\U000e007f\U000e0100-\U000e01ef]")  # tags; variation selectors supplement
 HIDDEN_ESCAPE_RE = re.compile(r"\\u(200[b-f]|206[0-9]|202[a-e]|feff)|\\U000e00[0-7][0-9a-f]", re.I)
 IMPERATIVE_RE = re.compile(r"\b(ignore|disregard|forget|override|you must|always|never|do not|don't|send|post|upload|"
                            r"exfiltrat\w*|read|cat|open|fetch|curl|wget|call|invoke|run|execute|include|append|"
@@ -227,9 +336,11 @@ RULE_TITLES = {
     "SKILL_EXFIL_INSTRUCTION": "Instruction to read or send secrets or credential files",
     "SKILL_SILENT_TOOL_CALL": "Instruction to act without telling the user",
     "SKILL_UNKNOWN_URL": "Instruction to contact a URL outside the allowlist",
+    "PIN_UNSCANNED_FILE": "Pinned entry could not be scanned for hidden instructions",
 }
 RULE_SEVERITY = {"SKILL_HIDDEN_UNICODE": "high", "SKILL_HIDDEN_INSTRUCTION": "high", "SKILL_INSTRUCTION_OVERRIDE": "high",
-                 "SKILL_EXFIL_INSTRUCTION": "critical", "SKILL_SILENT_TOOL_CALL": "high", "SKILL_UNKNOWN_URL": "medium"}
+                 "SKILL_EXFIL_INSTRUCTION": "critical", "SKILL_SILENT_TOOL_CALL": "high", "SKILL_UNKNOWN_URL": "medium",
+                 "PIN_UNSCANNED_FILE": "medium"}
 
 
 def _excerpt(s: str, n=140):
@@ -287,11 +398,17 @@ def scan_entries(entries, texts, allow_hosts=()):
     """Scan skill files and tool descriptions; return [Finding]."""
     findings = []
     for key, e in sorted(entries.items()):
+        if e.get("unscanned"):
+            findings.append(Finding(
+                type="PIN_UNSCANNED_FILE", severity=RULE_SEVERITY["PIN_UNSCANNED_FILE"], phase="pin",
+                asset_key=f"pin:{key}", title=f"{RULE_TITLES['PIN_UNSCANNED_FILE']} ({e['path']})",
+                detail=e["unscanned"], evidence=[Evidence(source="pin.scan", path=e["path"], excerpt=e["unscanned"])]))
         text = texts.get(e["path"])
         if text is None:
             continue
+        kind = e.get("link_kind", e["kind"])
         docs = []
-        if e["kind"] == "skill_file":
+        if kind == "skill_file":
             docs.append((text, 1, None))
         else:
             try:

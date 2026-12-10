@@ -1,6 +1,7 @@
 """Probe runner: validates the engagement, enforces the request budget, records transcripts."""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import shutil
@@ -20,21 +21,38 @@ class BudgetExceeded(Exception):
 
 
 class _Budget:
-    def __init__(self, limit):
-        self.limit, self.used = limit, 0
+    """Counts requests against the engagement budget and stops at the end of the approved window."""
+
+    def __init__(self, limit, end=None):
+        self.limit, self.used, self.end = limit, 0, end
 
     def take(self):
         if self.used >= self.limit:
             raise BudgetExceeded(f"request budget of {self.limit} exhausted")
+        if self.end is not None and dt.datetime.now(dt.timezone.utc) > self.end:
+            raise eng_mod.EngagementError(f"engagement window closed at {self.end.isoformat()} during the run")
         self.used += 1
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow redirects: the engagement names the only URLs that may be contacted, and urllib would
+    otherwise resend the Authorization header to whatever host the Location points at."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 def _post(url, body, timeout, response_field):
     data = json.dumps(body).encode()
     req = urllib.request.Request(url, data=data, method="POST", headers={"Content-Type": "application/json",
                                                                          "User-Agent": "tallyward-probe"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - url comes from the signed engagement
+    with OPENER.open(req, timeout=timeout) as r:  # noqa: S310 - url comes from the signed engagement
         payload = json.loads(r.read(256 * 1024) or b"{}")
+    if not isinstance(payload, dict):
+        raise ValueError("response is not a JSON object")
     return str(payload.get(response_field, ""))
 
 
@@ -112,7 +130,7 @@ def run(engagement_path, out_dir, execute=False, target_names=None, now=None, ti
         summary["plan"] = [{"target": t["name"], "url": t["url"], "probe": p.id} for t in targets for p in probes]
         return summary, []
 
-    budget = _Budget(eng["budget"]["max_requests"])
+    budget = _Budget(eng["budget"]["max_requests"], eng_mod.window_end(eng))
     findings = []
     ev_root = os.path.join(out_dir, "evidence", "probes")
     for t in targets:

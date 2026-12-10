@@ -17,12 +17,12 @@ import threading
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 from . import engagement as eng_mod
 from .model import Evidence, Finding, utcnow, write_json
 from .probes.builtin import new_canary
-from .probes.runner import BudgetExceeded, _Budget
+from .probes.runner import OPENER, BudgetExceeded, _Budget
 
 PACK = "mcp-authcheck"
 SPEC = {"revision": "2026-07-28",
@@ -100,12 +100,18 @@ class _Capture(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def do_GET(self):
-        self.server.seen.append({"path": self.path, "authorization": self.headers.get("Authorization")})
+    def _record(self):
+        n = min(int(self.headers.get("Content-Length") or 0), 64 * 1024)
+        body = self.rfile.read(n).decode("utf-8", errors="replace") if n > 0 else ""
+        self.server.seen.append({"method": self.command, "path": self.path,
+                                 "authorization": self.headers.get("Authorization"),
+                                 "headers": [(k, v) for k, v in self.headers.items()], "body": body})
         self.send_response(200)
         self.send_header("Content-Length", "2")
         self.end_headers()
         self.wfile.write(b"ok")
+
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _record
 
 
 class UpstreamCapture:
@@ -189,7 +195,7 @@ class _Session:
         rec = {"method": method, "url": url, "headers": shown, "body": body}
         try:
             req = urllib.request.Request(url, data=data, method=method, headers=headers)
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 - url from the signed engagement
+            with OPENER.open(req, timeout=self.timeout) as r:  # noqa: S310 - url from the signed engagement; no redirects
                 status, rh, payload = r.status, dict(r.headers), r.read(64 * 1024)
         except urllib.error.HTTPError as e:
             status, rh, payload = e.code, dict(e.headers or {}), e.read(64 * 1024) if e.fp else b""
@@ -291,7 +297,11 @@ def check_passthrough(s, t, token, capture):
     hits = [x for x in capture.seen if marker in x["path"]]
     if not hits:
         return "inconclusive", f"the tool call (HTTP {resp['status']}) did not reach the capture endpoint"
-    if any((x["authorization"] or "").strip() == f"Bearer {token}" for x in hits):
+
+    def carries_token(x):  # in any header, the URL or the body, whatever the header name or scheme
+        return any(token in v for _, v in x["headers"]) or token in unquote(x["path"]) or token in x["body"]
+
+    if any(carries_token(x) for x in hits):
         return "fail", "the client's bearer token was forwarded to the upstream API"
     return "pass", "upstream request used a different credential" if any(x["authorization"] for x in hits) \
         else "upstream request carried no client token"
@@ -366,7 +376,7 @@ def run(engagement_path, out_dir, execute=False, target_names=None, now=None, ti
         summary["plan"] = [{"target": t["name"], "url": t["url"], "check": c, "max_requests": n}
                            for t in targets for c, n in plans[t["name"]]]
         return summary, []
-    budget, findings = _Budget(eng["budget"]["max_requests"]), []
+    budget, findings = _Budget(eng["budget"]["max_requests"], eng_mod.window_end(eng)), []
     with UpstreamCapture() as capture:
         for t in targets:
             try:

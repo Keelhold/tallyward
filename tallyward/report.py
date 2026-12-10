@@ -296,13 +296,15 @@ def build(out_dir, mappings_path=None):
                oscal_assessment_results(inv, findings, prove, mappings, hrefs))
     files = evidence_files(out_dir)
     sums = [(sha256_file(os.path.join(out_dir, r)), r) for r in files]
-    with open(os.path.join(out_dir, "SHA256SUMS"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.writelines(f"{d}  {r}\n" for d, r in sums)
+    # manifest.json first, so SHA256SUMS (the file that gets signed) also covers the source evidence hashes
     write_json(os.path.join(out_dir, "manifest.json"), {
         "tool": "tallyward", "version": __version__, "generated_at": utcnow(), "algorithm": "SHA-256",
         "bundle_files": [{"path": r, "sha256": d} for d, r in sums],
         "source_evidence": [{"path": k, "sha256": sha256_file(p)} for k, p in sorted(source_evidence(inv, findings, (extra.get("pin") or {}).get("root")).items())],
         "signing": "unsigned; see docs/SIGNING.md for cosign sign-blob over SHA256SUMS"})
+    sums = sorted(sums + [(sha256_file(os.path.join(out_dir, "manifest.json")), "manifest.json")], key=lambda x: x[1])
+    with open(os.path.join(out_dir, "SHA256SUMS"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.writelines(f"{d}  {r}\n" for d, r in sums)
     return {"findings_open": sum(f.status == "fail" for f in findings),
             "probes_held": sum(f.status == "pass" for f in findings),
-            "assets": len(inv.assets), "files": len(sums) + 2}
+            "assets": len(inv.assets), "files": len(sums) + 1}

@@ -15,6 +15,7 @@ from __future__ import annotations
 import gzip
 import json
 import os
+import zlib
 from collections import Counter, defaultdict
 
 from ..model import Asset, Evidence, Finding, rel
@@ -27,7 +28,7 @@ INVOKE_EVENTS = {"InvokeModel", "InvokeModelWithResponseStream", "Converse", "Co
 BEDROCK_DATA_RESOURCE_TYPES = {"AWS::Bedrock::Model", "AWS::Bedrock::AsyncInvoke", "AWS::Bedrock::AgentAlias",
                                "AWS::Bedrock::FlowAlias", "AWS::Bedrock::Guardrail", "AWS::Bedrock::KnowledgeBase",
                                "AWS::Bedrock::InlineAgent", "AWS::Bedrock::PromptVersion", "AWS::Bedrock::Session"}
-MAX_BYTES = 200 * 1024 * 1024
+MAX_BYTES = 200 * 1024 * 1024  # applies to the file on disk and to the decompressed text
 
 
 def _load(path):
@@ -35,9 +36,12 @@ def _load(path):
     try:
         if os.path.getsize(path) > MAX_BYTES:
             return None
-        with opener(path, "rt", encoding="utf-8") as fh:
-            text = fh.read()
-    except (OSError, UnicodeDecodeError):
+        with opener(path, "rb") as fh:
+            raw = fh.read(MAX_BYTES + 1)  # bounded: a small .gz can expand without limit
+        if len(raw) > MAX_BYTES:
+            return None
+        text = raw.decode("utf-8")
+    except (OSError, EOFError, zlib.error, UnicodeDecodeError):
         return None
     try:
         return json.loads(text)
@@ -63,9 +67,11 @@ def _records(data):
                 raw = e.get("CloudTrailEvent") if isinstance(e, dict) else None
                 if isinstance(raw, str):
                     try:
-                        out.append(json.loads(raw))
+                        rec = json.loads(raw)
                     except ValueError:
-                        pass
+                        continue
+                    if isinstance(rec, dict):
+                        out.append(rec)
             return out
         return [data] if "eventSource" in data else []
     if isinstance(data, list):
@@ -73,18 +79,22 @@ def _records(data):
     return []
 
 
+def _dict(v):
+    return v if isinstance(v, dict) else {}
+
+
 def _principal(rec):
-    ui = rec.get("userIdentity") or {}
-    issuer = ((ui.get("sessionContext") or {}).get("sessionIssuer") or {}).get("arn")
-    return issuer or ui.get("arn") or ui.get("principalId") or ui.get("type") or "unknown"
+    ui = _dict(rec.get("userIdentity"))
+    issuer = _dict(_dict(ui.get("sessionContext")).get("sessionIssuer")).get("arn")
+    return str(issuer or ui.get("arn") or ui.get("principalId") or ui.get("type") or "unknown")
 
 
 def _model_id(rec):
-    rp = rec.get("requestParameters") or {}
+    rp = _dict(rec.get("requestParameters"))
     for k in ("modelId", "modelIdentifier", "agentId", "guardrailIdentifier", "knowledgeBaseId", "flowIdentifier"):
         if rp.get(k):
             return str(rp[k])
-    for r in rec.get("resources") or []:
+    for r in rec.get("resources") if isinstance(rec.get("resources"), list) else []:
         if isinstance(r, dict) and r.get("ARN"):
             return r["ARN"]
     return "unknown"
@@ -93,16 +103,16 @@ def _model_id(rec):
 def summarize_records(inv, records, relpath):
     calls = defaultdict(lambda: {"events": Counter(), "principals": set(), "regions": set(), "first": None, "last": None, "evidence": []})
     for idx, rec in enumerate(records):
-        if rec.get("eventSource") not in BEDROCK_SOURCES or rec.get("eventName") not in INVOKE_EVENTS:
+        if not isinstance(rec, dict) or rec.get("eventSource") not in BEDROCK_SOURCES or rec.get("eventName") not in INVOKE_EVENTS:
             continue
         model = _model_id(rec)
-        region = rec.get("awsRegion", "unknown")
+        region = str(rec.get("awsRegion", "unknown"))
         c = calls[(model, region)]
         c["events"][rec["eventName"]] += 1
         c["principals"].add(_principal(rec))
         c["regions"].add(region)
         t = rec.get("eventTime")
-        if t:
+        if isinstance(t, str) and t:
             c["first"] = min(filter(None, [c["first"], t]))
             c["last"] = max(filter(None, [c["last"], t]))
         if len(c["evidence"]) < 5:
@@ -139,13 +149,15 @@ def check_invocation_logging(inv, data, relpath):
 
 def _selector_types(data):
     types = set()
-    for sel in data.get("EventSelectors") or []:
-        for dr in sel.get("DataResources") or []:
+    def items(v):
+        return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+    for sel in items(data.get("EventSelectors")):
+        for dr in items(sel.get("DataResources")):
             types.add(dr.get("Type"))
-    for sel in data.get("AdvancedEventSelectors") or []:
-        for fs in sel.get("FieldSelectors") or []:
-            if fs.get("Field") == "resources.type":
-                types.update(fs.get("Equals") or [])
+    for sel in items(data.get("AdvancedEventSelectors")):
+        for fs in items(sel.get("FieldSelectors")):
+            if fs.get("Field") == "resources.type" and isinstance(fs.get("Equals"), list):
+                types.update(x for x in fs["Equals"] if isinstance(x, str))
     return types
 
 

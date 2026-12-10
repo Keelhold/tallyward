@@ -470,6 +470,17 @@ mappings:
     owasp_agentic: []
     mitre_atlas: []
     crosswalk_support: [GOVERN 1.6 = A.4.2]
+  PIN_UNSCANNED_FILE:
+    basis: judgment
+    rationale: A pinned file that is too large to scan, unparseable, or a symlink out of the scanned tree can carry instructions the scan never saw.
+    nist_ai_rmf: [GOVERN 1.6, MANAGE 3.1]
+    nist_ai_600_1: [GV-1.6-001]
+    iso_42001: [A.4.2, A.4.4]
+    eu_ai_act: []
+    owasp_llm: [LLM03]
+    owasp_agentic: [ASI04]
+    mitre_atlas: [AML.T0010.005]
+    crosswalk_support: [GOVERN 1.6 = A.4.2]
   MCPAUTH_INSECURE_TRANSPORT:
     basis: judgment
     rationale: Bearer tokens and tool traffic sent without TLS to a non-local host can be read and replayed.

@@ -214,8 +214,11 @@ def scan_package_json(inv, text, relpath):
         data = json.loads(text)
     except ValueError:
         return
+    if not isinstance(data, dict):
+        return
     for section in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
-        for pkg, spec in (data.get(section) or {}).items():
+        deps = data.get(section)
+        for pkg, spec in deps.items() if isinstance(deps, dict) else ():
             prov = js_provider(pkg)
             if prov:
                 ver = spec if re.match(r"^\d+\.\d+\.\d+", str(spec)) else None
@@ -227,13 +230,14 @@ def scan_package_lock(inv, text, relpath):
         data = json.loads(text)
     except ValueError:
         return
-    for key, meta in (data.get("packages") or {}).items():
+    packages = data.get("packages") if isinstance(data, dict) else None
+    for key, meta in packages.items() if isinstance(packages, dict) else ():
         if not key.startswith("node_modules/"):
             continue
         pkg = key.split("node_modules/")[-1]
         prov = js_provider(pkg)
         if prov:
-            _dep(inv, pkg, prov, (meta or {}).get("version"), relpath, _line_of(text, f'"{key}"'),
+            _dep(inv, pkg, prov, meta.get("version") if isinstance(meta, dict) else None, relpath, _line_of(text, f'"{key}"'),
                  "deps.package_lock", "npm")
 
 
