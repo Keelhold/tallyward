@@ -1,16 +1,26 @@
 {
+  "analysis_version": 2,
   "commit": "7c7d5cb3ea9da0a83685cc9be6e73799470afe1c",
   "counts": {
     "agent_config_files": 1,
+    "agent_config_files_in_examples": 0,
     "agent_configs_without_owner": 1,
     "ai_agent_workflows": 0,
     "ai_agent_workflows_with_write": 0,
     "codeowners": 0,
+    "jobs": 33,
+    "jobs_with_job_level_permissions": 12,
     "mcp_config_files": 0,
     "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
     "mcp_servers_unpinned": 0,
     "workflows": 17,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 0,
     "workflows_pull_request_target": 2,
+    "workflows_reusable_inheriting": 3,
+    "workflows_top_level_permissions": 14,
+    "workflows_unparsed": 0,
     "workflows_without_top_level_permissions": 3,
     "workflows_write_all": 0
   },
@@ -18,19 +28,23 @@
     "agent_config_files": [
       "AGENTS.md"
     ],
+    "agent_config_files_in_examples": [],
     "agent_configs_without_owner": [
       "AGENTS.md"
     ],
-    "ai_agent_workflows_with_write": [],
+    "ai_agent_workflows_with_write": {},
     "codeowners_file": null,
     "mcp_servers": [],
-    "workflows_without_top_level_permissions": [
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [
       ".github/workflows/_sdk_integration_test.yml",
       ".github/workflows/_test.yml",
       ".github/workflows/_test_langgraph.yml"
     ],
+    "workflows_unparsed": [],
     "workflows_write_all": []
   },
-  "issues": 4,
-  "repo": "langchain-ai/langgraph"
+  "issues": 1,
+  "repo": "langchain-ai/langgraph",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
 }

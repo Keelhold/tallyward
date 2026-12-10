@@ -1,22 +1,34 @@
 {
-  "commit": "4067e652755203d67b880f6dc0536bdaaae18aad",
+  "analysis_version": 2,
+  "commit": "46696bba2e10253bce9415bb338062788466ef9d",
   "counts": {
-    "agent_config_files": 27,
-    "agent_configs_without_owner": 25,
+    "agent_config_files": 28,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 26,
     "ai_agent_workflows": 2,
-    "ai_agent_workflows_with_write": 2,
+    "ai_agent_workflows_with_write": 1,
     "codeowners": 1,
+    "jobs": 223,
+    "jobs_with_job_level_permissions": 177,
     "mcp_config_files": 0,
     "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
     "mcp_servers_unpinned": 0,
     "workflows": 46,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 0,
     "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 46,
+    "workflows_unparsed": 0,
     "workflows_without_top_level_permissions": 0,
     "workflows_write_all": 0
   },
   "details": {
     "agent_config_files": [
       ".claude/settings.json",
+      ".claude/skills/testing-skill/SKILL.md",
+      ".claude/skills/testing-skill/parse_cassette.py",
       ".gemini/config.yaml",
       ".github/workflows/AGENTS.md",
       "AGENTS.md",
@@ -24,7 +36,6 @@
       "docs/harness/AGENTS.md",
       "docs/model_aliases/AGENTS.md",
       "docs/realtime/AGENTS.md",
-      "docs/realtime/gemini.md",
       "pydantic_ai_slim/pydantic_ai/AGENTS.md",
       "pydantic_ai_slim/pydantic_ai/agent/AGENTS.md",
       "pydantic_ai_slim/pydantic_ai/capabilities/AGENTS.md",
@@ -44,15 +55,17 @@
       "tests/benchmarks/AGENTS.md",
       "tests/harness/AGENTS.md"
     ],
+    "agent_config_files_in_examples": [],
     "agent_configs_without_owner": [
       ".claude/settings.json",
+      ".claude/skills/testing-skill/SKILL.md",
+      ".claude/skills/testing-skill/parse_cassette.py",
       ".gemini/config.yaml",
       "AGENTS.md",
       "docs/AGENTS.md",
       "docs/harness/AGENTS.md",
       "docs/model_aliases/AGENTS.md",
       "docs/realtime/AGENTS.md",
-      "docs/realtime/gemini.md",
       "pydantic_ai_slim/pydantic_ai/AGENTS.md",
       "pydantic_ai_slim/pydantic_ai/agent/AGENTS.md",
       "pydantic_ai_slim/pydantic_ai/capabilities/AGENTS.md",
@@ -71,15 +84,19 @@
       "tests/benchmarks/AGENTS.md",
       "tests/harness/AGENTS.md"
     ],
-    "ai_agent_workflows_with_write": [
-      ".github/workflows/at-claude.yml",
-      ".github/workflows/bots.yml"
-    ],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/at-claude.yml": [
+        "at-claude"
+      ]
+    },
     "codeowners_file": ".github/CODEOWNERS",
     "mcp_servers": [],
-    "workflows_without_top_level_permissions": [],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
     "workflows_write_all": []
   },
   "issues": 27,
-  "repo": "pydantic/pydantic-ai"
+  "repo": "pydantic/pydantic-ai",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
 }
