@@ -1,6 +1,6 @@
 # Tallyward
 
-Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle an auditor can verify.
+Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle with SHA-256 checksums over every file, ready for you to sign with cosign or your own PKI ([docs/SIGNING.md](docs/SIGNING.md)).
 
 It does four things:
 

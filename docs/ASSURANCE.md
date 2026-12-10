@@ -27,9 +27,9 @@ CI runs the suite under `coverage` (line and branch) and fails below 85 %. Line 
 - Every GitHub Action is pinned by full commit SHA. Workflows default to read-only tokens and checkouts do not persist credentials.
 - OpenSSF Scorecard runs weekly and on each push to `main` (`.github/workflows/scorecard.yml`); results go to the repository's code scanning page.
 
-## Signed artifacts
+## Checksums and signing
 
-The evidence bundle carries `SHA256SUMS` over every file in the output directory, including `manifest.json` with the hashes of cited source files. Signing that one file with cosign or your own PKI ([SIGNING.md](SIGNING.md)) covers the whole bundle; `sha256sum -c SHA256SUMS` checks it. The engagement approval digest makes edits after sign-off detectable; approver identity comes from signing the engagement file itself.
+Tallyward does not sign anything itself. The evidence bundle carries `SHA256SUMS` over every file in the output directory, including `manifest.json` with the hashes of cited source files. Signing that one file with cosign or your own PKI ([SIGNING.md](SIGNING.md)) covers the whole bundle; `sha256sum -c SHA256SUMS` checks it. The engagement approval digest makes edits after sign-off detectable; approver identity comes from signing the engagement file itself.
 
 ## What an outside audit should still check
 
