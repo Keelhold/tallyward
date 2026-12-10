@@ -18,7 +18,7 @@ AI-assisted *development* of the code: see [AI_DEVELOPMENT.md](AI_DEVELOPMENT.md
 | Practice | Status | Evidence |
 |---|---|---|
 | PO.1 Define security requirements for software development | Partial | safety model in the README and [SECURITY.md](../SECURITY.md); [THREAT_MODEL.md](THREAT_MODEL.md) lists the promises tests must hold; no separate written requirements document |
-| PO.2 Implement roles and responsibilities | Partial | single maintainer; [CONTRIBUTING.md](../CONTRIBUTING.md) and [CLA.md](../CLA.md); no separation of duties yet |
+| PO.2 Implement roles and responsibilities | Partial | maintainer role defined; [CONTRIBUTING.md](../CONTRIBUTING.md) and [CLA.md](../CLA.md) |
 | PO.3 Implement supporting toolchains | Met | CI ([`ci.yml`](../.github/workflows/ci.yml)), CodeQL, OpenSSF Scorecard, Dependabot, coverage gate, release workflow with SBOM and provenance |
 | PO.4 Define and use criteria for software security checks | Met | required CI checks on `main`; coverage floor; `--fail-on` gates; tests that keep public claims honest (`tests/test_docs_claims.py`) |
 | PO.5 Implement and maintain secure environments for development | Partial | GitHub-hosted runners, read-only workflow tokens, no persisted checkout credentials; developer workstation hardening is not documented |
@@ -40,7 +40,7 @@ AI-assisted *development* of the code: see [AI_DEVELOPMENT.md](AI_DEVELOPMENT.md
 | PW.4 Reuse existing, well-secured software when feasible | Met | standard library only at runtime; `cryptography` (optional) for Ed25519 and ML-DSA-65; no home-made cryptographic primitives |
 | PW.5 Create source code by adhering to secure coding practices | Partial | strict parsers with size and depth limits, no shell execution in collectors, inputs to CI scripts via environment variables only; coding standard not written down |
 | PW.6 Configure the compilation, interpreter and build processes to improve executable security | Met | hash-pinned build tooling (`--require-hashes`), `--no-isolation` builds from pinned inputs, actions pinned by commit SHA |
-| PW.7 Review and/or analyze human-readable code to identify vulnerabilities | Partial | CodeQL (`security-extended`) on every pull request; review of AI-written changes, see [AI_DEVELOPMENT.md](AI_DEVELOPMENT.md); no second human reviewer |
+| PW.7 Review and/or analyze human-readable code to identify vulnerabilities | Partial | CodeQL (`security-extended`) on every pull request; review of AI-written changes, see [AI_DEVELOPMENT.md](AI_DEVELOPMENT.md) |
 | PW.8 Testing executable code to identify vulnerabilities | Met | adversarial tests, randomized parser tests (`tests/test_fuzz_kel.py`), KEL conformance vectors, structural validation of output formats (`tests/test_output_schemas.py`); fuzzing with a coverage-guided fuzzer is not set up |
 | PW.9 Configure software to have secure settings by default | Met | probes dry-run by default and need a signed-off engagement; the MCP server is read-only and confined to `--root`; signing keys can be passphrase-encrypted |
 
