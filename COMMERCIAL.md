@@ -8,7 +8,7 @@ You may use, change and share Tallyward for free if your company has **fewer tha
 
 ## Paid
 
-Above either limit, you need a commercial license before you use Tallyward. A commercial license also covers offering Tallyward, or a service built on it, to other companies. To ask for one, open an issue titled "Commercial license" at https://github.com/Saivignesh-1177/tallyward/issues/new. Give only your company name and size; the owner will reply with a private way to talk. Do not post anything confidential in the issue.
+Above either limit, you need a commercial license before you use Tallyward. A commercial license also covers offering Tallyward, or a service built on it, to other companies. To ask for one, open an issue titled "Commercial license" at https://github.com/Keelhold/tallyward/issues/new. Give only your company name and size; the owner will reply with a private way to talk. Do not post anything confidential in the issue.
 
 ## Contributions
 

@@ -55,7 +55,7 @@ Everything in this table is covered by the unit tests in `tests/` (86 tests) and
 ## Five-minute quickstart
 
 ```sh
-git clone https://github.com/Saivignesh-1177/tallyward.git && cd tallyward
+git clone https://github.com/Keelhold/tallyward.git && cd tallyward
 python -m tallyward demo            # or: pip install . && tallyward demo
 ```
 
