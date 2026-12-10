@@ -52,7 +52,7 @@ def cmd_kel(a) -> int:
         if a.passphrase_env:
             passphrase = os.environ.get(a.passphrase_env)
             if not passphrase:
-                return _err(f"environment variable {a.passphrase_env} is empty or not set")
+                return _err("the environment variable named by --passphrase-env is empty or not set")
         try:
             paths = kel.keygen(a.keys, a.producer, passphrase=passphrase, valid_days=a.valid_days)
         except (OSError, kel.KELError) as exc:

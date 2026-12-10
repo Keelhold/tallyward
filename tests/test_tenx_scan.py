@@ -7,7 +7,7 @@ import os
 import shutil
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 
 from tallyward import cli
 from tallyward.kel import core as kel
@@ -215,6 +215,26 @@ class ScanTest(unittest.TestCase):
             self.assertEqual(cli.main(["kel", "keygen", "--keys", os.path.join(d, "k")]), 0)
         self.assertIn("ghost-agent candidates: 3", buf.getvalue())
         self.assertIn("spec only", buf.getvalue())
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_cli_encrypted_keygen_and_fail_on(self):
+        d = tmp(self)
+        ex = os.path.join(d, "ex")
+        fakeorg.write_exports(ex)
+        os.environ["TW_TEST_KEY_PASS"] = "s3cret pass"
+        self.addCleanup(os.environ.pop, "TW_TEST_KEY_PASS", None)
+        buf = io.StringIO()
+        with redirect_stdout(buf), redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["kel", "keygen", "--keys", os.path.join(d, "k"), "--passphrase-env",
+                                       "TW_TEST_KEY_PASS", "--valid-days", "30"]), 0)
+            self.assertEqual(cli.main(["kel", "keygen", "--keys", os.path.join(d, "k2"), "--passphrase-env",
+                                       "TW_TEST_UNSET_VAR"]), 2)
+            self.assertEqual(cli.main(["kel", "keygen", "--keys", os.path.join(d, "k")]), 2)  # never overwrites
+            self.assertEqual(cli.main(["scan", ex, "--out", os.path.join(d, "o"), "--fail-on", "critical"]), 1)
+            self.assertEqual(cli.main(["scan", ex, "--out", os.path.join(d, "o2"), "--fail-on", "none"]), 0)
+        self.assertNotIn("s3cret", buf.getvalue())
+        with open(os.path.join(d, "k", "mldsa65.pem"), "rb") as fh:
+            self.assertIn(b"ENCRYPTED", fh.read())
 
 
 class MeterTest(unittest.TestCase):
