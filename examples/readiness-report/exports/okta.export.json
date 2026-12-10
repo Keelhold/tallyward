@@ -1,0 +1,94 @@
+{
+  "format": "tallyward-export",
+  "format_version": "0.1",
+  "platform": "okta",
+  "tenant": "acme-demo",
+  "org_domains": [
+    "acme.example"
+  ],
+  "exported_at": "2026-12-10T08:00:00Z",
+  "fake": true,
+  "tools": [
+    {
+      "id": "esign-saas",
+      "label": "E-sign SaaS",
+      "url": "https://api.esign.example.com",
+      "verified": false
+    },
+    {
+      "id": "travel-api",
+      "label": "Travel booking API",
+      "url": "https://api.travel.example.org",
+      "verified": true
+    }
+  ],
+  "apps": [
+    {
+      "id": "contract-review-bot",
+      "label": "Contract review bot",
+      "status": "ACTIVE",
+      "profile": {},
+      "grants": [
+        {
+          "id": "okg-1",
+          "scopeId": "drive.write",
+          "created": "2025-09-01T00:00:00Z",
+          "lastUsed": "2026-04-02T11:00:00Z"
+        }
+      ],
+      "tools": [
+        "esign-saas"
+      ],
+      "dataClasses": [
+        "customer"
+      ]
+    },
+    {
+      "id": "travel-booking",
+      "label": "Travel booking agent",
+      "status": "ACTIVE",
+      "profile": {
+        "owner": {
+          "login": "carol@acme.example",
+          "status": "ACTIVE"
+        }
+      },
+      "grants": [
+        {
+          "id": "okg-2",
+          "scopeId": "bookings.write",
+          "created": "2026-06-01T00:00:00Z",
+          "lastUsed": "2026-12-09T08:00:00Z"
+        }
+      ],
+      "tools": [
+        "travel-api"
+      ],
+      "dataClasses": [
+        "pii"
+      ]
+    },
+    {
+      "id": "survey-analyzer",
+      "label": "Survey analyzer",
+      "status": "ACTIVE",
+      "profile": {
+        "owner": {
+          "login": "pat@acme.example",
+          "status": "DEPROVISIONED"
+        }
+      },
+      "grants": [
+        {
+          "id": "okg-3",
+          "scopeId": "forms.write",
+          "created": "2026-01-10T00:00:00Z",
+          "lastUsed": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "tools": [
+        "travel-api"
+      ]
+    }
+  ]
+}

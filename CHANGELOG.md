@@ -17,6 +17,12 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
 
 ### Added
+- **Readiness report** `tallyward readiness-report <scan-dir>` (`tallyward/tenx/readiness.py`, PolyForm): one
+  self-contained HTML file (inline CSS, no scripts, no network, strict CSP) plus Markdown and JSON: executive
+  summary, agent/model inventory with ghost-agent candidates, gap table against the mapping packs (indicative,
+  not a conformity assessment; unverified ids marked), risk register, ranked fix plan and the embedded KEL
+  bundle with its SHA-256 and offline verify command. `--trust` verifies the bundle while generating. Sample
+  in `examples/readiness-report/` from the synthetic fake-org fixtures.
 - **GitHub Action** (`action.yml`, Apache-2.0): composite action that runs `tallyward-scan` with `fail-on`,
   writes SARIF 2.1.0 (new `tallyward-scan --sarif`, `tallyward/openscan/sarif.py`) and can upload it to code
   scanning. Third-party actions pinned by SHA; inputs reach scripts through environment variables only.

@@ -1,0 +1,104 @@
+{
+  "format": "tallyward-export",
+  "format_version": "0.1",
+  "platform": "github",
+  "tenant": "acme-demo",
+  "org_domains": [
+    "acme.example"
+  ],
+  "exported_at": "2026-12-10T08:00:00Z",
+  "fake": true,
+  "repos": [
+    {
+      "full_name": "acme/support-bot",
+      "mcp_servers": [
+        {
+          "name": "mcp-jira",
+          "url": "https://jira.acme.example/mcp",
+          "pinned": true
+        },
+        {
+          "name": "mcp-web-fetch",
+          "url": "https://fetch.mcp.example.dev/sse",
+          "pinned": false
+        },
+        {
+          "name": "mcp-filesystem",
+          "pinned": true
+        }
+      ],
+      "agents": [
+        {
+          "name": "support-bot",
+          "file": "agents/support.yaml",
+          "owner": "team-support",
+          "token": {
+            "id": "ghapp-1",
+            "type": "github_app",
+            "permissions": {
+              "issues": "write",
+              "contents": "read"
+            },
+            "last_used": "2026-12-09T00:00:00Z"
+          },
+          "mcp_servers": [
+            "mcp-jira",
+            "mcp-web-fetch",
+            "mcp-filesystem"
+          ]
+        }
+      ]
+    },
+    {
+      "full_name": "acme/release-tools",
+      "mcp_servers": [
+        {
+          "name": "mcp-pastebin",
+          "url": "https://paste.example.io/mcp",
+          "pinned": false
+        }
+      ],
+      "models": [
+        {
+          "id": "codegen-small",
+          "name": "codegen-small (self-hosted ONNX)"
+        }
+      ],
+      "agents": [
+        {
+          "name": "release-notes",
+          "file": ".github/agents/release-notes.md",
+          "owner": "erik@acme.example",
+          "owner_active": false,
+          "token": {
+            "id": "oauth-rn",
+            "type": "oauth",
+            "permissions": {
+              "contents": "write"
+            },
+            "created": "2025-10-01T00:00:00Z",
+            "last_used": "2026-08-01T00:00:00Z"
+          },
+          "mcp_servers": [
+            "mcp-pastebin"
+          ],
+          "models": [
+            "codegen-small"
+          ]
+        }
+      ]
+    },
+    {
+      "full_name": "acme/data-tools",
+      "mcp_servers": [
+        {
+          "name": "mcp-postgres",
+          "pinned": true,
+          "capabilities": [
+            "db_write"
+          ]
+        }
+      ]
+    }
+  ]
+}

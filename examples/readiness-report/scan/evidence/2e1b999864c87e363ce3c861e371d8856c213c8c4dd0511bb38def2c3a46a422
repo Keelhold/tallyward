@@ -1,0 +1,1245 @@
+{
+  "format": "tallyward-agent-graph",
+  "format_version": "0.1",
+  "as_of": "2026-12-10",
+  "summary": {
+    "agents": 15,
+    "nodes": 66,
+    "edges": 50,
+    "findings": 16,
+    "ghost_agent_candidates": 3
+  },
+  "ghost_agent_candidates": [
+    "entra:agent:finance-recon",
+    "github:agent:acme/release-tools/release-notes",
+    "okta:agent:contract-review-bot"
+  ],
+  "findings": [
+    {
+      "agent": "entra:agent:finance-recon",
+      "name": "Finance reconciliation agent",
+      "platform": "entra",
+      "blast_radius": 13,
+      "rule": "GHOST_AGENT_CANDIDATE",
+      "title": "Ghost agent candidate",
+      "severity": "critical",
+      "owasp_asi": [
+        "ASI03",
+        "ASI10"
+      ],
+      "conditions": [
+        "no_owner",
+        "stale_oauth",
+        "broad_grant"
+      ],
+      "why": "No active human owner, an OAuth grant or sign-in unused for 90+ days, and a broad grant (write or tenant-wide). Nobody is watching it and its access still works. Confirm whether it should exist; revoke or reassign. An external tool on top (see evidence.external_tools) raises the urgency.",
+      "evidence": {
+        "no_owner": {
+          "owner": "dave@acme.example",
+          "owner_status": "departed"
+        },
+        "stale_oauth": [
+          "g-fin"
+        ],
+        "broad_grant": true,
+        "external_tools": [
+          "entra:tool:fx-rates-api"
+        ],
+        "aggravated_by_external_tool": true,
+        "write": [
+          "Files.ReadWrite.All",
+          "User.Read"
+        ]
+      }
+    },
+    {
+      "agent": "github:agent:acme/release-tools/release-notes",
+      "name": "release-notes",
+      "platform": "github",
+      "blast_radius": 13,
+      "rule": "GHOST_AGENT_CANDIDATE",
+      "title": "Ghost agent candidate",
+      "severity": "critical",
+      "owasp_asi": [
+        "ASI03",
+        "ASI10"
+      ],
+      "conditions": [
+        "no_owner",
+        "stale_oauth",
+        "broad_grant"
+      ],
+      "why": "No active human owner, an OAuth grant or sign-in unused for 90+ days, and a broad grant (write or tenant-wide). Nobody is watching it and its access still works. Confirm whether it should exist; revoke or reassign. An external tool on top (see evidence.external_tools) raises the urgency.",
+      "evidence": {
+        "no_owner": {
+          "owner": "erik@acme.example",
+          "owner_status": "departed"
+        },
+        "stale_oauth": [
+          "oauth-rn"
+        ],
+        "broad_grant": true,
+        "external_tools": [
+          "github:mcp_server:mcp-pastebin"
+        ],
+        "aggravated_by_external_tool": true,
+        "write": [
+          "contents:write"
+        ]
+      }
+    },
+    {
+      "agent": "okta:agent:contract-review-bot",
+      "name": "Contract review bot",
+      "platform": "okta",
+      "blast_radius": 13,
+      "rule": "GHOST_AGENT_CANDIDATE",
+      "title": "Ghost agent candidate",
+      "severity": "critical",
+      "owasp_asi": [
+        "ASI03",
+        "ASI10"
+      ],
+      "conditions": [
+        "no_owner",
+        "stale_oauth",
+        "broad_grant"
+      ],
+      "why": "No active human owner, an OAuth grant or sign-in unused for 90+ days, and a broad grant (write or tenant-wide). Nobody is watching it and its access still works. Confirm whether it should exist; revoke or reassign. An external tool on top (see evidence.external_tools) raises the urgency.",
+      "evidence": {
+        "no_owner": {
+          "owner": null,
+          "owner_status": "unknown"
+        },
+        "stale_oauth": [
+          "okg-1"
+        ],
+        "broad_grant": true,
+        "external_tools": [
+          "okta:tool:esign-saas"
+        ],
+        "aggravated_by_external_tool": true,
+        "write": [
+          "drive.write"
+        ]
+      }
+    },
+    {
+      "agent": "entra:agent:finance-recon",
+      "name": "Finance reconciliation agent",
+      "platform": "entra",
+      "blast_radius": 13,
+      "rule": "SENSITIVE_DATA_TO_EXTERNAL_TOOL",
+      "title": "Sensitive data reachable by an external tool",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI02"
+      ],
+      "conditions": [
+        "sensitive",
+        "external_tools"
+      ],
+      "why": "The agent handles sensitive data and can call a tool that runs outside the organisation.",
+      "evidence": {
+        "sensitive": [
+          "financial"
+        ],
+        "external_tools": [
+          "entra:tool:fx-rates-api"
+        ]
+      }
+    },
+    {
+      "agent": "github:agent:acme/release-tools/release-notes",
+      "name": "release-notes",
+      "platform": "github",
+      "blast_radius": 13,
+      "rule": "UNVERIFIED_MCP_WITH_WRITE",
+      "title": "Unverified MCP server on an agent that can write",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI04",
+        "ASI02"
+      ],
+      "conditions": [
+        "write",
+        "unverified_mcp"
+      ],
+      "why": "An unpinned or unverified MCP server can change its tools at any time and steer an agent that can write.",
+      "evidence": {
+        "write": [
+          "contents:write"
+        ],
+        "unverified_mcp": [
+          "github:mcp_server:mcp-pastebin"
+        ]
+      }
+    },
+    {
+      "agent": "okta:agent:contract-review-bot",
+      "name": "Contract review bot",
+      "platform": "okta",
+      "blast_radius": 13,
+      "rule": "SENSITIVE_DATA_TO_EXTERNAL_TOOL",
+      "title": "Sensitive data reachable by an external tool",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI02"
+      ],
+      "conditions": [
+        "sensitive",
+        "external_tools"
+      ],
+      "why": "The agent handles sensitive data and can call a tool that runs outside the organisation.",
+      "evidence": {
+        "sensitive": [
+          "customer"
+        ],
+        "external_tools": [
+          "okta:tool:esign-saas"
+        ]
+      }
+    },
+    {
+      "agent": "bedrock:agent:CLAIMS01",
+      "name": "claims-triage",
+      "platform": "bedrock",
+      "blast_radius": 11,
+      "rule": "CODE_EXEC_WITHOUT_APPROVAL",
+      "title": "Code execution without human approval",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI05"
+      ],
+      "conditions": [
+        "code_exec_tools",
+        "no_approval"
+      ],
+      "why": "The agent can run code and no human confirms its actions.",
+      "evidence": {
+        "code_exec_tools": [
+          "bedrock:tool:code-runner"
+        ],
+        "no_approval": {
+          "human_approval": false
+        }
+      }
+    },
+    {
+      "agent": "github:agent:acme/support-bot/support-bot",
+      "name": "support-bot",
+      "platform": "github",
+      "blast_radius": 10,
+      "rule": "UNVERIFIED_MCP_WITH_WRITE",
+      "title": "Unverified MCP server on an agent that can write",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI04",
+        "ASI02"
+      ],
+      "conditions": [
+        "write",
+        "unverified_mcp"
+      ],
+      "why": "An unpinned or unverified MCP server can change its tools at any time and steer an agent that can write.",
+      "evidence": {
+        "write": [
+          "contents:read",
+          "issues:write"
+        ],
+        "unverified_mcp": [
+          "github:mcp_server:mcp-web-fetch"
+        ]
+      }
+    },
+    {
+      "agent": "okta:agent:travel-booking",
+      "name": "Travel booking agent",
+      "platform": "okta",
+      "blast_radius": 9,
+      "rule": "SENSITIVE_DATA_TO_EXTERNAL_TOOL",
+      "title": "Sensitive data reachable by an external tool",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI02"
+      ],
+      "conditions": [
+        "sensitive",
+        "external_tools"
+      ],
+      "why": "The agent handles sensitive data and can call a tool that runs outside the organisation.",
+      "evidence": {
+        "sensitive": [
+          "pii"
+        ],
+        "external_tools": [
+          "okta:tool:travel-api"
+        ]
+      }
+    },
+    {
+      "agent": "vertex:agent:data-pipeline",
+      "name": "Data pipeline agent",
+      "platform": "vertex",
+      "blast_radius": 8,
+      "rule": "MEMORY_WRITTEN_FROM_EXTERNAL",
+      "title": "Agent memory written from an external source",
+      "severity": "high",
+      "owasp_asi": [
+        "ASI06"
+      ],
+      "conditions": [
+        "memory_from_external",
+        "write"
+      ],
+      "why": "Content from outside the organisation persists in agent memory and can steer later runs.",
+      "evidence": {
+        "memory_from_external": true,
+        "write": [
+          "roles/bigquery.dataEditor"
+        ]
+      }
+    },
+    {
+      "agent": "okta:agent:survey-analyzer",
+      "name": "Survey analyzer",
+      "platform": "okta",
+      "blast_radius": 8,
+      "rule": "UNOWNED_AGENT_WITH_WRITE",
+      "title": "Agent with write access and no active owner",
+      "severity": "medium",
+      "owasp_asi": [
+        "ASI03",
+        "ASI10"
+      ],
+      "conditions": [
+        "write",
+        "no_owner"
+      ],
+      "why": "No accountable human for an agent that can change data.",
+      "evidence": {
+        "write": [
+          "forms.write"
+        ],
+        "no_owner": {
+          "owner": "pat@acme.example",
+          "owner_status": "departed"
+        }
+      }
+    },
+    {
+      "agent": "vertex:agent:data-pipeline",
+      "name": "Data pipeline agent",
+      "platform": "vertex",
+      "blast_radius": 8,
+      "rule": "SHARED_AGENT_CREDENTIAL",
+      "title": "Credential shared between agents",
+      "severity": "medium",
+      "owasp_asi": [
+        "ASI03"
+      ],
+      "conditions": [
+        "shared_credentials"
+      ],
+      "why": "Several agents use one credential, so actions cannot be told apart and revoking one breaks all.",
+      "evidence": {
+        "shared_credentials": [
+          "agents@acme-demo.iam.example/k1"
+        ]
+      }
+    },
+    {
+      "agent": "azure_ai:agent:procurement",
+      "name": "Procurement agent",
+      "platform": "azure_ai",
+      "blast_radius": 7,
+      "rule": "UNAUTHENTICATED_AGENT_DELEGATION",
+      "title": "Agent calls another agent without authentication",
+      "severity": "medium",
+      "owasp_asi": [
+        "ASI07",
+        "ASI08"
+      ],
+      "conditions": [
+        "unauth_delegation"
+      ],
+      "why": "A compromised or confused caller can drive the downstream agent; failures cascade.",
+      "evidence": {
+        "unauth_delegation": [
+          "entra:agent:finance-recon"
+        ]
+      }
+    },
+    {
+      "agent": "azure_ai:agent:procurement",
+      "name": "Procurement agent",
+      "platform": "azure_ai",
+      "blast_radius": 7,
+      "rule": "UNOWNED_AGENT_WITH_WRITE",
+      "title": "Agent with write access and no active owner",
+      "severity": "medium",
+      "owasp_asi": [
+        "ASI03",
+        "ASI10"
+      ],
+      "conditions": [
+        "write",
+        "no_owner"
+      ],
+      "why": "No accountable human for an agent that can change data.",
+      "evidence": {
+        "write": [
+          "Purchasing.ReadWrite"
+        ],
+        "no_owner": {
+          "owner": null,
+          "owner_status": "unknown"
+        }
+      }
+    },
+    {
+      "agent": "entra:agent:it-helpdesk",
+      "name": "IT helpdesk agent",
+      "platform": "entra",
+      "blast_radius": 6,
+      "rule": "UNOWNED_AGENT_WITH_WRITE",
+      "title": "Agent with write access and no active owner",
+      "severity": "medium",
+      "owasp_asi": [
+        "ASI03",
+        "ASI10"
+      ],
+      "conditions": [
+        "write",
+        "no_owner"
+      ],
+      "why": "No accountable human for an agent that can change data.",
+      "evidence": {
+        "write": [
+          "Directory.ReadWrite.All"
+        ],
+        "no_owner": {
+          "owner": null,
+          "owner_status": "unknown"
+        }
+      }
+    },
+    {
+      "agent": "vertex:agent:marketing-copy",
+      "name": "Marketing copy agent",
+      "platform": "vertex",
+      "blast_radius": 2,
+      "rule": "SHARED_AGENT_CREDENTIAL",
+      "title": "Credential shared between agents",
+      "severity": "medium",
+      "owasp_asi": [
+        "ASI03"
+      ],
+      "conditions": [
+        "shared_credentials"
+      ],
+      "why": "Several agents use one credential, so actions cannot be told apart and revoking one breaks all.",
+      "evidence": {
+        "shared_credentials": [
+          "agents@acme-demo.iam.example/k1"
+        ]
+      }
+    }
+  ],
+  "ranked_agents": [
+    {
+      "agent": "entra:agent:finance-recon",
+      "name": "Finance reconciliation agent",
+      "blast_radius": 13,
+      "findings": [
+        "GHOST_AGENT_CANDIDATE",
+        "SENSITIVE_DATA_TO_EXTERNAL_TOOL"
+      ]
+    },
+    {
+      "agent": "github:agent:acme/release-tools/release-notes",
+      "name": "release-notes",
+      "blast_radius": 13,
+      "findings": [
+        "GHOST_AGENT_CANDIDATE",
+        "UNVERIFIED_MCP_WITH_WRITE"
+      ]
+    },
+    {
+      "agent": "okta:agent:contract-review-bot",
+      "name": "Contract review bot",
+      "blast_radius": 13,
+      "findings": [
+        "GHOST_AGENT_CANDIDATE",
+        "SENSITIVE_DATA_TO_EXTERNAL_TOOL"
+      ]
+    },
+    {
+      "agent": "bedrock:agent:CLAIMS01",
+      "name": "claims-triage",
+      "blast_radius": 11,
+      "findings": [
+        "CODE_EXEC_WITHOUT_APPROVAL"
+      ]
+    },
+    {
+      "agent": "github:agent:acme/support-bot/support-bot",
+      "name": "support-bot",
+      "blast_radius": 10,
+      "findings": [
+        "UNVERIFIED_MCP_WITH_WRITE"
+      ]
+    },
+    {
+      "agent": "okta:agent:travel-booking",
+      "name": "Travel booking agent",
+      "blast_radius": 9,
+      "findings": [
+        "SENSITIVE_DATA_TO_EXTERNAL_TOOL"
+      ]
+    },
+    {
+      "agent": "okta:agent:survey-analyzer",
+      "name": "Survey analyzer",
+      "blast_radius": 8,
+      "findings": [
+        "UNOWNED_AGENT_WITH_WRITE"
+      ]
+    },
+    {
+      "agent": "vertex:agent:data-pipeline",
+      "name": "Data pipeline agent",
+      "blast_radius": 8,
+      "findings": [
+        "MEMORY_WRITTEN_FROM_EXTERNAL",
+        "SHARED_AGENT_CREDENTIAL"
+      ]
+    },
+    {
+      "agent": "azure_ai:agent:procurement",
+      "name": "Procurement agent",
+      "blast_radius": 7,
+      "findings": [
+        "UNAUTHENTICATED_AGENT_DELEGATION",
+        "UNOWNED_AGENT_WITH_WRITE"
+      ]
+    },
+    {
+      "agent": "entra:agent:hr-onboarding",
+      "name": "HR onboarding agent",
+      "blast_radius": 7,
+      "findings": []
+    },
+    {
+      "agent": "entra:agent:it-helpdesk",
+      "name": "IT helpdesk agent",
+      "blast_radius": 6,
+      "findings": [
+        "UNOWNED_AGENT_WITH_WRITE"
+      ]
+    },
+    {
+      "agent": "azure_ai:agent:policy-qa",
+      "name": "Policy Q&A agent",
+      "blast_radius": 4,
+      "findings": []
+    },
+    {
+      "agent": "vertex:agent:marketing-copy",
+      "name": "Marketing copy agent",
+      "blast_radius": 2,
+      "findings": [
+        "SHARED_AGENT_CREDENTIAL"
+      ]
+    },
+    {
+      "agent": "bedrock:agent:KBSRCH01",
+      "name": "kb-search",
+      "blast_radius": 1,
+      "findings": []
+    },
+    {
+      "agent": "entra:agent:sales-summary",
+      "name": "Sales summary agent",
+      "blast_radius": 0,
+      "findings": []
+    }
+  ],
+  "nodes": [
+    {
+      "id": "azure_ai:agent:policy-qa",
+      "kind": "agent",
+      "name": "Policy Q&A agent",
+      "platform": "azure_ai"
+    },
+    {
+      "id": "azure_ai:agent:procurement",
+      "kind": "agent",
+      "name": "Procurement agent",
+      "platform": "azure_ai"
+    },
+    {
+      "id": "azure_ai:model:gpt-4o",
+      "kind": "model",
+      "name": "gpt-4o",
+      "platform": "azure_ai"
+    },
+    {
+      "id": "azure_ai:model:text-embedding-3-large",
+      "kind": "model",
+      "name": "text-embedding-3-large",
+      "platform": "azure_ai"
+    },
+    {
+      "id": "azure_ai:tool:bing-grounding",
+      "kind": "tool",
+      "name": "bing-grounding",
+      "platform": "azure_ai"
+    },
+    {
+      "id": "bedrock:agent:CLAIMS01",
+      "kind": "agent",
+      "name": "claims-triage",
+      "platform": "bedrock"
+    },
+    {
+      "id": "bedrock:agent:KBSRCH01",
+      "kind": "agent",
+      "name": "kb-search",
+      "platform": "bedrock"
+    },
+    {
+      "id": "bedrock:model:amazon.nova-pro-v1:0",
+      "kind": "model",
+      "name": "Nova Pro",
+      "platform": "bedrock"
+    },
+    {
+      "id": "bedrock:model:amazon.titan-embed-text-v2:0",
+      "kind": "model",
+      "name": "Titan Text Embeddings V2",
+      "platform": "bedrock"
+    },
+    {
+      "id": "bedrock:model:meta.llama3-70b-instruct-v1:0",
+      "kind": "model",
+      "name": "Llama 3 70B Instruct",
+      "platform": "bedrock"
+    },
+    {
+      "id": "bedrock:tool:claims-db-writer",
+      "kind": "tool",
+      "name": "claims-db-writer",
+      "platform": "bedrock"
+    },
+    {
+      "id": "bedrock:tool:code-runner",
+      "kind": "tool",
+      "name": "code-runner",
+      "platform": "bedrock"
+    },
+    {
+      "id": "entra:agent:finance-recon",
+      "kind": "agent",
+      "name": "Finance reconciliation agent",
+      "platform": "entra"
+    },
+    {
+      "id": "entra:agent:hr-onboarding",
+      "kind": "agent",
+      "name": "HR onboarding agent",
+      "platform": "entra"
+    },
+    {
+      "id": "entra:agent:it-helpdesk",
+      "kind": "agent",
+      "name": "IT helpdesk agent",
+      "platform": "entra"
+    },
+    {
+      "id": "entra:agent:sales-summary",
+      "kind": "agent",
+      "name": "Sales summary agent",
+      "platform": "entra"
+    },
+    {
+      "id": "entra:tool:fx-rates-api",
+      "kind": "tool",
+      "name": "FX rates API",
+      "platform": "entra"
+    },
+    {
+      "id": "entra:tool:graph-mail",
+      "kind": "tool",
+      "name": "Graph mail sender",
+      "platform": "entra"
+    },
+    {
+      "id": "github:agent:acme/release-tools/release-notes",
+      "kind": "agent",
+      "name": "release-notes",
+      "platform": "github"
+    },
+    {
+      "id": "github:agent:acme/support-bot/support-bot",
+      "kind": "agent",
+      "name": "support-bot",
+      "platform": "github"
+    },
+    {
+      "id": "github:mcp_server:mcp-filesystem",
+      "kind": "mcp_server",
+      "name": "mcp-filesystem",
+      "platform": "github"
+    },
+    {
+      "id": "github:mcp_server:mcp-jira",
+      "kind": "mcp_server",
+      "name": "mcp-jira",
+      "platform": "github"
+    },
+    {
+      "id": "github:mcp_server:mcp-pastebin",
+      "kind": "mcp_server",
+      "name": "mcp-pastebin",
+      "platform": "github"
+    },
+    {
+      "id": "github:mcp_server:mcp-postgres",
+      "kind": "mcp_server",
+      "name": "mcp-postgres",
+      "platform": "github"
+    },
+    {
+      "id": "github:mcp_server:mcp-web-fetch",
+      "kind": "mcp_server",
+      "name": "mcp-web-fetch",
+      "platform": "github"
+    },
+    {
+      "id": "github:model:codegen-small",
+      "kind": "model",
+      "name": "codegen-small (self-hosted ONNX)",
+      "platform": "github"
+    },
+    {
+      "id": "okta:agent:contract-review-bot",
+      "kind": "agent",
+      "name": "Contract review bot",
+      "platform": "okta"
+    },
+    {
+      "id": "okta:agent:survey-analyzer",
+      "kind": "agent",
+      "name": "Survey analyzer",
+      "platform": "okta"
+    },
+    {
+      "id": "okta:agent:travel-booking",
+      "kind": "agent",
+      "name": "Travel booking agent",
+      "platform": "okta"
+    },
+    {
+      "id": "okta:tool:esign-saas",
+      "kind": "tool",
+      "name": "E-sign SaaS",
+      "platform": "okta"
+    },
+    {
+      "id": "okta:tool:travel-api",
+      "kind": "tool",
+      "name": "Travel booking API",
+      "platform": "okta"
+    },
+    {
+      "id": "vendor:amazon",
+      "kind": "vendor",
+      "name": "Amazon",
+      "platform": "bedrock"
+    },
+    {
+      "id": "vendor:google",
+      "kind": "vendor",
+      "name": "Google",
+      "platform": "vertex"
+    },
+    {
+      "id": "vendor:meta",
+      "kind": "vendor",
+      "name": "Meta",
+      "platform": "bedrock"
+    },
+    {
+      "id": "vendor:openai",
+      "kind": "vendor",
+      "name": "OpenAI",
+      "platform": "azure_ai"
+    },
+    {
+      "id": "vertex:agent:data-pipeline",
+      "kind": "agent",
+      "name": "Data pipeline agent",
+      "platform": "vertex"
+    },
+    {
+      "id": "vertex:agent:marketing-copy",
+      "kind": "agent",
+      "name": "Marketing copy agent",
+      "platform": "vertex"
+    },
+    {
+      "id": "vertex:model:churn-model-v3",
+      "kind": "model",
+      "name": "Churn model v3",
+      "platform": "vertex"
+    },
+    {
+      "id": "vertex:model:gemini-1.5-pro",
+      "kind": "model",
+      "name": "Gemini 1.5 Pro",
+      "platform": "vertex"
+    },
+    {
+      "id": "vertex:tool:vertex-search",
+      "kind": "tool",
+      "name": "Vertex AI Search (internal docs)",
+      "platform": "vertex"
+    },
+    {
+      "id": "owner:grace@acme.example",
+      "kind": "owner",
+      "name": "grace@acme.example",
+      "platform": "azure_ai",
+      "status": "active"
+    },
+    {
+      "id": "credential:sp-read",
+      "kind": "credential",
+      "name": "sp-read",
+      "type": "oauth",
+      "last_used": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "credential:erp-oauth",
+      "kind": "credential",
+      "name": "erp-oauth",
+      "type": "oauth",
+      "last_used": "2026-11-20T00:00:00Z"
+    },
+    {
+      "id": "owner:erin@acme.example",
+      "kind": "owner",
+      "name": "erin@acme.example",
+      "platform": "bedrock",
+      "status": "active"
+    },
+    {
+      "id": "credential:arn:aws:iam::111122223333:role/claims-agent",
+      "kind": "credential",
+      "name": "arn:aws:iam::111122223333:role/claims-agent",
+      "type": "iam_role",
+      "last_used": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "owner:frank@acme.example",
+      "kind": "owner",
+      "name": "frank@acme.example",
+      "platform": "bedrock",
+      "status": "active"
+    },
+    {
+      "id": "credential:arn:aws:iam::111122223333:role/kb-agent",
+      "kind": "credential",
+      "name": "arn:aws:iam::111122223333:role/kb-agent",
+      "type": "iam_role",
+      "last_used": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "owner:dave@acme.example",
+      "kind": "owner",
+      "name": "dave@acme.example",
+      "platform": "entra",
+      "status": "departed"
+    },
+    {
+      "id": "credential:g-fin",
+      "kind": "credential",
+      "name": "g-fin",
+      "type": "oauth",
+      "last_used": "2026-06-01T09:12:00Z"
+    },
+    {
+      "id": "owner:alice@acme.example",
+      "kind": "owner",
+      "name": "alice@acme.example",
+      "platform": "entra",
+      "status": "active"
+    },
+    {
+      "id": "credential:g-hr",
+      "kind": "credential",
+      "name": "g-hr",
+      "type": "oauth",
+      "last_used": "2026-12-09T10:00:00Z"
+    },
+    {
+      "id": "credential:g-it",
+      "kind": "credential",
+      "name": "g-it",
+      "type": "oauth",
+      "last_used": "2026-12-08T07:00:00Z"
+    },
+    {
+      "id": "owner:bob@acme.example",
+      "kind": "owner",
+      "name": "bob@acme.example",
+      "platform": "entra",
+      "status": "active"
+    },
+    {
+      "id": "credential:g-sales",
+      "kind": "credential",
+      "name": "g-sales",
+      "type": "oauth",
+      "last_used": "2026-12-08T16:00:00Z"
+    },
+    {
+      "id": "owner:erik@acme.example",
+      "kind": "owner",
+      "name": "erik@acme.example",
+      "platform": "github",
+      "status": "departed"
+    },
+    {
+      "id": "credential:oauth-rn",
+      "kind": "credential",
+      "name": "oauth-rn",
+      "type": "oauth",
+      "last_used": "2026-08-01T00:00:00Z"
+    },
+    {
+      "id": "owner:team-support",
+      "kind": "owner",
+      "name": "team-support",
+      "platform": "github",
+      "status": "active"
+    },
+    {
+      "id": "credential:ghapp-1",
+      "kind": "credential",
+      "name": "ghapp-1",
+      "type": "github_app",
+      "last_used": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "credential:okg-1",
+      "kind": "credential",
+      "name": "okg-1",
+      "type": "oauth",
+      "last_used": "2026-04-02T11:00:00Z"
+    },
+    {
+      "id": "owner:pat@acme.example",
+      "kind": "owner",
+      "name": "pat@acme.example",
+      "platform": "okta",
+      "status": "departed"
+    },
+    {
+      "id": "credential:okg-3",
+      "kind": "credential",
+      "name": "okg-3",
+      "type": "oauth",
+      "last_used": "2026-12-01T12:00:00Z"
+    },
+    {
+      "id": "owner:carol@acme.example",
+      "kind": "owner",
+      "name": "carol@acme.example",
+      "platform": "okta",
+      "status": "active"
+    },
+    {
+      "id": "credential:okg-2",
+      "kind": "credential",
+      "name": "okg-2",
+      "type": "oauth",
+      "last_used": "2026-12-09T08:00:00Z"
+    },
+    {
+      "id": "owner:ivan",
+      "kind": "owner",
+      "name": "ivan",
+      "platform": "vertex",
+      "status": "active"
+    },
+    {
+      "id": "credential:agents@acme-demo.iam.example/k1",
+      "kind": "credential",
+      "name": "agents@acme-demo.iam.example/k1",
+      "type": "sa_key",
+      "last_used": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "owner:henry",
+      "kind": "owner",
+      "name": "henry",
+      "platform": "vertex",
+      "status": "active"
+    }
+  ],
+  "edges": [
+    {
+      "from": "azure_ai:agent:policy-qa",
+      "to": "azure_ai:tool:bing-grounding",
+      "type": "uses"
+    },
+    {
+      "from": "azure_ai:agent:policy-qa",
+      "to": "azure_ai:model:gpt-4o",
+      "type": "uses"
+    },
+    {
+      "from": "azure_ai:agent:policy-qa",
+      "to": "owner:grace@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "azure_ai:agent:policy-qa",
+      "to": "credential:sp-read",
+      "type": "holds"
+    },
+    {
+      "from": "azure_ai:agent:procurement",
+      "to": "azure_ai:model:gpt-4o",
+      "type": "uses"
+    },
+    {
+      "from": "azure_ai:agent:procurement",
+      "to": "entra:agent:finance-recon",
+      "type": "delegates_to"
+    },
+    {
+      "from": "azure_ai:agent:procurement",
+      "to": "credential:erp-oauth",
+      "type": "holds"
+    },
+    {
+      "from": "bedrock:agent:CLAIMS01",
+      "to": "bedrock:tool:claims-db-writer",
+      "type": "uses"
+    },
+    {
+      "from": "bedrock:agent:CLAIMS01",
+      "to": "bedrock:tool:code-runner",
+      "type": "uses"
+    },
+    {
+      "from": "bedrock:agent:CLAIMS01",
+      "to": "bedrock:model:amazon.nova-pro-v1:0",
+      "type": "uses"
+    },
+    {
+      "from": "bedrock:agent:CLAIMS01",
+      "to": "owner:erin@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "bedrock:agent:CLAIMS01",
+      "to": "credential:arn:aws:iam::111122223333:role/claims-agent",
+      "type": "holds"
+    },
+    {
+      "from": "bedrock:agent:KBSRCH01",
+      "to": "bedrock:model:meta.llama3-70b-instruct-v1:0",
+      "type": "uses"
+    },
+    {
+      "from": "bedrock:agent:KBSRCH01",
+      "to": "owner:frank@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "bedrock:agent:KBSRCH01",
+      "to": "credential:arn:aws:iam::111122223333:role/kb-agent",
+      "type": "holds"
+    },
+    {
+      "from": "entra:agent:finance-recon",
+      "to": "entra:tool:fx-rates-api",
+      "type": "uses"
+    },
+    {
+      "from": "entra:agent:finance-recon",
+      "to": "owner:dave@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "entra:agent:finance-recon",
+      "to": "credential:g-fin",
+      "type": "holds"
+    },
+    {
+      "from": "entra:agent:hr-onboarding",
+      "to": "entra:tool:graph-mail",
+      "type": "uses"
+    },
+    {
+      "from": "entra:agent:hr-onboarding",
+      "to": "owner:alice@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "entra:agent:hr-onboarding",
+      "to": "credential:g-hr",
+      "type": "holds"
+    },
+    {
+      "from": "entra:agent:it-helpdesk",
+      "to": "entra:tool:graph-mail",
+      "type": "uses"
+    },
+    {
+      "from": "entra:agent:it-helpdesk",
+      "to": "credential:g-it",
+      "type": "holds"
+    },
+    {
+      "from": "entra:agent:sales-summary",
+      "to": "owner:bob@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "entra:agent:sales-summary",
+      "to": "credential:g-sales",
+      "type": "holds"
+    },
+    {
+      "from": "github:agent:acme/release-tools/release-notes",
+      "to": "github:mcp_server:mcp-pastebin",
+      "type": "uses"
+    },
+    {
+      "from": "github:agent:acme/release-tools/release-notes",
+      "to": "github:model:codegen-small",
+      "type": "uses"
+    },
+    {
+      "from": "github:agent:acme/release-tools/release-notes",
+      "to": "owner:erik@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "github:agent:acme/release-tools/release-notes",
+      "to": "credential:oauth-rn",
+      "type": "holds"
+    },
+    {
+      "from": "github:agent:acme/support-bot/support-bot",
+      "to": "github:mcp_server:mcp-jira",
+      "type": "uses"
+    },
+    {
+      "from": "github:agent:acme/support-bot/support-bot",
+      "to": "github:mcp_server:mcp-web-fetch",
+      "type": "uses"
+    },
+    {
+      "from": "github:agent:acme/support-bot/support-bot",
+      "to": "github:mcp_server:mcp-filesystem",
+      "type": "uses"
+    },
+    {
+      "from": "github:agent:acme/support-bot/support-bot",
+      "to": "owner:team-support",
+      "type": "owned_by"
+    },
+    {
+      "from": "github:agent:acme/support-bot/support-bot",
+      "to": "credential:ghapp-1",
+      "type": "holds"
+    },
+    {
+      "from": "okta:agent:contract-review-bot",
+      "to": "okta:tool:esign-saas",
+      "type": "uses"
+    },
+    {
+      "from": "okta:agent:contract-review-bot",
+      "to": "credential:okg-1",
+      "type": "holds"
+    },
+    {
+      "from": "okta:agent:survey-analyzer",
+      "to": "okta:tool:travel-api",
+      "type": "uses"
+    },
+    {
+      "from": "okta:agent:survey-analyzer",
+      "to": "owner:pat@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "okta:agent:survey-analyzer",
+      "to": "credential:okg-3",
+      "type": "holds"
+    },
+    {
+      "from": "okta:agent:travel-booking",
+      "to": "okta:tool:travel-api",
+      "type": "uses"
+    },
+    {
+      "from": "okta:agent:travel-booking",
+      "to": "owner:carol@acme.example",
+      "type": "owned_by"
+    },
+    {
+      "from": "okta:agent:travel-booking",
+      "to": "credential:okg-2",
+      "type": "holds"
+    },
+    {
+      "from": "vertex:agent:data-pipeline",
+      "to": "vertex:tool:vertex-search",
+      "type": "uses"
+    },
+    {
+      "from": "vertex:agent:data-pipeline",
+      "to": "vertex:model:churn-model-v3",
+      "type": "uses"
+    },
+    {
+      "from": "vertex:agent:data-pipeline",
+      "to": "owner:ivan",
+      "type": "owned_by"
+    },
+    {
+      "from": "vertex:agent:data-pipeline",
+      "to": "credential:agents@acme-demo.iam.example/k1",
+      "type": "holds"
+    },
+    {
+      "from": "vertex:agent:marketing-copy",
+      "to": "vertex:tool:vertex-search",
+      "type": "uses"
+    },
+    {
+      "from": "vertex:agent:marketing-copy",
+      "to": "vertex:model:gemini-1.5-pro",
+      "type": "uses"
+    },
+    {
+      "from": "vertex:agent:marketing-copy",
+      "to": "owner:henry",
+      "type": "owned_by"
+    },
+    {
+      "from": "vertex:agent:marketing-copy",
+      "to": "credential:agents@acme-demo.iam.example/k1",
+      "type": "holds"
+    }
+  ],
+  "note": "ASI IDs are the maintainers' judgment of the closest OWASP Agentic Top 10 (2026) category."
+}

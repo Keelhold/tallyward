@@ -179,6 +179,22 @@ def cmd_connectors(a) -> int:
     return 0
 
 
+def cmd_readiness(a) -> int:
+    from . import readiness
+    from ..kel import core as kel
+    if not (a.html or a.md or a.json_out):
+        a.html = os.path.join(a.scan_dir, "readiness-report.html")
+    try:
+        rep = readiness.write(a.scan_dir, a.html, a.md, a.json_out, trust_path=a.trust, title=a.title)
+    except (OSError, ValueError, kel.KELError) as exc:
+        return _err(str(exc))
+    print(readiness.headline(rep))
+    print("wrote " + ", ".join(p for p in (a.html, a.md, a.json_out) if p))
+    if rep["evidence"] and rep["evidence"]["verified"] is False:
+        return 1
+    return 0
+
+
 def cmd_demo10x(a) -> int:
     from . import demo10x
     return demo10x.run(a.out, a.with_products)
@@ -269,6 +285,16 @@ def add_parsers(sub) -> None:
     c = sub.add_parser("connectors", help="list connectors, build order and read-only scopes")
     c.add_argument("-v", "--verbose", action="store_true")
     c.set_defaults(func=cmd_connectors)
+
+    r = sub.add_parser("readiness-report", help="shareable single-file HTML (and Markdown) readiness report "
+                                                "from a `tallyward scan` output folder")
+    r.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    r.add_argument("--html", help="HTML file to write (default: <scan_dir>/readiness-report.html)")
+    r.add_argument("--md", help="Markdown file to write")
+    r.add_argument("--json", dest="json_out", help="JSON file with the report data")
+    r.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: verify the bundle while generating")
+    r.add_argument("--title")
+    r.set_defaults(func=cmd_readiness)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
     d.add_argument("--out", default="tallyward-demo-10x-out")

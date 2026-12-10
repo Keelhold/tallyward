@@ -1,0 +1,1198 @@
+{
+  "format": "tallyward-aibom",
+  "format_version": "0.1",
+  "org": "acme-demo",
+  "as_of": "2026-12-10",
+  "summary": {
+    "assets": 40,
+    "by_kind": {
+      "agent": 15,
+      "model": 8,
+      "tool": 8,
+      "mcp_server": 5,
+      "vendor": 4
+    },
+    "by_platform": {
+      "azure_ai": 6,
+      "bedrock": 9,
+      "entra": 6,
+      "github": 8,
+      "okta": 5,
+      "vertex": 6
+    }
+  },
+  "sources": [
+    {
+      "platform": "azure_ai",
+      "file": "azure_ai.export.json",
+      "sha256": "9ec6fbc641ec663610cdcfa346b08812716b232ca3743481d1a7748157d2ae22",
+      "exported_at": "2026-12-10T08:00:00Z",
+      "assets": 6,
+      "fake": true
+    },
+    {
+      "platform": "bedrock",
+      "file": "bedrock.export.json",
+      "sha256": "e96076146d16e401f81a7c6475e7cc3b4d22e515e330562dfe38bcd4cc2f5005",
+      "exported_at": "2026-12-10T08:00:00Z",
+      "assets": 9,
+      "fake": true
+    },
+    {
+      "platform": "entra",
+      "file": "entra.export.json",
+      "sha256": "e670f918f625062ef7f593f0242d114957678fe218fee74d0eade81babf063e5",
+      "exported_at": "2026-12-10T08:00:00Z",
+      "assets": 6,
+      "fake": true
+    },
+    {
+      "platform": "github",
+      "file": "github.export.json",
+      "sha256": "f0fcdcdf1cd29779f162c8d059b9ea13f1e2319a98ba6f0c03381625242287f7",
+      "exported_at": "2026-12-10T08:00:00Z",
+      "assets": 8,
+      "fake": true
+    },
+    {
+      "platform": "okta",
+      "file": "okta.export.json",
+      "sha256": "9b07e1ee6d92786e1b22433bbf1897d77b5a62742678d6fa5964ba7b8f337e15",
+      "exported_at": "2026-12-10T08:00:00Z",
+      "assets": 5,
+      "fake": true
+    },
+    {
+      "platform": "vertex",
+      "file": "vertex.export.json",
+      "sha256": "67268d3fd135de35f4a9b6c969ef2b7dab684f1e92ccce84b7e9715bb73b7c25",
+      "exported_at": "2026-12-10T08:00:00Z",
+      "assets": 6,
+      "fake": true
+    }
+  ],
+  "changes": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "assets": [
+    {
+      "id": "azure_ai:agent:policy-qa",
+      "kind": "agent",
+      "name": "Policy Q&A agent",
+      "platform": "azure_ai",
+      "owner": "grace@acme.example",
+      "owner_status": "active",
+      "scopes": [
+        "Sites.Read.All"
+      ],
+      "data_classes": [],
+      "uses": [
+        "azure_ai:tool:bing-grounding",
+        "azure_ai:model:gpt-4o"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "sp-read",
+          "type": "oauth",
+          "created": null,
+          "last_used": "2026-12-09T00:00:00Z"
+        }
+      ],
+      "human_approval": true,
+      "last_activity": "2026-12-09T00:00:00Z",
+      "vendor": null,
+      "source": "foundry:agents",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "azure_ai:agent:procurement",
+      "kind": "agent",
+      "name": "Procurement agent",
+      "platform": "azure_ai",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [
+        "Purchasing.ReadWrite"
+      ],
+      "data_classes": [],
+      "uses": [
+        "azure_ai:model:gpt-4o"
+      ],
+      "delegates_to": [
+        "entra:agent:finance-recon"
+      ],
+      "delegation_auth": false,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "erp-oauth",
+          "type": "oauth",
+          "created": "2025-12-01T00:00:00Z",
+          "last_used": "2026-11-20T00:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-11-20T00:00:00Z",
+      "vendor": null,
+      "source": "foundry:agents",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "azure_ai:model:gpt-4o",
+      "kind": "model",
+      "name": "gpt-4o",
+      "platform": "azure_ai",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "OpenAI",
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "azure_ai:model:text-embedding-3-large",
+      "kind": "model",
+      "name": "text-embedding-3-large",
+      "platform": "azure_ai",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "OpenAI",
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "azure_ai:tool:bing-grounding",
+      "kind": "tool",
+      "name": "bing-grounding",
+      "platform": "azure_ai",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": true,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "https://api.bing.example.com",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:agent:CLAIMS01",
+      "kind": "agent",
+      "name": "claims-triage",
+      "platform": "bedrock",
+      "owner": "erin@acme.example",
+      "owner_status": "active",
+      "scopes": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "dynamodb:PutItem"
+      ],
+      "data_classes": [
+        "phi"
+      ],
+      "uses": [
+        "bedrock:tool:claims-db-writer",
+        "bedrock:tool:code-runner",
+        "bedrock:model:amazon.nova-pro-v1:0"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "arn:aws:iam::111122223333:role/claims-agent",
+          "type": "iam_role",
+          "last_used": "2026-12-09T00:00:00Z"
+        }
+      ],
+      "human_approval": false,
+      "last_activity": "2026-12-09T00:00:00Z",
+      "vendor": null,
+      "source": "bedrock:ListAgents",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:agent:KBSRCH01",
+      "kind": "agent",
+      "name": "kb-search",
+      "platform": "bedrock",
+      "owner": "frank@acme.example",
+      "owner_status": "active",
+      "scopes": [
+        "s3:GetObject",
+        "bedrock:Retrieve"
+      ],
+      "data_classes": [],
+      "uses": [
+        "bedrock:model:meta.llama3-70b-instruct-v1:0"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "arn:aws:iam::111122223333:role/kb-agent",
+          "type": "iam_role",
+          "last_used": "2026-12-09T00:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-09T00:00:00Z",
+      "vendor": null,
+      "source": "bedrock:ListAgents",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:model:amazon.nova-pro-v1:0",
+      "kind": "model",
+      "name": "Nova Pro",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "Amazon",
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:model:amazon.titan-embed-text-v2:0",
+      "kind": "model",
+      "name": "Titan Text Embeddings V2",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "Amazon",
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:model:meta.llama3-70b-instruct-v1:0",
+      "kind": "model",
+      "name": "Llama 3 70B Instruct",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "Meta",
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:tool:claims-db-writer",
+      "kind": "tool",
+      "name": "claims-db-writer",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [
+        "db_write"
+      ],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "lambda:claims-db-writer",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "bedrock:tool:code-runner",
+      "kind": "tool",
+      "name": "code-runner",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [
+        "code_exec"
+      ],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "lambda:code-runner",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "entra:agent:finance-recon",
+      "kind": "agent",
+      "name": "Finance reconciliation agent",
+      "platform": "entra",
+      "owner": "dave@acme.example",
+      "owner_status": "departed",
+      "scopes": [
+        "Files.ReadWrite.All",
+        "User.Read"
+      ],
+      "data_classes": [
+        "financial"
+      ],
+      "uses": [
+        "entra:tool:fx-rates-api"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "g-fin",
+          "type": "oauth",
+          "created": "2025-11-02T00:00:00Z",
+          "last_used": "2026-06-01T09:12:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-06-01T09:12:00Z",
+      "vendor": null,
+      "source": "graph:servicePrincipals",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "entra:agent:hr-onboarding",
+      "kind": "agent",
+      "name": "HR onboarding agent",
+      "platform": "entra",
+      "owner": "alice@acme.example",
+      "owner_status": "active",
+      "scopes": [
+        "User.Read.All",
+        "Mail.Send"
+      ],
+      "data_classes": [
+        "pii"
+      ],
+      "uses": [
+        "entra:tool:graph-mail"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "g-hr",
+          "type": "oauth",
+          "created": "2026-03-01T00:00:00Z",
+          "last_used": "2026-12-09T10:00:00Z"
+        }
+      ],
+      "human_approval": true,
+      "last_activity": "2026-12-09T10:00:00Z",
+      "vendor": null,
+      "source": "graph:servicePrincipals",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "entra:agent:it-helpdesk",
+      "kind": "agent",
+      "name": "IT helpdesk agent",
+      "platform": "entra",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [
+        "Directory.ReadWrite.All"
+      ],
+      "data_classes": [],
+      "uses": [
+        "entra:tool:graph-mail"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "g-it",
+          "type": "oauth",
+          "created": "2026-02-01T00:00:00Z",
+          "last_used": "2026-12-08T07:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-08T07:00:00Z",
+      "vendor": null,
+      "source": "graph:servicePrincipals",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "entra:agent:sales-summary",
+      "kind": "agent",
+      "name": "Sales summary agent",
+      "platform": "entra",
+      "owner": "bob@acme.example",
+      "owner_status": "active",
+      "scopes": [
+        "Sites.Read.All"
+      ],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "g-sales",
+          "type": "oauth",
+          "created": "2026-05-01T00:00:00Z",
+          "last_used": "2026-12-08T16:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-08T16:00:00Z",
+      "vendor": null,
+      "source": "graph:servicePrincipals",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "entra:tool:fx-rates-api",
+      "kind": "tool",
+      "name": "FX rates API",
+      "platform": "entra",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": false,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "FX Rates Example",
+      "source": "https://api.fxrates.example.net/v2",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "entra:tool:graph-mail",
+      "kind": "tool",
+      "name": "Graph mail sender",
+      "platform": "entra",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "https://graph.acme.example/mail",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:agent:acme/release-tools/release-notes",
+      "kind": "agent",
+      "name": "release-notes",
+      "platform": "github",
+      "owner": "erik@acme.example",
+      "owner_status": "departed",
+      "scopes": [
+        "contents:write"
+      ],
+      "data_classes": [],
+      "uses": [
+        "github:mcp_server:mcp-pastebin",
+        "github:model:codegen-small"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "oauth-rn",
+          "type": "oauth",
+          "created": "2025-10-01T00:00:00Z",
+          "last_used": "2026-08-01T00:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-08-01T00:00:00Z",
+      "vendor": null,
+      "source": "acme/release-tools/.github/agents/release-notes.md",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:agent:acme/support-bot/support-bot",
+      "kind": "agent",
+      "name": "support-bot",
+      "platform": "github",
+      "owner": "team-support",
+      "owner_status": "active",
+      "scopes": [
+        "contents:read",
+        "issues:write"
+      ],
+      "data_classes": [],
+      "uses": [
+        "github:mcp_server:mcp-jira",
+        "github:mcp_server:mcp-web-fetch",
+        "github:mcp_server:mcp-filesystem"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "ghapp-1",
+          "type": "github_app",
+          "created": null,
+          "last_used": "2026-12-09T00:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-09T00:00:00Z",
+      "vendor": null,
+      "source": "acme/support-bot/agents/support.yaml",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:mcp_server:mcp-filesystem",
+      "kind": "mcp_server",
+      "name": "mcp-filesystem",
+      "platform": "github",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "acme/support-bot/.mcp.json",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:mcp_server:mcp-jira",
+      "kind": "mcp_server",
+      "name": "mcp-jira",
+      "platform": "github",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "acme/support-bot/.mcp.json",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:mcp_server:mcp-pastebin",
+      "kind": "mcp_server",
+      "name": "mcp-pastebin",
+      "platform": "github",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": false,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "acme/release-tools/.mcp.json",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:mcp_server:mcp-postgres",
+      "kind": "mcp_server",
+      "name": "mcp-postgres",
+      "platform": "github",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [
+        "db_write"
+      ],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "acme/data-tools/.mcp.json",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:mcp_server:mcp-web-fetch",
+      "kind": "mcp_server",
+      "name": "mcp-web-fetch",
+      "platform": "github",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": false,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "acme/support-bot/.mcp.json",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "github:model:codegen-small",
+      "kind": "model",
+      "name": "codegen-small (self-hosted ONNX)",
+      "platform": "github",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "okta:agent:contract-review-bot",
+      "kind": "agent",
+      "name": "Contract review bot",
+      "platform": "okta",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [
+        "drive.write"
+      ],
+      "data_classes": [
+        "customer"
+      ],
+      "uses": [
+        "okta:tool:esign-saas"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "okg-1",
+          "type": "oauth",
+          "created": "2025-09-01T00:00:00Z",
+          "last_used": "2026-04-02T11:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-04-02T11:00:00Z",
+      "vendor": null,
+      "source": "okta:apps",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "okta:agent:survey-analyzer",
+      "kind": "agent",
+      "name": "Survey analyzer",
+      "platform": "okta",
+      "owner": "pat@acme.example",
+      "owner_status": "departed",
+      "scopes": [
+        "forms.write"
+      ],
+      "data_classes": [],
+      "uses": [
+        "okta:tool:travel-api"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "okg-3",
+          "type": "oauth",
+          "created": "2026-01-10T00:00:00Z",
+          "last_used": "2026-12-01T12:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-01T12:00:00Z",
+      "vendor": null,
+      "source": "okta:apps",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "okta:agent:travel-booking",
+      "kind": "agent",
+      "name": "Travel booking agent",
+      "platform": "okta",
+      "owner": "carol@acme.example",
+      "owner_status": "active",
+      "scopes": [
+        "bookings.write"
+      ],
+      "data_classes": [
+        "pii"
+      ],
+      "uses": [
+        "okta:tool:travel-api"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "okg-2",
+          "type": "oauth",
+          "created": "2026-06-01T00:00:00Z",
+          "last_used": "2026-12-09T08:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-09T08:00:00Z",
+      "vendor": null,
+      "source": "okta:apps",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "okta:tool:esign-saas",
+      "kind": "tool",
+      "name": "E-sign SaaS",
+      "platform": "okta",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": false,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "https://api.esign.example.com",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "okta:tool:travel-api",
+      "kind": "tool",
+      "name": "Travel booking API",
+      "platform": "okta",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": true,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "https://api.travel.example.org",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vendor:amazon",
+      "kind": "vendor",
+      "name": "Amazon",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vendor:google",
+      "kind": "vendor",
+      "name": "Google",
+      "platform": "vertex",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vendor:meta",
+      "kind": "vendor",
+      "name": "Meta",
+      "platform": "bedrock",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vendor:openai",
+      "kind": "vendor",
+      "name": "OpenAI",
+      "platform": "azure_ai",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": true,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vertex:agent:data-pipeline",
+      "kind": "agent",
+      "name": "Data pipeline agent",
+      "platform": "vertex",
+      "owner": "ivan",
+      "owner_status": "active",
+      "scopes": [
+        "roles/bigquery.dataEditor"
+      ],
+      "data_classes": [
+        "customer"
+      ],
+      "uses": [
+        "vertex:tool:vertex-search",
+        "vertex:model:churn-model-v3"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [
+        "memory_from_external"
+      ],
+      "credentials": [
+        {
+          "id": "agents@acme-demo.iam.example/k1",
+          "type": "sa_key",
+          "last_used": "2026-12-09T00:00:00Z",
+          "created": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-09T00:00:00Z",
+      "vendor": null,
+      "source": "vertex:reasoningEngines",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vertex:agent:marketing-copy",
+      "kind": "agent",
+      "name": "Marketing copy agent",
+      "platform": "vertex",
+      "owner": "henry",
+      "owner_status": "active",
+      "scopes": [
+        "roles/bigquery.dataViewer"
+      ],
+      "data_classes": [],
+      "uses": [
+        "vertex:tool:vertex-search",
+        "vertex:model:gemini-1.5-pro"
+      ],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [
+        {
+          "id": "agents@acme-demo.iam.example/k1",
+          "type": "sa_key",
+          "last_used": "2026-12-09T00:00:00Z",
+          "created": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "human_approval": null,
+      "last_activity": "2026-12-08T00:00:00Z",
+      "vendor": null,
+      "source": "vertex:reasoningEngines",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vertex:model:churn-model-v3",
+      "kind": "model",
+      "name": "Churn model v3",
+      "platform": "vertex",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vertex:model:gemini-1.5-pro",
+      "kind": "model",
+      "name": "Gemini 1.5 Pro",
+      "platform": "vertex",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": null,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": "Google",
+      "source": "",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    },
+    {
+      "id": "vertex:tool:vertex-search",
+      "kind": "tool",
+      "name": "Vertex AI Search (internal docs)",
+      "platform": "vertex",
+      "owner": null,
+      "owner_status": "unknown",
+      "scopes": [],
+      "data_classes": [],
+      "uses": [],
+      "delegates_to": [],
+      "delegation_auth": null,
+      "external": false,
+      "verified": true,
+      "capabilities": [],
+      "credentials": [],
+      "human_approval": null,
+      "last_activity": null,
+      "vendor": null,
+      "source": "https://search.acme.example",
+      "first_seen": "2026-12-10",
+      "last_seen": "2026-12-10"
+    }
+  ]
+}

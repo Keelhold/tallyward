@@ -1,0 +1,119 @@
+{
+  "format": "tallyward-export",
+  "format_version": "0.1",
+  "platform": "entra",
+  "tenant": "acme-demo",
+  "org_domains": [
+    "acme.example"
+  ],
+  "exported_at": "2026-12-10T08:00:00Z",
+  "fake": true,
+  "tools": [
+    {
+      "id": "graph-mail",
+      "displayName": "Graph mail sender",
+      "endpoint": "https://graph.acme.example/mail",
+      "verifiedPublisher": true
+    },
+    {
+      "id": "fx-rates-api",
+      "displayName": "FX rates API",
+      "endpoint": "https://api.fxrates.example.net/v2",
+      "verifiedPublisher": false,
+      "vendor": "FX Rates Example"
+    }
+  ],
+  "agents": [
+    {
+      "id": "hr-onboarding",
+      "displayName": "HR onboarding agent",
+      "owners": [
+        {
+          "userPrincipalName": "alice@acme.example",
+          "accountEnabled": true
+        }
+      ],
+      "oauth2PermissionGrants": [
+        {
+          "id": "g-hr",
+          "scope": "User.Read.All Mail.Send",
+          "createdDateTime": "2026-03-01T00:00:00Z"
+        }
+      ],
+      "signInActivity": {
+        "lastSignInDateTime": "2026-12-09T10:00:00Z"
+      },
+      "tools": [
+        "graph-mail"
+      ],
+      "dataClassifications": [
+        "pii"
+      ],
+      "requiresApproval": true
+    },
+    {
+      "id": "finance-recon",
+      "displayName": "Finance reconciliation agent",
+      "owners": [
+        {
+          "userPrincipalName": "dave@acme.example",
+          "accountEnabled": false
+        }
+      ],
+      "oauth2PermissionGrants": [
+        {
+          "id": "g-fin",
+          "scope": "Files.ReadWrite.All User.Read",
+          "createdDateTime": "2025-11-02T00:00:00Z"
+        }
+      ],
+      "signInActivity": {
+        "lastSignInDateTime": "2026-06-01T09:12:00Z"
+      },
+      "tools": [
+        "fx-rates-api"
+      ],
+      "dataClassifications": [
+        "financial"
+      ]
+    },
+    {
+      "id": "sales-summary",
+      "displayName": "Sales summary agent",
+      "owners": [
+        {
+          "userPrincipalName": "bob@acme.example",
+          "accountEnabled": true
+        }
+      ],
+      "oauth2PermissionGrants": [
+        {
+          "id": "g-sales",
+          "scope": "Sites.Read.All",
+          "createdDateTime": "2026-05-01T00:00:00Z"
+        }
+      ],
+      "signInActivity": {
+        "lastSignInDateTime": "2026-12-08T16:00:00Z"
+      }
+    },
+    {
+      "id": "it-helpdesk",
+      "displayName": "IT helpdesk agent",
+      "owners": [],
+      "oauth2PermissionGrants": [
+        {
+          "id": "g-it",
+          "scope": "Directory.ReadWrite.All",
+          "createdDateTime": "2026-02-01T00:00:00Z"
+        }
+      ],
+      "signInActivity": {
+        "lastSignInDateTime": "2026-12-08T07:00:00Z"
+      },
+      "tools": [
+        "graph-mail"
+      ]
+    }
+  ]
+}

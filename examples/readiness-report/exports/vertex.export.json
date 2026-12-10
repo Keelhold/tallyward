@@ -1,0 +1,99 @@
+{
+  "format": "tallyward-export",
+  "format_version": "0.1",
+  "platform": "vertex",
+  "tenant": "acme-demo",
+  "org_domains": [
+    "acme.example"
+  ],
+  "exported_at": "2026-12-10T08:00:00Z",
+  "fake": true,
+  "endpoints": [
+    {
+      "name": "ep-gemini",
+      "deployedModels": [
+        {
+          "model": "gemini-1.5-pro",
+          "displayName": "Gemini 1.5 Pro",
+          "publisher": "Google"
+        }
+      ]
+    },
+    {
+      "name": "ep-churn",
+      "deployedModels": [
+        {
+          "model": "churn-model-v3",
+          "displayName": "Churn model v3"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "vertex-search",
+      "displayName": "Vertex AI Search (internal docs)",
+      "endpoint": "https://search.acme.example",
+      "verified": true
+    }
+  ],
+  "serviceAccounts": [
+    {
+      "email": "agents@acme-demo.iam.example",
+      "keys": [
+        {
+          "id": "k1",
+          "created": "2026-01-01T00:00:00Z",
+          "lastUsed": "2026-12-09T00:00:00Z"
+        }
+      ]
+    }
+  ],
+  "reasoningEngines": [
+    {
+      "name": "marketing-copy",
+      "displayName": "Marketing copy agent",
+      "labels": {
+        "owner": "henry"
+      },
+      "serviceAccount": "agents@acme-demo.iam.example",
+      "iamRoles": [
+        "roles/bigquery.dataViewer"
+      ],
+      "tools": [
+        "vertex-search"
+      ],
+      "models": [
+        "gemini-1.5-pro"
+      ],
+      "updateTime": "2026-12-08T00:00:00Z"
+    },
+    {
+      "name": "data-pipeline",
+      "displayName": "Data pipeline agent",
+      "labels": {
+        "owner": "ivan"
+      },
+      "serviceAccount": "agents@acme-demo.iam.example",
+      "iamRoles": [
+        "roles/bigquery.dataEditor"
+      ],
+      "tools": [
+        "vertex-search"
+      ],
+      "models": [
+        "churn-model-v3"
+      ],
+      "dataClasses": [
+        "customer"
+      ],
+      "memoryBank": {
+        "name": "agent-memory",
+        "writtenFrom": [
+          "https://forms.example.net/webhook"
+        ]
+      },
+      "updateTime": "2026-12-09T00:00:00Z"
+    }
+  ]
+}

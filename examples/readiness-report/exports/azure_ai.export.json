@@ -1,0 +1,79 @@
+{
+  "format": "tallyward-export",
+  "format_version": "0.1",
+  "platform": "azure_ai",
+  "tenant": "acme-demo",
+  "org_domains": [
+    "acme.example"
+  ],
+  "exported_at": "2026-12-10T08:00:00Z",
+  "fake": true,
+  "deployments": [
+    {
+      "name": "gpt-4o",
+      "model": {
+        "name": "gpt-4o",
+        "publisher": "OpenAI"
+      }
+    },
+    {
+      "name": "text-embedding-3-large",
+      "model": {
+        "name": "text-embedding-3-large",
+        "publisher": "OpenAI"
+      }
+    }
+  ],
+  "agents": [
+    {
+      "id": "policy-qa",
+      "name": "Policy Q&A agent",
+      "model": "gpt-4o",
+      "metadata": {
+        "owner": "grace@acme.example",
+        "requires_approval": true
+      },
+      "tools": [
+        {
+          "name": "bing-grounding",
+          "endpoint": "https://api.bing.example.com",
+          "verified": true
+        }
+      ],
+      "connections": [
+        {
+          "name": "sp-read",
+          "authType": "OAuth2",
+          "scopes": [
+            "Sites.Read.All"
+          ],
+          "lastUsed": "2026-12-09T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "procurement",
+      "name": "Procurement agent",
+      "model": "gpt-4o",
+      "metadata": {},
+      "connections": [
+        {
+          "name": "erp-oauth",
+          "authType": "OAuth2",
+          "scopes": [
+            "Purchasing.ReadWrite"
+          ],
+          "created": "2025-12-01T00:00:00Z",
+          "lastUsed": "2026-11-20T00:00:00Z"
+        }
+      ],
+      "connectedAgents": [
+        {
+          "platform": "entra",
+          "id": "finance-recon",
+          "auth": false
+        }
+      ]
+    }
+  ]
+}
