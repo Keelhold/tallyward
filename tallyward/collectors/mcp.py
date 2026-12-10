@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Parse-only MCP client config collector with static risk checks.
 
 Servers are never started. Env var values and inline secrets are never stored:

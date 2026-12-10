@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Live AI-BOM: one list of every model, agent, tool, MCP server and AI vendor,
 with owner, scopes, data classes, credentials and last activity.
 

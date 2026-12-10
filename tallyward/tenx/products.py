@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Products Tallyward knows how to show. Knowing a product is NOT depending on
 it: every product is separate, sold separately and works alone. Tallyward only
 reads their KEL bundles. Any other producer with a trusted key is shown too,

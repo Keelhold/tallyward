@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """`tallyward demo-10x`: the whole 10x flow on a FAKE organisation, offline.
 
 1. fake org with 40 AI assets across six platforms (exports, no API calls)
@@ -25,7 +27,7 @@ import zipfile
 
 from ..kel import core as kel
 from . import auditor, fakeorg, meter, outputs, scan, simulated, trustpage
-from .aibom import AIBOM
+from ..openscan.aibom import AIBOM
 from .hub import Hub, render_html
 
 PRODUCTS = {"keydue": "keydue", "agent-ledger": "agent_ledger", "ai-vendor-kit": "ai_vendor_kit"}

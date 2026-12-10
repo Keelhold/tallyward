@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Outputs: put Tallyward evidence where auditors and SOC teams already work.
 
 Every payload carries a reference to the signed KEL record it comes from
@@ -18,7 +20,7 @@ import uuid
 
 from .. import __version__
 from ..kel import core as kel
-from .aibom import AIBOM
+from ..openscan.aibom import AIBOM
 
 FORMATS = ("cyclonedx", "ocsf", "vanta", "sentinel", "jira", "slack", "teams")
 _RULE_TO_CONTROL = {"GHOST_AGENT_CANDIDATE": "TW-TOXIC-01", "UNVERIFIED_MCP_WITH_WRITE": "TW-SUPPLY-01",

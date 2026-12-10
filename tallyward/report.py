@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Evidence compiler: control mapping, Markdown report, OSCAL AR, CycloneDX ML-BOM, SHA-256 manifest."""
 from __future__ import annotations
 

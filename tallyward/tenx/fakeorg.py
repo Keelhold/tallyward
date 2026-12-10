@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """A FAKE organisation for the demo and tests: "Acme Fabrication (demo)".
 
 Every name, domain, id and date here is invented. The six exports below have

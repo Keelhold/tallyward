@@ -1,3 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Keelhold Evidence Link (KEL) reference library and offline verifier, licensed under the
+# Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Products vendor this file
+# unchanged (see VENDORING.md); every vendored copy is a copy of this Apache-2.0 library and
+# stays under Apache-2.0, whatever the licence of the product that contains it.
 """Keelhold Evidence Link (KEL) v0.1: reference library and offline verifier.
 
 KEL is a small signed JSON format that says "a control ran, here is the proof".
@@ -37,7 +43,7 @@ import secrets
 import sys
 from typing import Any
 
-KEL_LIB_VERSION = "0.1.0"
+KEL_LIB_VERSION = "0.1.1"
 KEL_MAGIC = "keelhold-evidence-link"
 KEL_VERSION = "0.1"
 SUPPORTED_VERSIONS = ("0.1",)

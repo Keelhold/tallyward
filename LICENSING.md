@@ -1,0 +1,42 @@
+# Which part is under which licence
+
+Tallyward is mostly source-available under the PolyForm Small Business License 1.0.0. The Keelhold Evidence
+Link (KEL) standard and the free offline scan are open. Every file that is not plain data carries an
+`SPDX-License-Identifier` line that names its licence; a folder with its own `LICENSE` file is under that licence.
+
+| Part | Files | Licence | Licence text |
+|---|---|---|---|
+| KEL specification and its documents | `tallyward/kel/*.md` (SPEC, OWASP-COMPAT, VENDORING, LICENSING) | CC-BY-4.0 | [`tallyward/kel/LICENSE-SPEC`](tallyward/kel/LICENSE-SPEC) |
+| KEL schema | `tallyward/kel/kel-0.1.schema.json` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
+| KEL reference library and offline verifier | `tallyward/kel/core.py`, `tallyward/kel/__init__.py` (`python -m tallyward.kel.core`) | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
+| KEL tests | `tests/test_kel.py` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
+| Open offline scan | `tallyward/openscan/` (AI-BOM, export parsers for six platforms, base control checks, KEL signing, the `tallyward-scan` command), `tests/test_openscan.py` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
+| Package version file | `tallyward/__init__.py` (version string only, so the open parts import cleanly) | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
+| Everything else | the `tallyward` CLI, discovery collectors, pin, probes, authcheck, reports, the toxic-combinations graph and its checks, connector registry and live adapters, hub, auditor package, trust page, outputs, usage meter, demos, mappings, docs and other tests | PolyForm-Small-Business-1.0.0 | [`LICENSE`](LICENSE) |
+
+## What the open scan includes
+
+`tallyward-scan` (or `python -m tallyward.openscan`) reads `tallyward-export` files offline and writes
+`aibom.json`, `controls.json` with the base checks (inventory, active human owners, OAuth grants unused for 90+
+days, recorded activity), `evidence/`, and with `--keys` a hybrid-signed KEL bundle. The open scan imports only
+`tallyward/openscan/`, `tallyward/kel/` and `tallyward/__init__.py`; a test checks this.
+
+`tallyward scan` (the full command) runs the open scan and then adds the toxic-combinations graph, the
+graph-based checks (ghost agents, unverified MCP with write, code execution without approval, unauthenticated
+agent delegation, memory written from external sources) and the optional usage meter. Those additions are
+under PolyForm Small Business.
+
+## Our promise
+
+The KEL specification, schema, test vectors and verifier will never be moved to a narrower licence.
+
+## PolyForm Small Business in short
+
+The [PolyForm Small Business License 1.0.0](LICENSE) is the binding text. Larger organisations need a commercial
+licence; see [COMMERCIAL.md](COMMERCIAL.md) or email keelhold.partners@gmail.com. Pricing for hosted plans is
+separate from the licence.
+
+## Contributions
+
+See [CLA.md](CLA.md). Contributions to the Apache-2.0 and CC-BY-4.0 parts are accepted under those same
+licences; the CLA applies to contributions to the PolyForm parts.

@@ -44,7 +44,7 @@ Everything in this table is covered by the unit tests in `tests/` (111 tests, in
 Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs/TENX.md) for exactly what is real and what is not.
 
 - **Keelhold Evidence Link (KEL)**: a small signed format for "a control ran, here is the proof" (Ed25519 + ML-DSA-65, offline verifier, replay and downgrade checks). Spec: [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md).
-- `tallyward scan`: free offline AI-BOM, toxic-combinations graph with OWASP ASI tags (ghost-agent candidates), signed control evidence.
+- `tallyward scan`: free offline AI-BOM, toxic-combinations graph with OWASP ASI tags (ghost-agent candidates), signed control evidence. The AI-BOM, export parsers, base checks and signing are also available on their own as the Apache-2.0 `tallyward-scan` command (`tallyward/openscan/`).
 - Hub: ingests KEL bundles from any producer. Keydue, agent-ledger and ai-vendor-kit are separate products that each export KEL on their own; Tallyward works with none of them connected.
 - Auditor package (zip, offline verify), public trust page, CycloneDX/OCSF/Vanta/Sentinel/Jira/Slack/Teams payloads, usage meter for partner billing.
 - `python -m tallyward demo-10x` runs all of it on a fake organisation with 40 AI assets.
@@ -231,4 +231,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_
 
 ## License
 
-Source-available under the [PolyForm Small Business License 1.0.0](LICENSE): free for companies with fewer than 100 people and less than USD 1M revenue, and for personal and research use. Larger companies need a commercial license; see [COMMERCIAL.md](COMMERCIAL.md). Copyright Saivignesh-1177.
+Tallyward has three licences; [LICENSING.md](LICENSING.md) lists which file is under which.
+
+- **KEL specification** (`tallyward/kel/*.md`): [CC-BY-4.0](tallyward/kel/LICENSE-SPEC).
+- **KEL schema, reference library and offline verifier** (`tallyward/kel/`), and the **open offline scan** (`tallyward/openscan/`, the `tallyward-scan` command): [Apache-2.0](tallyward/kel/LICENSE).
+- **Everything else**: source-available under the [PolyForm Small Business License 1.0.0](LICENSE): free for companies with fewer than 100 people and less than USD 1M revenue, and for personal and research use. Larger companies need a commercial license; see [COMMERCIAL.md](COMMERCIAL.md). Pricing for hosted plans is separate.
+
+The KEL specification, schema, test vectors and verifier will never be moved to a narrower licence. Copyright Saivignesh-1177.

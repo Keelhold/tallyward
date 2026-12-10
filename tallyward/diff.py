@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Compare discovered assets with a declared inventory.
 
 Declared inventory (YAML or JSON):

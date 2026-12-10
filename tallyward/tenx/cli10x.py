@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
 trust-page, export, meter, connectors, demo-10x."""
 from __future__ import annotations
@@ -120,7 +122,7 @@ def cmd_trust_page(a) -> int:
 
 def cmd_export(a) -> int:
     from . import outputs
-    from .aibom import AIBOM
+    from ..openscan.aibom import AIBOM
     bom = AIBOM.load(os.path.join(a.scan_dir, "aibom.json"))
     with open(os.path.join(a.scan_dir, "graph.json"), encoding="utf-8") as fh:
         g = json.load(fh)

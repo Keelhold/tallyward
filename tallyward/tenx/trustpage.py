@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Public AI trust page: one static HTML file a customer can publish for its
 own buyers. It shows counts and control status only, never asset names,
 owners, scopes or findings detail, and lists the signed bundles so a buyer

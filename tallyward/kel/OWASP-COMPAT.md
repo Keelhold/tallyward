@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
+
 # KEL and OWASP: compatibility note
 
 Status: **unchecked alignment.** Written 2026-12-10 without reading the published OWASP agent control standard

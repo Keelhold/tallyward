@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Small YAML subset loader so Tallyward runs on the standard library.
 
 Supported: block mappings, block sequences (including sequences of mappings),

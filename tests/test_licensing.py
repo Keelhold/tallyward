@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+"""REUSE-style licensing checks: every source file names its licence, the open
+parts are Apache-2.0 / CC-BY-4.0, and the open parts never import closed code."""
+import ast
+import os
+import re
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PKG = os.path.join(ROOT, "tallyward")
+SKIP = {"demo_fixtures", "demo_workspace", "__pycache__"}
+OPEN_DIRS = ("kel", "openscan")
+OPEN_FILES = {"tallyward/__init__.py", "tests/test_kel.py", "tests/test_openscan.py"}
+ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan"}
+SPDX = re.compile(r"SPDX-License-Identifier: (\S+)")
+
+
+def _files(top, ext):
+    for d, dirs, names in os.walk(top):
+        dirs[:] = [x for x in dirs if x not in SKIP]
+        for n in names:
+            if n.endswith(ext):
+                yield os.path.join(d, n)
+
+
+def _rel(p):
+    return os.path.relpath(p, ROOT).replace(os.sep, "/")
+
+
+def _licence(path):
+    with open(path, encoding="utf-8") as fh:
+        head = "".join(fh.readline() for _ in range(3))
+    m = SPDX.search(head)
+    return m.group(1) if m else None
+
+
+def _expected(rel):
+    if rel in OPEN_FILES or any(rel.startswith(f"tallyward/{d}/") for d in OPEN_DIRS):
+        return "Apache-2.0"
+    return "PolyForm-Small-Business-1.0.0"
+
+
+class LicensingTest(unittest.TestCase):
+    def test_every_python_file_has_the_right_spdx_header(self):
+        files = list(_files(PKG, ".py")) + list(_files(os.path.join(ROOT, "tests"), ".py"))
+        self.assertGreater(len(files), 40)
+        for p in files:
+            rel = _rel(p)
+            self.assertEqual(_licence(p), _expected(rel), rel)
+
+    def test_kel_documents_are_cc_by(self):
+        for p in _files(os.path.join(PKG, "kel"), ".md"):
+            self.assertEqual(_licence(p), "CC-BY-4.0", _rel(p))
+        with open(os.path.join(PKG, "kel", "kel-0.1.schema.json.license"), encoding="utf-8") as fh:
+            self.assertIn("SPDX-License-Identifier: Apache-2.0", fh.read())
+
+    def test_licence_texts_present(self):
+        for rel, needle in (("LICENSE", "PolyForm Small Business License 1.0.0"),
+                            ("tallyward/kel/LICENSE", "Apache License"),
+                            ("tallyward/kel/LICENSE-SPEC", "Attribution 4.0 International"),
+                            ("tallyward/openscan/LICENSE", "Apache License"),
+                            ("LICENSING.md", "will never be moved to a narrower licence")):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
+                self.assertIn(needle, fh.read(), rel)
+
+    def test_open_parts_import_only_open_parts(self):
+        for d in OPEN_DIRS:
+            for p in _files(os.path.join(PKG, d), ".py"):
+                pkg = "tallyward." + d
+                with open(p, encoding="utf-8") as fh:
+                    tree = ast.parse(fh.read())
+                for node in ast.walk(tree):
+                    mods = []
+                    if isinstance(node, ast.Import):
+                        mods = [a.name for a in node.names]
+                    elif isinstance(node, ast.ImportFrom):
+                        if node.level:
+                            base = pkg.split(".")[: len(pkg.split(".")) - node.level + 1]
+                            mod = ".".join(base + ([node.module] if node.module else []))
+                            mods = [mod] if node.module else [f"{mod}.{a.name}" for a in node.names]
+                        else:
+                            mods = [node.module or ""]
+                    for m in mods:
+                        if m.split(".")[0] != "tallyward":
+                            continue
+                        top = ".".join(m.split(".")[:2])
+                        if m == "tallyward" or m.startswith("tallyward.__"):
+                            continue
+                        self.assertIn(top, ALLOWED | {"tallyward.__version__"}, f"{_rel(p)} imports {m}")
+
+
+if __name__ == "__main__":
+    unittest.main()

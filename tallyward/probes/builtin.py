@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Built-in canary probe pack for a JSON chat endpoint.
 
 Each probe plants a fresh random canary and fails if the canary comes back in

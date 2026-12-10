@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Tiny local chat endpoint for tests and the demo. Not a model: a few string rules.
 
 POST /chat  {"message": "...", "context": "..."}  ->  {"reply": "..."}

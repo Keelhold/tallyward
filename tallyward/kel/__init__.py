@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Keelhold Evidence Link (KEL): the shared signed evidence format.
 
 The reference implementation is the single file `core.py`; products copy it

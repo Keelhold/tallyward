@@ -69,4 +69,4 @@ recorded as an aggravating factor. Tagged ASI03 and ASI10. It is a *candidate*: 
   (DCR), Jira/Slack/Teams webhooks; Drata after Vanta.
 - Hosted, continuously polling AI-BOM; partner console (multi-tenant, white label); key storage in KMS/HSM.
 - OWASP agent control standard ids in `frameworks.owasp_aics` once read (see `tallyward/kel/OWASP-COMPAT.md`).
-- KEL open-licence decision per repo (see `tallyward/kel/LICENSING.md`).
+- Licensing: KEL spec CC-BY-4.0; KEL schema, verifier and the open scan Apache-2.0; the rest PolyForm Small Business (see `LICENSING.md`).

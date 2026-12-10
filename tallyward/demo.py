@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Offline end-to-end demo: discover -> diff -> gate check -> prove (weak and hardened) -> report."""
 from __future__ import annotations
 

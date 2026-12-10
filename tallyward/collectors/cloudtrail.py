@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Offline AWS evidence: exported CloudTrail records and Bedrock logging status files.
 
 Inputs are files only. No AWS credentials or API calls are used.

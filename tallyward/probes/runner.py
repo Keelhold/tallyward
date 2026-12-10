@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Probe runner: validates the engagement, enforces the request budget, records transcripts."""
 from __future__ import annotations
 

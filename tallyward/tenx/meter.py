@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Usage meter: monitored AI assets per tenant per month, for partner billing in
 arrears. It only counts; it never charges, stores card data or calls a payment
 service.

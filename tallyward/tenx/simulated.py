@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """SIMULATED producer bundles for the demo, used ONLY when the real product is
 not installed (for example in Tallyward's public CI, where the other products'
 private repos are not available).

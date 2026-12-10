@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Toxic-combinations graph for AI agents.
 
 Builds a graph (agents, tools, models, MCP servers, owners, credentials) from
@@ -14,7 +16,7 @@ import datetime as dt
 import re
 from dataclasses import dataclass
 
-from .aibom import AIBOM, SENSITIVE, Asset
+from ..openscan.aibom import AIBOM, SENSITIVE, Asset
 
 # tenant-wide or admin grants count as broad even when read-only
 _BROAD = re.compile(r"(\.All$|admin|\*|^roles/(owner|editor)$|^repo$)", re.I)

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
+
 # Keelhold Evidence Link (KEL) v0.1
 
 Status: **draft 0.1**, 2026-12-10. Reference implementation: `core.py` (this folder). Schema: `kel-0.1.schema.json`.

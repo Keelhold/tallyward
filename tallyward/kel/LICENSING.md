@@ -1,16 +1,18 @@
-# KEL licensing note
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
 
-**Today:** the KEL spec (`SPEC.md`), schema and reference verifier (`core.py`) are part of this repository and
-are under this repository's existing licence (PolyForm Small Business 1.0.0, see `LICENSE`), with the CLA in
-`CLA.md`. Nothing here changes that. The vendored copies in Keydue, agent-ledger and ai-vendor-kit stay under
-each of those repositories' existing licences.
+# KEL licensing
 
-**Why this may need to change:** large vendors, auditors and standards bodies are unlikely to adopt a format
-whose spec and verifier are under a small-business licence. Adoption may need an open licence for the spec
-(e.g. CC-BY-4.0) and for the verifier (e.g. Apache-2.0), while the Tallyward platform stays PolyForm Small
-Business + CLA.
+| Part | Licence | Text |
+|---|---|---|
+| Spec and documents in this folder (`*.md`) | CC-BY-4.0 | [`LICENSE-SPEC`](LICENSE-SPEC) |
+| Schema (`kel-0.1.schema.json`), reference library and offline verifier (`core.py`, `__init__.py`), tests (`tests/test_kel.py`) | Apache-2.0 | [`LICENSE`](LICENSE) |
 
-**Decision needed from the owner, per repository:** any open licence for the KEL spec, the schema, the verifier
-or the free CLI requires the owner's explicit yes for that specific repository. Until then, do not relicense,
-do not copy KEL into a repository under a different licence, and do not submit it to OWASP or any other body.
-Ownership stays with the owner in every option.
+The vendored copies in Keydue (`keydue/kel.py`), agent-ledger (`agent_ledger/kel.py`) and ai-vendor-kit
+(`ai_vendor_kit/kel.py`) are unchanged copies of `core.py` and stay under Apache-2.0, whatever the licence of the
+product that contains them.
+
+**Promise:** the KEL specification, schema, test vectors and verifier will never be moved to a narrower licence.
+
+Contributions to these files are accepted under the same licences (Apache-2.0 for code and schema, CC-BY-4.0
+for documents). See the repository's [LICENSING.md](../../LICENSING.md) for the rest of Tallyward.

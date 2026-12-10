@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """One-click auditor package: a zip an auditor can check offline.
 
 Contents: INDEX.md and index.html, every verified KEL bundle, the evidence

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Engagement gate for active probes.
 
 `tallyward prove` refuses to run unless an engagement file exists, is complete,

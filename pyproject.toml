@@ -7,7 +7,7 @@ name = "tallyward"
 version = "0.1.0"
 description = "Evidence-based AI asset discovery, consented guardrail probes and auditor-ready evidence bundles."
 readme = "README.md"
-license = {text = "PolyForm-Small-Business-1.0.0"}
+license = {text = "PolyForm-Small-Business-1.0.0 AND Apache-2.0 AND CC-BY-4.0 (see LICENSING.md)"}
 requires-python = ">=3.10"
 dependencies = []
 classifiers = [
@@ -23,9 +23,10 @@ kel = ["cryptography>=44"]
 
 [project.scripts]
 tallyward = "tallyward.cli:main"
+tallyward-scan = "tallyward.openscan.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["tallyward*"]
 
 [tool.setuptools.package-data]
-tallyward = ["kel/*.json", "kel/*.md", "mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]
+tallyward = ["kel/*.json", "kel/*.md", "kel/*.license", "kel/LICENSE", "kel/LICENSE-SPEC", "openscan/LICENSE", "mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]

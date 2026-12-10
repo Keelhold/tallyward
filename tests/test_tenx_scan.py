@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 import copy
 import io
 import json
@@ -10,7 +12,7 @@ from contextlib import redirect_stdout
 from tallyward import cli
 from tallyward.kel import core as kel
 from tallyward.tenx import connectors, controls, fakeorg, graph, meter, outputs, scan
-from tallyward.tenx.aibom import AIBOM, Asset, scope_is_write
+from tallyward.openscan.aibom import AIBOM, Asset, scope_is_write
 
 
 def tmp(tc):

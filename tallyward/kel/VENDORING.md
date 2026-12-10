@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
+
 # Vendoring KEL into a product
 
 Products copy `core.py` **unchanged** into their own package (as `<package>/kel.py`) so that none of them
