@@ -250,6 +250,9 @@ def build_parser():
     dm = sub.add_parser("demo", help="run the bundled offline demo end to end")
     dm.add_argument("--out", default="tallyward-demo-out")
     dm.set_defaults(func=cmd_demo)
+
+    from .tenx.cli10x import add_parsers
+    add_parsers(sub)
     return p
 
 
@@ -257,6 +260,6 @@ def main(argv=None):
     a = build_parser().parse_args(argv)
     try:
         return a.func(a)
-    except (FileNotFoundError, ValueError) as e:
+    except (FileNotFoundError, FileExistsError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Keelhold/tallyward/tallyward/kel/kel-0.1.schema.json",
+  "title": "Keelhold Evidence Link (KEL) bundle v0.1",
+  "description": "A control ran, here is the signed proof. The reference verifier (core.py) applies these rules plus checks JSON Schema cannot express: signatures, trust per producer, time window, replay, record-id uniqueness and evidence hashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kel", "kel_version", "statement", "signatures"],
+  "properties": {
+    "kel": {"const": "keelhold-evidence-link"},
+    "kel_version": {"enum": ["0.1"]},
+    "statement": {"$ref": "#/$defs/statement"},
+    "signatures": {
+      "type": "array", "minItems": 2, "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["alg", "kid", "sig"],
+        "properties": {
+          "alg": {"enum": ["Ed25519", "ML-DSA-65"]},
+          "kid": {"type": "string", "pattern": "^(ed25519|mldsa65):[0-9a-f]{32}$"},
+          "sig": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ident": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,119}$"},
+    "fwids": {"type": "array", "maxItems": 40, "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()/:-]{0,39}$"}},
+    "statement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kel_version", "bundle_id", "issued_at", "expires_at", "producer", "subject", "previous", "records"],
+      "properties": {
+        "kel_version": {"enum": ["0.1"]},
+        "bundle_id": {"type": "string", "pattern": "^kel-[0-9a-f]{32}$"},
+        "issued_at": {"$ref": "#/$defs/timestamp"},
+        "expires_at": {"$ref": "#/$defs/timestamp"},
+        "producer": {
+          "type": "object", "additionalProperties": false, "required": ["product", "version"],
+          "properties": {
+            "product": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"},
+            "version": {"type": "string", "minLength": 1, "maxLength": 40},
+            "instance": {"type": "string", "minLength": 1, "maxLength": 120}
+          }
+        },
+        "subject": {
+          "type": "object", "additionalProperties": false, "required": ["org"],
+          "properties": {
+            "org": {"type": "string", "minLength": 1, "maxLength": 200},
+            "scope": {"type": "string", "minLength": 1, "maxLength": 200}
+          }
+        },
+        "previous": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+        "records": {"type": "array", "minItems": 1, "maxItems": 2000, "items": {"$ref": "#/$defs/record"}}
+      }
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_id", "control_id", "title", "result", "ran_at", "actor", "target", "frameworks", "evidence", "summary"],
+      "properties": {
+        "record_id": {"$ref": "#/$defs/ident"},
+        "control_id": {"$ref": "#/$defs/ident"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 300},
+        "result": {"enum": ["pass", "fail", "warn", "info", "not_applicable", "error"]},
+        "severity": {"enum": ["none", "low", "medium", "high", "critical"]},
+        "ran_at": {"$ref": "#/$defs/timestamp"},
+        "actor": {
+          "type": "object", "additionalProperties": false, "required": ["type", "id"],
+          "properties": {
+            "type": {"enum": ["tool", "human", "service"]},
+            "id": {"type": "string", "minLength": 1, "maxLength": 200},
+            "name": {"type": "string", "minLength": 1, "maxLength": 200}
+          }
+        },
+        "target": {
+          "type": "object", "additionalProperties": false, "required": ["kind", "id"],
+          "properties": {
+            "kind": {"$ref": "#/$defs/ident"},
+            "id": {"type": "string", "minLength": 1, "maxLength": 300},
+            "name": {"type": "string", "minLength": 1, "maxLength": 300}
+          }
+        },
+        "frameworks": {
+          "type": "object", "additionalProperties": false,
+          "required": ["eu_ai_act", "iso_42001", "nist_ai_rmf", "owasp_asi", "owasp_aics"],
+          "properties": {
+            "eu_ai_act": {"$ref": "#/$defs/fwids"},
+            "iso_42001": {"$ref": "#/$defs/fwids"},
+            "nist_ai_rmf": {"$ref": "#/$defs/fwids"},
+            "owasp_asi": {"type": "array", "maxItems": 40, "items": {"type": "string", "pattern": "^ASI(0[1-9]|10)$"}},
+            "owasp_aics": {"$ref": "#/$defs/fwids"}
+          }
+        },
+        "evidence": {
+          "type": "array", "maxItems": 32,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "sha256", "size", "media_type"],
+            "properties": {
+              "name": {"type": "string", "minLength": 1, "maxLength": 200},
+              "sha256": {"$ref": "#/$defs/sha256"},
+              "size": {"type": "integer", "minimum": 0, "maximum": 67108864},
+              "media_type": {"type": "string", "minLength": 1, "maxLength": 100}
+            }
+          }
+        },
+        "summary": {"type": "string", "maxLength": 2000},
+        "data": {"type": "object", "description": "Producer-specific detail, at most 64 KiB canonical JSON. data.kind is a display hint: aibom_summary, toxic_combination, crypto_finding, agent_timeline, agent_detection, vendor_answer."}
+      }
+    }
+  }
+}

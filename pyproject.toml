@@ -18,6 +18,8 @@ classifiers = [
 
 [project.optional-dependencies]
 yaml = ["PyYAML>=6"]
+# Keelhold Evidence Link signing and verifying (Ed25519 + ML-DSA-65). Everything else runs without it.
+kel = ["cryptography>=44"]
 
 [project.scripts]
 tallyward = "tallyward.cli:main"
@@ -26,4 +28,4 @@ tallyward = "tallyward.cli:main"
 include = ["tallyward*"]
 
 [tool.setuptools.package-data]
-tallyward = ["mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]
+tallyward = ["kel/*.json", "kel/*.md", "mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]

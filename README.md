@@ -39,6 +39,16 @@ Everything in this table is covered by the unit tests in `tests/` (111 tests, in
 | MCP authorization checks | `authcheck` against MCP authorization spec revision 2026-07-28: protected resource metadata (RFC 9728), 401 with a Bearer `WWW-Authenticate` challenge for missing and malformed tokens, wrong-audience and wrong-issuer tokens rejected (with a valid-token control so a server that rejects everything is `inconclusive`, not `pass`), no token passthrough (seen by a loopback capture upstream), HTTPS for non-localhost endpoints and authorization servers; mock MCP endpoint with weak and hardened modes |
 | Report | Markdown, OSCAL 1.1.2 assessment-results JSON (hand-built, structure-checked in tests), SARIF 2.1.0 (structure-checked in tests), CycloneDX 1.6 JSON, `SHA256SUMS` and `manifest.json` |
 
+## 10x prototype (branch `feat/10x`)
+
+Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs/TENX.md) for exactly what is real and what is not.
+
+- **Keelhold Evidence Link (KEL)**: a small signed format for "a control ran, here is the proof" (Ed25519 + ML-DSA-65, offline verifier, replay and downgrade checks). Spec: [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md).
+- `tallyward scan`: free offline AI-BOM, toxic-combinations graph with OWASP ASI tags (ghost-agent candidates), signed control evidence.
+- Hub: ingests KEL bundles from any producer. Keydue, agent-ledger and ai-vendor-kit are separate products that each export KEL on their own; Tallyward works with none of them connected.
+- Auditor package (zip, offline verify), public trust page, CycloneDX/OCSF/Vanta/Sentinel/Jira/Slack/Teams payloads, usage meter for partner billing.
+- `python -m tallyward demo-10x` runs all of it on a fake organisation with 40 AI assets.
+
 ## Planned, not built
 
 - garak and promptfoo adapters exist in `tallyward/probes/runner.py` but are **experimental and untested against real installs**. They run only if the tool is already installed and the engagement enables it; output is saved as a log and not yet normalized into findings.

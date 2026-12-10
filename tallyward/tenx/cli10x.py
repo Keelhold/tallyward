@@ -1,0 +1,244 @@
+"""CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
+trust-page, export, meter, connectors, demo-10x."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+
+
+def _err(msg: str) -> int:
+    sys.stdout.flush()
+    print(f"error: {msg}", file=sys.stderr)
+    return 2
+
+
+def cmd_scan(a) -> int:
+    from . import scan
+    t0 = time.perf_counter()
+    s = scan.run(a.paths, a.out, org=a.org, as_of=a.as_of, key_dir=a.keys, meter_path=a.meter, tenant=a.tenant)
+    secs = time.perf_counter() - t0
+    if a.json:
+        print(json.dumps({k: v for k, v in s.items() if k != "findings"} | {"seconds": round(secs, 3)}, indent=2))
+    else:
+        print(f"{s['assets']} AI assets ({', '.join(f'{k} {v}' for k, v in s['by_kind'].items())}) in {secs:.2f}s")
+        print(f"toxic combinations: {s['graph']['findings']}; ghost-agent candidates: "
+              f"{len(s['ghost_agent_candidates'])}")
+        for f in s["findings"]:
+            print(f"  [{f['severity']}] {f['rule']} {f['agent']} [{','.join(f['owasp_asi'])}]")
+        for c in s["controls"]:
+            print(f"  {c['control']:<12} {c['result']:<5} {c['summary']}")
+        print(f"wrote aibom.json, graph.json, controls.json, evidence/ in {a.out}"
+              + (f"; signed bundle {s['bundle']}" if s["bundle"] else " (unsigned: add --keys to sign)"))
+    if a.fail_on_ghost and s["ghost_agent_candidates"]:
+        return 1
+    return 0
+
+
+def cmd_kel(a) -> int:
+    from ..kel import core as kel
+    if a.kel_cmd == "keygen":
+        paths = kel.keygen(a.keys, a.producer)
+        print(f"wrote {paths['Ed25519']}, {paths['ML-DSA-65']} (keep private) and {paths['public']} (share)")
+        return 0
+    argv = list(a.bundles) + ["--trust", a.trust]
+    if a.evidence:
+        argv += ["--evidence", a.evidence]
+    if a.require_evidence:
+        argv.append("--require-evidence")
+    if a.at:
+        argv += ["--at", a.at]
+    return kel.main(argv)
+
+
+def cmd_hub(a) -> int:
+    from .hub import Hub, render_html
+    h = Hub(a.hub)
+    if a.hub_cmd == "trust-add":
+        for k in a.keys:
+            added = h.trust_add(k)
+            print(f"trusted {len(added)} key(s) from {k}: {', '.join(added)}")
+        return 0
+    if a.hub_cmd == "ingest":
+        res = h.ingest(a.paths, evidence_dir=a.evidence)
+        for r in res:
+            if r["ok"]:
+                print(f"accepted {r['file']}: {r['producer']} {r['bundle_id']} ({r['records']} records)")
+            else:
+                print(f"REJECTED {r['file']}: {'; '.join(r['problems'][:3])}")
+        return 0 if all(r["ok"] for r in res) else 1
+    v = h.view(a.org)
+    if a.json:
+        with open(a.json, "w", encoding="utf-8") as fh:
+            json.dump(v, fh, indent=2)
+    if a.html:
+        with open(a.html, "w", encoding="utf-8") as fh:
+            fh.write(render_html(v))
+    for c in v["connected"]:
+        print(f"{c['title']:<14} {'connected' if c['connected'] else 'not connected'}"
+              + (f", {c['records']} records" if c["connected"] else f" (adds: {c['adds']})"))
+    print(f"records {v['summary']['records']}: pass {v['summary']['pass']}, fail {v['summary']['fail']}")
+    return 0
+
+
+def cmd_package(a) -> int:
+    from . import auditor
+    from .hub import Hub
+    info = auditor.build(Hub(a.hub), a.out, org=a.org, key_dir=a.keys)
+    print(f"wrote {info['zip']}: {info['files']} files, {info['bundles']} bundle(s), "
+          f"{info['days_to_eu_ai_act']} days to {auditor.EU_AI_ACT_DATE.isoformat()}"
+          + ("" if info["signed"] else " (unsigned: add --keys)"))
+    if info["evidence_missing"]:
+        print(f"note: {len(info['evidence_missing'])} evidence file(s) were not supplied by producers")
+    return 0
+
+
+def cmd_package_verify(a) -> int:
+    from ..kel import core as kel
+    from . import auditor
+    r = auditor.verify_package(a.zip, trust_path=a.trust, at=kel.parse_ts(a.at) if a.at else None)
+    for b in r["bundles"]:
+        print(f"{'OK  ' if b['ok'] else 'FAIL'} {b['file']}")
+    for n in r["notes"]:
+        print(f"note: {n}")
+    for p in r["problems"][:30]:
+        print(f"  - {p}")
+    print("package verified" if r["ok"] else "package FAILED verification")
+    return 0 if r["ok"] else 1
+
+
+def cmd_trust_page(a) -> int:
+    from . import trustpage
+    from .hub import Hub
+    v = Hub(a.hub).view(a.org)
+    with open(a.out, "w", encoding="utf-8") as fh:
+        fh.write(trustpage.render(v, a.org or "Our organisation"))
+    print(f"wrote {a.out} (static HTML, aggregate counts only)")
+    return 0
+
+
+def cmd_export(a) -> int:
+    from . import outputs
+    from .aibom import AIBOM
+    bom = AIBOM.load(os.path.join(a.scan_dir, "aibom.json"))
+    with open(os.path.join(a.scan_dir, "graph.json"), encoding="utf-8") as fh:
+        g = json.load(fh)
+    bundle = None
+    if a.bundle:
+        with open(a.bundle, encoding="utf-8") as fh:
+            bundle = json.load(fh)
+    payload = outputs.build(a.format, bom, g, bundle)
+    with open(a.out, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2)
+    print(f"wrote {a.format} payload to {a.out}" + ("" if a.format == "cyclonedx" else " (delivery not built)"))
+    return 0
+
+
+def cmd_meter(a) -> int:
+    from . import meter
+    print(json.dumps(meter.report(a.usage, a.month), indent=2))
+    return 0
+
+
+def cmd_connectors(a) -> int:
+    from .connectors import SPECS
+    for s in sorted(SPECS.values(), key=lambda x: x.priority):
+        print(f"{s.priority:>2}. {s.platform:<20} {s.title}  [{'export parser' if s.offline_normalizer else 'spec only'};"
+              f" live adapter: stub]")
+        if a.verbose:
+            for sc in s.read_only_scopes:
+                print(f"      scope: {sc}")
+            for n in s.never:
+                print(f"      never: {n}")
+            if s.notes:
+                print(f"      note:  {s.notes}")
+    return 0
+
+
+def cmd_demo10x(a) -> int:
+    from . import demo10x
+    return demo10x.run(a.out, a.with_products)
+
+
+def add_parsers(sub) -> None:
+    s = sub.add_parser("scan", help="free offline scan of exported platform configs: AI-BOM, ghost agents, evidence")
+    s.add_argument("paths", nargs="+", help="tallyward-export JSON files or folders of them")
+    s.add_argument("--out", default="tallyward-scan")
+    s.add_argument("--org")
+    s.add_argument("--as-of", help="date to judge staleness (default: newest export date)")
+    s.add_argument("--keys", help="sign the evidence with these KEL keys (see `tallyward kel keygen`)")
+    s.add_argument("--meter", help="append monitored-asset counts to this usage file")
+    s.add_argument("--tenant", help="tenant name for the usage meter")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--fail-on-ghost", action="store_true", help="exit 1 if any ghost-agent candidate is found")
+    s.set_defaults(func=cmd_scan)
+
+    k = sub.add_parser("kel", help="Keelhold Evidence Link: keygen and offline verify")
+    ks = k.add_subparsers(dest="kel_cmd", required=True)
+    kg = ks.add_parser("keygen")
+    kg.add_argument("--keys", required=True)
+    kg.add_argument("--producer", default="tallyward")
+    kv = ks.add_parser("verify")
+    kv.add_argument("bundles", nargs="+")
+    kv.add_argument("--trust", required=True)
+    kv.add_argument("--evidence")
+    kv.add_argument("--require-evidence", action="store_true")
+    kv.add_argument("--at")
+    k.set_defaults(func=cmd_kel)
+
+    h = sub.add_parser("hub", help="ingest KEL bundles from any producer and show the combined view")
+    hs = h.add_subparsers(dest="hub_cmd", required=True)
+    ht = hs.add_parser("trust-add")
+    ht.add_argument("keys", nargs="+", help="kel-public-keys.json files")
+    hi = hs.add_parser("ingest")
+    hi.add_argument("paths", nargs="+")
+    hi.add_argument("--evidence", help="folder of evidence files named by SHA-256")
+    hv = hs.add_parser("view")
+    hv.add_argument("--org")
+    hv.add_argument("--html")
+    hv.add_argument("--json")
+    for x in (ht, hi, hv):
+        x.add_argument("--hub", default="tallyward-hub")
+    h.set_defaults(func=cmd_hub)
+
+    p = sub.add_parser("package", help="one-click auditor package (zip) from the hub")
+    p.add_argument("--hub", default="tallyward-hub")
+    p.add_argument("--org")
+    p.add_argument("--keys", help="sign SHA256SUMS with these tallyward KEL keys")
+    p.add_argument("--out", default="auditor-package.zip")
+    p.set_defaults(func=cmd_package)
+
+    pv = sub.add_parser("package-verify", help="verify an auditor package offline")
+    pv.add_argument("zip")
+    pv.add_argument("--trust", help="keys you obtained out of band (default: the keys inside the zip)")
+    pv.add_argument("--at")
+    pv.set_defaults(func=cmd_package_verify)
+
+    tp = sub.add_parser("trust-page", help="static public AI trust page from the hub")
+    tp.add_argument("--hub", default="tallyward-hub")
+    tp.add_argument("--org")
+    tp.add_argument("--out", default="trust-page.html")
+    tp.set_defaults(func=cmd_trust_page)
+
+    ex = sub.add_parser("export", help="CycloneDX ML-BOM, OCSF, Vanta, Sentinel, Jira, Slack or Teams payload")
+    ex.add_argument("--format", required=True, choices=["cyclonedx", "ocsf", "vanta", "sentinel", "jira", "slack",
+                                                        "teams"])
+    ex.add_argument("--scan-dir", default="tallyward-scan")
+    ex.add_argument("--bundle", help="the scan's KEL bundle, to attach signed-record references")
+    ex.add_argument("--out", required=True)
+    ex.set_defaults(func=cmd_export)
+
+    m = sub.add_parser("meter", help="monitored AI assets per tenant for a month (partner billing, no payments)")
+    m.add_argument("--usage", required=True)
+    m.add_argument("--month", required=True, help="YYYY-MM")
+    m.set_defaults(func=cmd_meter)
+
+    c = sub.add_parser("connectors", help="list connectors, build order and read-only scopes")
+    c.add_argument("-v", "--verbose", action="store_true")
+    c.set_defaults(func=cmd_connectors)
+
+    d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
+    d.add_argument("--out", default="tallyward-demo-10x-out")
+    d.add_argument("--with-products", help="folder holding keydue/, agent-ledger/, ai-vendor-kit/ checkouts")
+    d.set_defaults(func=cmd_demo10x)

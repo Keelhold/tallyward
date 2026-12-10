@@ -6,3 +6,7 @@ dist/
 .venv/
 tallyward-out/
 tallyward-demo-out/
+tallyward-demo-10x-out/
+tallyward-scan/
+tallyward-hub/
+.coverage
