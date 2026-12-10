@@ -15,10 +15,14 @@ from tallyward.kel import core as kel
 HAVE = kel.crypto_available()
 
 
-def _keys(producer):
+KEY_EPOCH = dt.datetime(2020, 1, 1, tzinfo=dt.timezone.utc)
+
+
+def _keys(producer, **kw):
     d = tempfile.mkdtemp()
-    kel.keygen(d, producer)
-    return d, kel.load_signers(d)
+    kw.setdefault("now", KEY_EPOCH)
+    kel.keygen(d, producer, **kw)
+    return d, kel.load_signers(d, kw.get("passphrase"))
 
 
 @unittest.skipUnless(HAVE, "cryptography>=44 not installed")
@@ -131,9 +135,14 @@ class KELTest(unittest.TestCase):
     def test_schema_downgrade_mismatch(self):
         b = self.bundle()
         st = copy.deepcopy(b["statement"])
-        st["kel_version"] = "0.2"
+        st["kel_version"] = "0.9"
         b2 = {**b, "statement": st}
         self.assertTrue(any("not supported" in p for p in self.verify(b2).problems))
+        # a 0.2 statement relabelled 0.1 on the outside: refused, never read as 0.1
+        b3 = {**b, "kel_version": "0.1"}
+        r = self.verify(b3)
+        self.assertFalse(r.ok)
+        self.assertTrue(any("does not match" in p for p in r.problems), r.problems)
 
     def test_unknown_fields_rejected(self):
         b = self.bundle()
@@ -337,16 +346,38 @@ class KELTest(unittest.TestCase):
 
 
 class SchemaFileTest(unittest.TestCase):
+    @staticmethod
+    def load(name):
+        with open(os.path.join(os.path.dirname(kel.__file__), name), encoding="utf-8") as fh:
+            return json.load(fh)
+
     def test_schema_matches_validator_fields(self):
-        p = os.path.join(os.path.dirname(kel.__file__), "kel-0.1.schema.json")
-        with open(p, encoding="utf-8") as fh:
-            s = json.load(fh)
-        self.assertEqual(s["properties"]["kel_version"]["enum"], list(kel.SUPPORTED_VERSIONS))
+        s = self.load("kel-0.1.schema.json")
+        self.assertEqual(s["properties"]["kel_version"]["enum"], ["0.1"])
         rec = s["$defs"]["record"]
         self.assertEqual(set(rec["properties"]["result"]["enum"]), set(kel.RESULTS))
         self.assertEqual(set(rec["properties"]["frameworks"]["required"]), set(kel.FRAMEWORK_KEYS))
         self.assertEqual(rec["properties"]["evidence"]["maxItems"], kel.MAX_EVIDENCE_PER_RECORD)
         self.assertEqual(s["$defs"]["statement"]["properties"]["records"]["maxItems"], kel.MAX_RECORDS)
+
+    def test_schema_02_matches_validator_fields(self):
+        s = self.load("kel-0.2.schema.json")
+        self.assertEqual(s["properties"]["kel_version"]["const"], kel.KEL_VERSION)
+        d = s["$defs"]
+        cc, ar = d["control_check"], d["action_receipt"]
+        self.assertEqual(set(cc["required"]), set(kel._CC_REQ) | {"kind", "rule_version"})
+        self.assertEqual(set(cc["properties"]), set(kel._CC_REQ) | {"kind", "rule_version", "severity", "data",
+                                                                     "correlation_id"})
+        self.assertEqual(set(ar["required"]), set(kel._AR_REQ))
+        self.assertEqual(set(ar["properties"]), set(kel._AR_REQ) | set(kel._AR_OPT))
+        self.assertEqual(ar["properties"]["decision"]["enum"], list(kel.DECISIONS))
+        self.assertEqual(ar["properties"]["outcome"]["enum"], list(kel.OUTCOMES))
+        self.assertEqual(d["party"]["properties"]["type"]["enum"], list(kel.ACTOR_TYPES_V02))
+        self.assertEqual(d["principal"]["properties"]["type"]["enum"], list(kel.PRINCIPAL_TYPES))
+        self.assertEqual(d["frameworks"]["maxProperties"], kel.MAX_FRAMEWORK_NAMESPACES)
+        self.assertEqual(d["frameworks"]["propertyNames"]["pattern"], kel._NS.pattern)
+        self.assertEqual(d["correlation"]["pattern"], kel._CORR.pattern)
+        self.assertEqual(d["timestamp_ms"]["pattern"], kel._TS_MS.pattern)
 
 
 if __name__ == "__main__":

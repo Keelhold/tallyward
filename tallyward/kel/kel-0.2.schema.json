@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Keelhold/tallyward/tallyward/kel/kel-0.2.schema.json",
+  "title": "Keelhold Evidence Link (KEL) bundle v0.2",
+  "description": "A control ran, or an agent acted, here is the signed proof. KEL 0.2 adds open namespaced framework mappings, rule_version and correlation_id on every record, millisecond record times and the action_receipt record kind. The reference verifier (core.py) applies these rules plus checks JSON Schema cannot express: signatures under the v0.2 domain string, trust per producer, key validity and revocation, time window, replay, record-id uniqueness, data size and evidence hashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kel",
+    "kel_version",
+    "statement",
+    "signatures"
+  ],
+  "properties": {
+    "kel": {
+      "const": "keelhold-evidence-link"
+    },
+    "kel_version": {
+      "const": "0.2"
+    },
+    "statement": {
+      "$ref": "#/$defs/statement"
+    },
+    "signatures": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alg",
+          "kid",
+          "sig"
+        ],
+        "properties": {
+          "alg": {
+            "enum": [
+              "Ed25519",
+              "ML-DSA-65"
+            ]
+          },
+          "kid": {
+            "type": "string",
+            "pattern": "^(ed25519|mldsa65):[0-9a-f]{32}$"
+          },
+          "sig": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ident": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,119}$"
+    },
+    "fwids": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()/:-]{0,39}$"
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kel_version",
+        "bundle_id",
+        "issued_at",
+        "expires_at",
+        "producer",
+        "subject",
+        "previous",
+        "records"
+      ],
+      "properties": {
+        "kel_version": {
+          "const": "0.2"
+        },
+        "bundle_id": {
+          "type": "string",
+          "pattern": "^kel-[0-9a-f]{32}$"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "producer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "product",
+            "version"
+          ],
+          "properties": {
+            "product": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "instance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "org"
+          ],
+          "properties": {
+            "org": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2000,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/control_check"
+              },
+              {
+                "$ref": "#/$defs/action_receipt"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "timestamp_ms": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$"
+    },
+    "correlation": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,127}$"
+    },
+    "rule_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "frameworks": {
+      "type": "object",
+      "maxProperties": 16,
+      "description": "Namespace -> list of ids. Well-known namespaces: eu_ai_act, iso_42001, nist_ai_rmf, owasp_asi, owasp_aics, aiuc-1, soc2-tsc, iso-27001, nist-csf-2. New frameworks need only a new namespace.",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_.-]{0,39}$"
+      },
+      "properties": {
+        "owasp_asi": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "string",
+            "pattern": "^ASI(0[1-9]|10)$"
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/fwids"
+      }
+    },
+    "party": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "tool",
+            "human",
+            "service",
+            "agent"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "human",
+            "service",
+            "agent",
+            "organization"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "thing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ident"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "control_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_id",
+        "kind",
+        "control_id",
+        "title",
+        "result",
+        "ran_at",
+        "actor",
+        "target",
+        "frameworks",
+        "evidence",
+        "summary",
+        "rule_version"
+      ],
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/ident"
+        },
+        "kind": {
+          "const": "control_check"
+        },
+        "control_id": {
+          "$ref": "#/$defs/ident"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "result": {
+          "enum": [
+            "pass",
+            "fail",
+            "warn",
+            "info",
+            "not_applicable",
+            "error"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "ran_at": {
+          "$ref": "#/$defs/timestamp_ms"
+        },
+        "actor": {
+          "$ref": "#/$defs/party"
+        },
+        "target": {
+          "$ref": "#/$defs/thing"
+        },
+        "frameworks": {
+          "$ref": "#/$defs/frameworks"
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sha256",
+              "size",
+              "media_type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 67108864
+              },
+              "media_type": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "rule_version": {
+          "$ref": "#/$defs/rule_version"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/correlation"
+        },
+        "data": {
+          "type": "object",
+          "description": "Producer-specific detail, at most 64 KiB canonical JSON. data.kind is a display hint: aibom_summary, toxic_combination, crypto_finding, agent_timeline, agent_detection, vendor_answer."
+        }
+      }
+    },
+    "action_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One agent action and its policy decision (WIMSE AIMS section 11 style audit fields). Arguments are never stored; only args_sha256.",
+      "required": [
+        "record_id",
+        "kind",
+        "ran_at",
+        "actor",
+        "on_behalf_of",
+        "resource",
+        "action",
+        "decision",
+        "outcome",
+        "correlation_id",
+        "rule_version",
+        "frameworks",
+        "evidence",
+        "summary"
+      ],
+      "properties": {
+        "record_id": {
+          "$ref": "#/$defs/ident"
+        },
+        "kind": {
+          "const": "action_receipt"
+        },
+        "ran_at": {
+          "$ref": "#/$defs/timestamp_ms"
+        },
+        "actor": {
+          "$ref": "#/$defs/party"
+        },
+        "on_behalf_of": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/principal"
+            }
+          ]
+        },
+        "resource": {
+          "$ref": "#/$defs/thing"
+        },
+        "action": {
+          "$ref": "#/$defs/ident"
+        },
+        "decision": {
+          "enum": [
+            "allow",
+            "deny",
+            "escalate",
+            "error"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "success",
+            "failure",
+            "blocked",
+            "pending",
+            "unknown"
+          ]
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/correlation"
+        },
+        "parent_id": {
+          "$ref": "#/$defs/correlation"
+        },
+        "rule_version": {
+          "$ref": "#/$defs/rule_version"
+        },
+        "policy_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "args_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "enforcement_point": {
+          "$ref": "#/$defs/party"
+        },
+        "frameworks": {
+          "$ref": "#/$defs/frameworks"
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sha256",
+              "size",
+              "media_type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 67108864
+              },
+              "media_type": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "control_id": {
+          "$ref": "#/$defs/ident"
+        },
+        "severity": {
+          "enum": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "description": "Producer-specific detail, at most 64 KiB canonical JSON. data.kind is a display hint: aibom_summary, toxic_combination, crypto_finding, agent_timeline, agent_detection, vendor_answer."
+        }
+      }
+    }
+  }
+}

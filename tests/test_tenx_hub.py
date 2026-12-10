@@ -117,6 +117,38 @@ class HubTest(unittest.TestCase):
             fh.write(kel.dumps(doc))
         self.assertEqual(self.hub.view()["bundles"], [])
 
+    def test_deleted_bundle_breaks_the_chain(self):
+        out = os.path.join(self.d, "scan")
+        ex = os.path.join(self.d, "ex")
+        s2 = scan.run([ex], out, org=fakeorg.ORG, key_dir=self.keys)
+        s3 = scan.run([ex], out, org=fakeorg.ORG, key_dir=self.keys)
+        r = self.hub.ingest([self.s["bundle"], s3["bundle"]])
+        self.assertTrue(all(x["ok"] for x in r))
+        self.assertTrue(any("not in the hub" in w for w in r[1]["warnings"]), r[1])
+        v = self.hub.view()
+        self.assertFalse(v["chain"]["ok"])
+        self.assertTrue(any("missing link" in p for p in v["chain"]["problems"]))
+        self.assertIn("BROKEN", render_html(v))
+        # with every link present the chain is intact
+        hub2 = Hub(os.path.join(self.d, "hub2"))
+        hub2.trust_add(os.path.join(self.keys, kel.PUBLIC_FILE))
+        self.assertTrue(all(x["ok"] for x in hub2.ingest([self.s["bundle"], s2["bundle"], s3["bundle"]])))
+        v2 = hub2.view()
+        self.assertTrue(v2["chain"]["ok"], v2["chain"]["problems"])
+        z = os.path.join(self.d, "chain.zip")
+        auditor.build(hub2, z, key_dir=self.keys)
+        self.assertTrue(auditor.verify_package(z)["ok"])
+        # deleting the middle bundle from the hub store is detected, and the package says so
+        os.remove(os.path.join(hub2.root, "bundles", "tallyward", os.path.basename(s2["bundle"])))
+        self.assertFalse(hub2.view()["chain"]["ok"])
+        z2 = os.path.join(self.d, "chain2.zip")
+        auditor.build(hub2, z2, key_dir=self.keys)
+        r = auditor.verify_package(z2)
+        self.assertFalse(r["ok"])
+        self.assertTrue(any(p.startswith("chain:") and "missing link" in p for p in r["problems"]))
+        with zipfile.ZipFile(z2) as zf:
+            self.assertIn("Evidence chain: BROKEN", zf.read("INDEX.md").decode())
+
     def test_auditor_package_round_trip(self):
         self.ingest_tw()
         path, pd = self.add_product("agent-ledger")

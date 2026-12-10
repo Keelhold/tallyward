@@ -23,8 +23,11 @@ from ..kel import core as kel
 from .products import KNOWN, VIEW_KIND
 
 FW_KEYS = ("eu_ai_act", "iso_42001", "nist_ai_rmf", "owasp_asi", "owasp_aics")
-FW_TITLES = {"eu_ai_act": "EU AI Act", "iso_42001": "ISO/IEC 42001 (ids unverified)", "nist_ai_rmf": "NIST AI RMF",
-             "owasp_asi": "OWASP Agentic Top 10", "owasp_aics": "OWASP agent control standard"}
+FW_TITLES = {**kel.WELL_KNOWN_FRAMEWORKS, "iso_42001": "ISO/IEC 42001 (ids unverified)"}
+
+
+def fw_title(k: str) -> str:
+    return FW_TITLES.get(k, k)
 
 
 class Hub:
@@ -83,6 +86,9 @@ class Hub:
                 out.append(self._reject(f, r.problems))
                 continue
             st = r.statement
+            if st["previous"] is not None and st["previous"] not in set(guard.seen.values()):
+                r.warnings.append(f"chain: previous bundle {st['previous'][:16]}... of this stream is not in the hub "
+                                  "(ingest it too, or the chain view will show a gap)")
             d = os.path.join(self.root, "bundles", st["producer"]["product"])
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, f"{st['bundle_id']}.kel.json"), "wb") as fh:
@@ -147,18 +153,22 @@ class Hub:
             pp["records"] += len(st["records"])
             pp["latest"] = max(pp["latest"], st["issued_at"])
             for r in st["records"]:
-                kind = (r.get("data") or {}).get("kind", "")
+                rv = kel.record_view(r)
+                kind = (r.get("data") or {}).get("kind", "") or (rv["kind"] if rv["kind"] != "control_check" else "")
                 if kind:
                     pp["kinds"].add(kind)
-                row = {"producer": prod, "org": o, "scope": scope, "control_id": r["control_id"], "title": r["title"],
-                       "result": r["result"], "severity": r.get("severity"), "summary": r["summary"],
-                       "frameworks": r["frameworks"], "ran_at": r["ran_at"], "bundle_id": st["bundle_id"],
-                       "target": r["target"], "data": r.get("data") or {}}
+                row = {"producer": prod, "org": o, "scope": scope, "control_id": rv["control_id"],
+                       "title": rv["title"], "result": rv["result"], "severity": rv["severity"],
+                       "summary": rv["summary"], "frameworks": rv["frameworks"], "ran_at": rv["ran_at"],
+                       "bundle_id": st["bundle_id"], "target": rv["target"], "data": r.get("data") or {},
+                       "record_kind": rv["kind"], "rule_version": rv["rule_version"],
+                       "correlation_id": rv["correlation_id"], "kel_version": st["kel_version"]}
                 controls.append(row)
                 sections[VIEW_KIND.get(kind, "other")].append(row)
-                for fk in FW_KEYS:
-                    for fid in r["frameworks"][fk]:
-                        c = coverage[fk].setdefault(fid, {"pass": 0, "fail": 0, "other": 0, "producers": []})
+                for fk, fids in rv["frameworks"].items():
+                    for fid in fids:
+                        c = coverage.setdefault(fk, {}).setdefault(fid, {"pass": 0, "fail": 0, "other": 0,
+                                                                         "producers": []})
                         c["pass" if r["result"] == "pass" else "fail" if r["result"] == "fail" else "other"] += 1
                         if prod not in c["producers"]:
                             c["producers"].append(prod)
@@ -176,7 +186,7 @@ class Hub:
                 other_kinds = set().union(*[v["kinds"] for k, v in per_producer.items() if k != name])
                 entry.update({"version": pp["version"], "bundles": pp["bundles"], "records": pp["records"],
                               "latest": pp["latest"],
-                              "extra_coverage": [f"{FW_TITLES[k]} {i}" for k, i in only][:30],
+                              "extra_coverage": [f"{fw_title(k)} {i}" for k, i in only][:30],
                               "extra_evidence": sorted(pp["kinds"] - other_kinds)})
             else:
                 entry.update({"typical_coverage": meta["typical"],
@@ -185,8 +195,10 @@ class Hub:
                                                 f"{meta['export']} and ingest it."})
             connected.append(entry)
         bundles = []
+        chain = kel.verify_chain([st for _, st, _ in sorted(items, key=lambda x: x[1]["issued_at"])])
         for p, st, dg in items:
             bundles.append({"bundle_id": st["bundle_id"], "producer": st["producer"]["product"],
+                            "kel_version": st["kel_version"],
                             "version": st["producer"]["version"], "org": st["subject"]["org"],
                             "issued_at": st["issued_at"], "expires_at": st["expires_at"],
                             "expired": kel.parse_ts(st["expires_at"]) <= now, "records": len(st["records"]),
@@ -195,6 +207,7 @@ class Hub:
         return {"format": "tallyward-hub-view", "format_version": "0.1", "generated_at": kel.ts(now),
                 "org": org, "connected": connected, "sections": sections, "controls": controls,
                 "coverage": coverage, "bundles": sorted(bundles, key=lambda b: (b["producer"], b["issued_at"])),
+                "chain": chain,
                 "summary": {"producers": sorted(per_producer), "records": len(controls),
                             "pass": sum(1 for c in controls if c["result"] == "pass"),
                             "fail": sum(1 for c in controls if c["result"] == "fail")}}
@@ -251,7 +264,7 @@ def render_html(v: dict, title: str = "Tallyward hub") -> str:
     parts.append("<h2>Controls</h2><table><tr><th>Producer</th><th>Control</th><th>Result</th><th>Summary</th>"
                  "<th>Frameworks</th></tr>")
     for c in v["controls"]:
-        fw = "; ".join(f"{', '.join(c['frameworks'][k])}" for k in FW_KEYS if c["frameworks"][k])
+        fw = "; ".join(f"{', '.join(ids)}" for _, ids in sorted(c["frameworks"].items()) if ids)
         parts.append(f"<tr><td>{_e(c['producer'])}</td><td><code>{_e(c['control_id'])}</code><br>{_e(c['title'])}</td>"
                      f"<td class='{_cls(c['result'])}'>{_e(c['result'])}</td><td>{_e(c['summary'])}</td>"
                      f"<td class='muted'>{_e(fw)}</td></tr>")
@@ -265,6 +278,10 @@ def render_html(v: dict, title: str = "Tallyward hub") -> str:
                 parts.append(f"<tr><td class='{_cls(r['result'])}'>{_e(r['result'])}</td><td>{_e(r['title'])}</td>"
                              f"<td>{_e(r['summary'])}</td></tr>")
             parts.append("</table>")
+    ch = v.get("chain") or {"ok": True, "problems": [], "streams": {}}
+    parts.append(f"<h2>Evidence chain</h2><div class='card'><span class='{'pass' if ch['ok'] else 'fail'}'>"
+                 f"{'intact' if ch['ok'] else 'BROKEN'}</span> across {len(ch['streams'])} stream(s)"
+                 + "".join(f"<br><span class='fail'>{_e(p)}</span>" for p in ch["problems"][:20]) + "</div>")
     parts.append("<h2>Evidence bundles</h2><table><tr><th>Producer</th><th>Bundle</th><th>Issued</th>"
                  "<th>Statement SHA-256</th></tr>")
     for b in v["bundles"]:

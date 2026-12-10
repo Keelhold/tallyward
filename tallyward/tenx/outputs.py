@@ -21,12 +21,12 @@ import uuid
 from .. import __version__
 from ..kel import core as kel
 from ..openscan.aibom import AIBOM
+from .controls import RULE_TO_CONTROL
 
 FORMATS = ("cyclonedx", "ocsf", "vanta", "sentinel", "jira", "slack", "teams")
-_RULE_TO_CONTROL = {"GHOST_AGENT_CANDIDATE": "TW-TOXIC-01", "UNVERIFIED_MCP_WITH_WRITE": "TW-SUPPLY-01",
-                    "CODE_EXEC_WITHOUT_APPROVAL": "TW-EXEC-01", "UNAUTHENTICATED_AGENT_DELEGATION": "TW-A2A-01",
-                    "MEMORY_WRITTEN_FROM_EXTERNAL": "TW-MEM-01", "UNOWNED_AGENT_WITH_WRITE": "TW-OWN-01",
-                    "SHARED_AGENT_CREDENTIAL": "TW-OWN-01", "SENSITIVE_DATA_TO_EXTERNAL_TOOL": "TW-TOXIC-01"}
+# Each graph rule cites the one control whose signed record lists the agents that rule fires on.
+# A rule without a covering control gets record_id None rather than a record that does not cover it.
+_RULE_TO_CONTROL = dict(RULE_TO_CONTROL)
 _OCSF_SEV = {"low": 2, "medium": 3, "high": 4, "critical": 5}
 
 
@@ -38,7 +38,7 @@ def kel_ref(bundle: dict | None, control_id: str | None = None) -> dict:
     if not bundle:
         return {"kel": None, "note": "unsigned: run scan with --keys to attach signed evidence"}
     st = bundle["statement"]
-    rec = next((r["record_id"] for r in st["records"] if r["control_id"] == control_id), None)
+    rec = next((r["record_id"] for r in st["records"] if control_id and r.get("control_id") == control_id), None)
     return {"kel_bundle_id": st["bundle_id"], "statement_sha256": kel.statement_digest(st), "record_id": rec,
             "producer": st["producer"]["product"], "verify": "tallyward kel verify --trust <keys> <bundle>"}
 

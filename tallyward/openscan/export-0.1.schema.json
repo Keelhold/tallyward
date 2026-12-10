@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Keelhold/tallyward/tallyward/openscan/export-0.1.schema.json",
+  "title": "tallyward-export 0.1",
+  "description": "Offline export of one platform's AI agents, tools and models, read by tallyward-scan. Only the fields the parsers read are described; other fields are allowed and ignored. Platform field names follow public API documentation and are UNVERIFIED until tested on a real tenant.",
+  "x-field-names-status": "unverified until tested on a real tenant",
+  "type": "object",
+  "required": [
+    "format",
+    "format_version",
+    "platform"
+  ],
+  "properties": {
+    "format": {
+      "const": "tallyward-export"
+    },
+    "format_version": {
+      "const": "0.1"
+    },
+    "platform": {
+      "enum": [
+        "entra",
+        "okta",
+        "github",
+        "bedrock",
+        "azure_ai",
+        "vertex"
+      ]
+    },
+    "tenant": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "org_domains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "exported_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+    },
+    "fake": {
+      "type": "boolean"
+    },
+    "recipe": {
+      "type": "object",
+      "description": "Set by the export recipes: which recipe produced the file and the field-name status.",
+      "required": [
+        "name",
+        "field_names"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "field_names": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "entra"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "owners": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": []
+                  }
+                },
+                "oauth2PermissionGrants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [],
+                    "properties": {
+                      "scope": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "signInActivity": {
+                  "type": "object"
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "okta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "apps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "grants": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": []
+                  }
+                }
+              }
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "github"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "repos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "full_name"
+              ],
+              "properties": {
+                "mcp_servers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id"
+                    ]
+                  }
+                },
+                "agents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "token": {
+                        "type": "object",
+                        "properties": {
+                          "permissions": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "bedrock"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "agentId"
+              ],
+              "properties": {
+                "actionGroups": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "actionGroupName"
+                    ]
+                  }
+                },
+                "tags": {
+                  "type": "object"
+                },
+                "rolePolicyActions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "modelId"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "azure_ai"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "deployments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "connections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": []
+                  }
+                },
+                "connectedAgents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "platform",
+                      "id"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "platform": {
+            "const": "vertex"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "deployedModels": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "model"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "serviceAccounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "email"
+              ]
+            }
+          },
+          "reasoningEngines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

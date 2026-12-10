@@ -1,11 +1,15 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 <!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
 
-# Keelhold Evidence Link (KEL) v0.1
+# Keelhold Evidence Link (KEL) v0.2
 
-Status: **draft 0.1**, 2026-12-10. Reference implementation: `core.py` (this folder). Schema: `kel-0.1.schema.json`.
+Status: **draft 0.2**, 2026-12-10. Reference implementation: `core.py` (this folder), library version 0.2.0.
+Schemas: `kel-0.2.schema.json` (current) and `kel-0.1.schema.json` (still accepted). Conformance vectors:
+`vectors/` (see its README).
 
-KEL answers one question in a form anyone can check offline: **"a control ran; here is the signed proof."**
+KEL answers two questions in a form anyone can check offline: **"a control ran; here is the signed proof"**
+(`control_check` records) and, new in 0.2, **"an agent did this, for this principal, and the policy said
+that"** (`action_receipt` records).
 It is the shared format between separate products (Tallyward, Keydue, agent-ledger, ai-vendor-kit and any
 third party). No product needs another to produce or read it. A reader such as the Tallyward hub shows
 whatever bundles it is given.
@@ -17,7 +21,7 @@ A bundle is one UTF-8 JSON object, at most 4 MiB:
 ```json
 {
   "kel": "keelhold-evidence-link",
-  "kel_version": "0.1",
+  "kel_version": "0.2",
   "statement": { ... signed content ... },
   "signatures": [ {"alg": "Ed25519", "kid": "ed25519:<32 hex>", "sig": "<base64url>"},
                   {"alg": "ML-DSA-65", "kid": "mldsa65:<32 hex>", "sig": "<base64url>"} ]
@@ -30,7 +34,7 @@ Unknown fields are errors at every level. Duplicate JSON keys, floats, NaN and I
 
 | Field | Rule |
 |---|---|
-| `kel_version` | `"0.1"`; must equal the outer `kel_version` |
+| `kel_version` | `"0.2"` (or `"0.1"`); must equal the outer `kel_version` |
 | `bundle_id` | `kel-` + 32 lowercase hex, random, never reused |
 | `issued_at`, `expires_at` | UTC `YYYY-MM-DDTHH:MM:SSZ`; expires after issue; at most 400 days apart |
 | `producer` | `{product, version, instance?}`; `product` is `[a-z0-9][a-z0-9-]{0,39}` and is what keys are trusted for |
@@ -38,21 +42,65 @@ Unknown fields are errors at every level. Duplicate JSON keys, floats, NaN and I
 | `previous` | `null` or the SHA-256 (hex) of the previous statement from the same producer stream: a hash chain |
 | `records` | 1 to 2000 records |
 
-## 3. Record (one control run)
+## 3. Records
+
+### 3.1 `control_check` (one control run)
 
 | Field | Meaning |
 |---|---|
 | `record_id` | unique within the bundle |
+| `kind` | `"control_check"` (0.2; absent in 0.1, where every record is a control check) |
 | `control_id` | the producer's control id (e.g. `TW-TOXIC-01`, `KD-PQC-01`, an agent-ledger rule id) |
 | `title`, `summary` | short human text |
 | `result` | `pass`, `fail`, `warn`, `info`, `not_applicable`, `error` |
 | `severity` | optional: `none`, `low`, `medium`, `high`, `critical` |
-| `ran_at` | when the control ran (UTC) |
-| `actor` | **who** ran it: `{type: tool / human / service, id, name?}` |
+| `ran_at` | when the control ran (UTC). 0.2 allows milliseconds: `YYYY-MM-DDTHH:MM:SS.mmmZ` |
+| `actor` | **who** ran it: `{type, id, name?, platform?}`; `type` is `tool`, `human`, `service` or (0.2) `agent`. `platform` is 0.2 only |
 | `target` | **what** it checked: `{kind, id, name?}` |
-| `frameworks` | `{eu_ai_act, iso_42001, nist_ai_rmf, owasp_asi, owasp_aics}`: lists of ids. `owasp_asi` must be `ASI01`..`ASI10`. `owasp_aics` is reserved for ids from OWASP's agent control standard (see OWASP-COMPAT.md); empty until checked |
+| `rule_version` | 0.2, required: the exact rule set or control catalogue that produced the result (e.g. `tallyward-controls@sha256:<16 hex>`), at most 80 characters. `unversioned` if the producer cannot say |
+| `correlation_id` | 0.2, optional: ties records of one run, trace or workflow together (OpenTelemetry trace ids fit) |
+| `frameworks` | see 3.3 |
 | `evidence` | up to 32 `{name, sha256, size, media_type}`: hashes of the evidence files. Files travel separately, named by their SHA-256 |
 | `data` | optional object, at most 64 KiB canonical JSON, producer detail. `data.kind` is a display hint: `aibom_summary`, `toxic_combination`, `control_check`, `crypto_summary`, `crypto_finding`, `ledger_integrity`, `agent_timeline`, `agent_detection`, `vendor_answer` |
+
+### 3.2 `action_receipt` (one agent action and its decision, 0.2)
+
+The fields follow the minimum audit content that the IETF WIMSE AI-agent identity draft
+(draft-ietf-wimse-aims, section 11) lists. It is a draft, and the mapping is this format's own reading of it.
+
+| Field | Meaning | AIMS section 11 item |
+|---|---|---|
+| `record_id`, `kind: "action_receipt"` | as above | |
+| `actor` | the agent (or tool, service, human) that acted: `{type, id, name?, platform?}` | agent identifier |
+| `on_behalf_of` | `{type: human / service / agent / organization, id, name?}`, or `null` for an autonomous run | delegated user or system |
+| `resource` | the tool or resource acted on: `{kind, id, name?}` (e.g. `mcp_tool`, `api`, `dataset`) | resource or tool |
+| `action` | what was attempted (e.g. `tools/call`, `s3:PutObject`) | action |
+| `decision` | `allow`, `deny`, `escalate`, `error`: what the policy point decided | decision |
+| `outcome` | `success`, `failure`, `blocked`, `pending`, `unknown`: what happened | outcome |
+| `ran_at` | when it happened (UTC, milliseconds allowed) | timestamp |
+| `correlation_id` | required: trace or run id that ties attempt, decision and outcome together | correlation / execution chain |
+| `parent_id` | optional: the record or span that caused this one | execution chain |
+| `rule_version` | the policy set version that decided | |
+| `policy_ref` | optional: the policy or rule that decided | |
+| `enforcement_point` | optional: who enforced the decision (gateway, proxy, SDK): `{type, id, name?, platform?}` | |
+| `args_sha256` | optional: SHA-256 of the canonical JSON arguments. **Raw arguments and prompts are never stored** | |
+| `frameworks`, `evidence`, `summary` | as above | |
+| `title`, `control_id`, `severity`, `data` | optional | |
+
+Tamper evidence (hybrid signature and the `previous` chain, sections 4 and 6) covers receipts the same way as
+control checks.
+
+### 3.3 Framework mappings
+
+0.1: `frameworks` is exactly `{eu_ai_act, iso_42001, nist_ai_rmf, owasp_asi, owasp_aics}`, each a list of ids.
+
+0.2: `frameworks` is an open map from a **namespace** to a list of ids. A namespace matches
+`[a-z0-9][a-z0-9_.-]{0,39}`; a record has at most 16 namespaces and 40 ids per namespace; empty lists may be
+left out. `owasp_asi` ids must be `ASI01`..`ASI10`; other ids match `[A-Za-z0-9][A-Za-z0-9 ._()/:-]{0,39}`.
+A new framework needs only a new namespace, not a new KEL version. Namespaces in use: `eu_ai_act`,
+`iso_42001`, `nist_ai_rmf`, `owasp_asi`, `owasp_aics` (reserved for OWASP's agent control standard; see
+OWASP-COMPAT.md), `aiuc-1`, `soc2-tsc`, `iso-27001`, `nist-csf-2`. A reader that does not know a namespace
+shows it as is.
 
 Framework ids are **the producer's judgment**, not an official crosswalk. ISO/IEC 42001 Annex A numbers used by
 Keelhold products are inferred from public crosswalks and are not verified against the paywalled standard.
@@ -62,7 +110,8 @@ Keelhold products are inferred from public crosswalks and are not verified again
 1. `payload = canonical_json(statement)`: keys sorted, no whitespace, UTF-8, integers only (|n| <= 2^53),
    ASCII keys. For this subset the bytes equal RFC 8785 (JCS).
 2. For each algorithm, sign
-   `"keelhold-evidence-link/v0.1\nstatement\n<alg>\n<kid>\n<sha512_hex(payload)>"` (ASCII).
+   `"keelhold-evidence-link/v<kel_version>\nstatement\n<alg>\n<kid>\n<sha512_hex(payload)>"` (ASCII), where
+   `<kel_version>` is the statement's version (`v0.2` for new bundles; `v0.1` bundles keep the 0.1 string).
    The message binds the format version, purpose, algorithm and key id, so a signature cannot be moved to
    another algorithm, key, purpose or format version.
 3. `kid = <prefix>:<first 32 hex of sha256(alg || 0x00 || raw public key)>` with prefix `ed25519` or `mldsa65`.
@@ -77,29 +126,63 @@ Detached signatures over other files (e.g. an auditor package's `SHA256SUMS`) us
 ## 5. Keys and trust
 
 A producer publishes `kel-public-keys.json`:
-`{"format": "kel-public-keys", "format_version": 1, "producer": "<product>", "keys": [{alg, kid, public_key}]}`.
+`{"format": "kel-public-keys", "format_version": 2, "producer": "<product>", "keys": [{alg, kid, public_key,
+created?, expires?}], "revoked"?: [{kid, revoked_at?, reason?}]}`. Format version 1 (no `created`, `expires` or
+`revoked`) is still read.
 
-A reader keeps a trust store (`kel-trust`) mapping each producer to its keys. A key is bound to ONE producer:
+A reader keeps a trust store (`kel-trust`, format version 2: `{"producers": {"<product>": [keys]},
+"revoked"?: [...]}`) mapping each producer to its keys. A key is bound to ONE producer:
 adding the same key for a second producer is refused, and a bundle signed with keydue's key that claims to be
 from tallyward fails ("wrong producer key"). Readers must obtain keys out of band (contract annex, website,
 signed email) and compare `kid`s; keys shipped inside a package are a convenience, not a root of trust.
 
+Key validity: a signature does not count when the bundle's `issued_at` is before the key's `created` or at or
+after its `expires`. A **revoked** key id is refused for every bundle, whatever its date, because a holder of a
+stolen key can back-date `issued_at`. After a key is revoked, the producer re-signs the evidence it still needs
+with a new key.
+
+Private keys: the reference library writes PKCS#8 PEM files and can encrypt them with a passphrase
+(`keygen(..., passphrase=...)`; loaded with `KEL_KEY_PASSPHRASE`). Any object with `alg`, `kid` and
+`sign(message) -> bytes` can sign, so a KMS or HSM can hold the keys instead. See `docs/THREAT_MODEL.md` in the
+Tallyward repository.
+
 ## 6. Verification (offline)
 
-A verifier MUST, in order: reject input over 4 MiB; parse strictly; check `kel` and a supported `kel_version`
-(refuse unknown or older versions: no silent downgrade); validate the statement schema; check the outer and
-signed versions match; check both signatures against trusted keys for the named producer; reject `issued_at`
+A verifier MUST, in order: reject input over 4 MiB; parse strictly; check `kel` and a `kel_version` it supports
+and the caller accepts (a caller may set a minimum version; unknown versions are refused: no silent
+downgrade); validate the statement schema for that version; check the outer and signed versions match;
+check both signatures, under that version's domain string, against trusted, unrevoked keys for the named
+producer that were valid at `issued_at`; reject `issued_at`
 more than 5 minutes in the future and bundles at or past `expires_at` (a verifier may check "as of" a past
 time, e.g. an auditor package date); if evidence files are supplied, check each size and SHA-256.
 
 A reader that **ingests** bundles (a hub) MUST also keep replay state: reject a `bundle_id` seen before
 (replay), a seen `bundle_id` with different content, and a bundle older than the newest accepted one for the
-same producer, org and scope (rollback).
+same producer, org and scope (rollback), and a bundle with an older `kel_version` than one already accepted on
+that stream (version downgrade).
+
+**Chains.** Each bundle's `previous` is the SHA-256 of the previous statement in the same stream (producer,
+org, scope). `verify_chain` checks a set of verified statements: every statement must link to another in the
+set except one start; it reports a missing link (deleted or withheld bundle), a second start with
+`previous: null` (restarted chain), two statements with the same predecessor (fork), a statement issued
+before its predecessor, and, when the order matters, input out of chain order. The command
+`python core.py --trust T --chain b1 b2 b3` runs it. The Tallyward hub and auditor package report chain
+status, and `tallyward-scan` refuses to start a new chain silently when its chain file is missing.
 
 ## 7. Versioning
 
-`kel_version` changes when the signed structure changes. Verifiers list supported versions explicitly. A
-future version gets a new domain string, so a v0.1 signature never verifies as another version.
+`kel_version` changes when the signed structure changes. Verifiers list supported versions explicitly. Each
+version has its own domain string, so a v0.1 signature never verifies as another version.
+
+Changes in 0.2 (from 0.1): `kind` on every record and the new `action_receipt` kind; required
+`rule_version`; optional `correlation_id`; millisecond `ran_at`; `agent` actor type and `actor.platform`;
+open namespaced `frameworks`; domain string `keelhold-evidence-link/v0.2`. Key documents gained `created`,
+`expires` and `revoked` (format version 2). 0.1 bundles still verify. Producers that vendor an older copy of
+`core.py` (0.1.x) keep emitting 0.1 bundles until they update their copy; a 0.1.x verifier refuses 0.2
+bundles, as designed.
+
+Deprecation: a field or version is removed only after at least 6 months' notice in this file and the
+repository CHANGELOG. Security fixes may be faster, and the notice says so.
 
 ## 8. Relation to other formats
 

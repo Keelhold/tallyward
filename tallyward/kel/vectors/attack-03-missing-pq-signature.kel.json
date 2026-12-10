@@ -1,0 +1,63 @@
+{
+  "kel": "keelhold-evidence-link",
+  "kel_version": "0.2",
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "kid": "ed25519:685853f12e3faff45e129eb38202a05e",
+      "sig": "3oEiZWsNPbEQ8h0o4FuwPhATF2QCEJFK9s5XPRCGvWSqhCAk7Zrwnagf0w6CdXRAb8_EO2jX2OOVMi9SanfqBQ"
+    }
+  ],
+  "statement": {
+    "bundle_id": "kel-d079ece6d7afa554399609998ff9094c",
+    "expires_at": "2027-03-01T00:00:00Z",
+    "issued_at": "2026-12-01T00:00:00Z",
+    "kel_version": "0.2",
+    "previous": null,
+    "producer": {
+      "product": "vector-producer",
+      "version": "1.0"
+    },
+    "records": [
+      {
+        "actor": {
+          "id": "vector-tool/1",
+          "type": "tool"
+        },
+        "control_id": "VEC-01",
+        "correlation_id": "run-2026-12-01",
+        "evidence": [
+          {
+            "media_type": "application/json",
+            "name": "evidence.json",
+            "sha256": "91c3159dfb235adc4aa7cecbe025400541ac78517eb8572541a9a30bbee8dc2e",
+            "size": 17
+          }
+        ],
+        "frameworks": {
+          "eu_ai_act": [
+            "Art. 15"
+          ],
+          "owasp_asi": [
+            "ASI03"
+          ]
+        },
+        "kind": "control_check",
+        "ran_at": "2026-12-01T00:00:00Z",
+        "record_id": "rec-1",
+        "result": "pass",
+        "rule_version": "vector-rules@1",
+        "severity": "none",
+        "summary": "vector record",
+        "target": {
+          "id": "example-org",
+          "kind": "organization"
+        },
+        "title": "vector control"
+      }
+    ],
+    "subject": {
+      "org": "example-org"
+    }
+  }
+}

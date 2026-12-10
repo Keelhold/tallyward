@@ -36,6 +36,17 @@ class ConnectorTest(unittest.TestCase):
         self.assertEqual(set(bom.by_platform()), {"entra", "okta", "github", "bedrock", "azure_ai", "vertex"})
         self.assertEqual(bom.by_kind()["agent"], 15)
 
+    def test_fake_org_exports_match_the_export_schema(self):
+        try:
+            from jsonschema_mini import validate
+        except ImportError:
+            from tests.jsonschema_mini import validate
+        from tallyward.openscan import exports
+        with open(os.path.join(os.path.dirname(exports.__file__), "export-0.1.schema.json"), encoding="utf-8") as fh:
+            schema = json.load(fh)
+        for name, doc in fakeorg.exports().items():
+            self.assertEqual(validate(doc, schema), [], name)
+
     def test_normalizers_read_owner_scopes_and_external(self):
         bom = fake_bom()
         fin = bom.assets["entra:agent:finance-recon"]
@@ -258,6 +269,32 @@ class OutputsTest(unittest.TestCase):
             outputs.build("fax", bom, g)
         with self.assertRaises(outputs.OutputNotBuilt):
             outputs.deliver("slack", {})
+
+    def test_every_rule_cites_a_record_that_covers_it(self):
+        # every graph rule maps to a control, and that control's signed record lists the agent
+        self.assertEqual({r[0] for r in graph.RULES}, set(outputs._RULE_TO_CONTROL))
+        self.assertEqual(outputs._RULE_TO_CONTROL["SHARED_AGENT_CREDENTIAL"], "TW-CRED-01")
+        self.assertEqual(outputs._RULE_TO_CONTROL["SENSITIVE_DATA_TO_EXTERNAL_TOOL"], "TW-DATA-01")
+        bom = fake_bom()
+        g = graph.analyze(bom)
+        res = {r["control"]: r for r in controls.evaluate(bom, g)}
+        recs = controls.build_records(bom, g, list(res.values()), b"{}", b"{}")
+        bundle = {"statement": kel.new_statement(product="tallyward", version="t", org="o", records=recs)}
+        by_record = {r["record_id"]: r for r in recs}
+        rules_seen = set()
+        for row in outputs.sentinel(g, bundle)["rows"]:
+            rules_seen.add(row["Rule"])
+            rec = by_record[row["KelRecordId"]]
+            self.assertIn(row["Agent"], rec["data"]["failing"], (row["Rule"], rec["control_id"]))
+            self.assertEqual(rec["result"], "fail")
+        for ev in outputs.ocsf(g, bundle):
+            rec = by_record[ev["unmapped"]["kel"]["record_id"]]
+            self.assertIn(ev["ai_agent"]["uid"], rec["data"]["failing"])
+        self.assertIn("SHARED_AGENT_CREDENTIAL", rules_seen)
+        self.assertIn("SENSITIVE_DATA_TO_EXTERNAL_TOOL", rules_seen)
+        # a rule with no covering control cites no record instead of a wrong one
+        self.assertIsNone(outputs.kel_ref(bundle, None)["record_id"])
+        self.assertIsNone(outputs.kel_ref(bundle, "TW-NOPE-01")["record_id"])
 
 
 if __name__ == "__main__":

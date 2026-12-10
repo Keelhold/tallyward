@@ -18,8 +18,13 @@ def _err(msg: str) -> int:
 
 def cmd_scan(a) -> int:
     from . import scan
+    from ..openscan.checks import at_or_above
     t0 = time.perf_counter()
-    s = scan.run(a.paths, a.out, org=a.org, as_of=a.as_of, key_dir=a.keys, meter_path=a.meter, tenant=a.tenant)
+    try:
+        s = scan.run(a.paths, a.out, org=a.org, as_of=a.as_of, key_dir=a.keys, meter_path=a.meter, tenant=a.tenant,
+                     restart_chain=a.restart_chain)
+    except (OSError, ValueError) as exc:
+        return _err(str(exc))
     secs = time.perf_counter() - t0
     if a.json:
         print(json.dumps({k: v for k, v in s.items() if k != "findings"} | {"seconds": round(secs, 3)}, indent=2))
@@ -30,10 +35,12 @@ def cmd_scan(a) -> int:
         for f in s["findings"]:
             print(f"  [{f['severity']}] {f['rule']} {f['agent']} [{','.join(f['owasp_asi'])}]")
         for c in s["controls"]:
-            print(f"  {c['control']:<12} {c['result']:<5} {c['summary']}")
+            print(f"  {c['control']:<12} {c['result']:<5} {c['severity']:<8} {c['summary']}")
         print(f"wrote aibom.json, graph.json, controls.json, evidence/ in {a.out}"
               + (f"; signed bundle {s['bundle']}" if s["bundle"] else " (unsigned: add --keys to sign)"))
     if a.fail_on_ghost and s["ghost_agent_candidates"]:
+        return 1
+    if at_or_above(s["controls"], a.fail_on):
         return 1
     return 0
 
@@ -41,10 +48,24 @@ def cmd_scan(a) -> int:
 def cmd_kel(a) -> int:
     from ..kel import core as kel
     if a.kel_cmd == "keygen":
-        paths = kel.keygen(a.keys, a.producer)
+        passphrase = None
+        if a.passphrase_env:
+            passphrase = os.environ.get(a.passphrase_env)
+            if not passphrase:
+                return _err(f"environment variable {a.passphrase_env} is empty or not set")
+        try:
+            paths = kel.keygen(a.keys, a.producer, passphrase=passphrase, valid_days=a.valid_days)
+        except (OSError, kel.KELError) as exc:
+            return _err(str(exc))
         print(f"wrote {paths['Ed25519']}, {paths['ML-DSA-65']} (keep private) and {paths['public']} (share)")
+        for w in kel.key_file_warnings(a.keys):
+            print(f"warning: {w}")
         return 0
     argv = list(a.bundles) + ["--trust", a.trust]
+    if a.chain:
+        argv.append("--chain")
+    if a.min_version:
+        argv += ["--min-version", a.min_version]
     if a.evidence:
         argv += ["--evidence", a.evidence]
     if a.require_evidence:
@@ -174,6 +195,10 @@ def add_parsers(sub) -> None:
     s.add_argument("--tenant", help="tenant name for the usage meter")
     s.add_argument("--json", action="store_true")
     s.add_argument("--fail-on-ghost", action="store_true", help="exit 1 if any ghost-agent candidate is found")
+    s.add_argument("--fail-on", default="none", choices=("none", "low", "medium", "high", "critical"),
+                   help="exit 1 if a control fails with this severity or higher")
+    s.add_argument("--restart-chain", action="store_true",
+                   help="start a new evidence chain on purpose when evidence-chain.json is missing")
     s.set_defaults(func=cmd_scan)
 
     k = sub.add_parser("kel", help="Keelhold Evidence Link: keygen and offline verify")
@@ -181,12 +206,17 @@ def add_parsers(sub) -> None:
     kg = ks.add_parser("keygen")
     kg.add_argument("--keys", required=True)
     kg.add_argument("--producer", default="tallyward")
+    kg.add_argument("--passphrase-env", help="encrypt the private keys with the passphrase in this environment "
+                    "variable (load them later with KEL_KEY_PASSPHRASE)")
+    kg.add_argument("--valid-days", type=int, help="record an expiry date in kel-public-keys.json")
     kv = ks.add_parser("verify")
     kv.add_argument("bundles", nargs="+")
     kv.add_argument("--trust", required=True)
     kv.add_argument("--evidence")
     kv.add_argument("--require-evidence", action="store_true")
     kv.add_argument("--at")
+    kv.add_argument("--chain", action="store_true", help="also check previous-bundle links, in the order given")
+    kv.add_argument("--min-version", choices=("0.1", "0.2"))
     k.set_defaults(func=cmd_kel)
 
     h = sub.add_parser("hub", help="ingest KEL bundles from any producer and show the combined view")

@@ -18,3 +18,19 @@ Rules:
 2. Check a copy is current: its SHA-256 must equal this file's (`sha256sum core.py <copy>`); each product's
    tests check `KEL_LIB_VERSION`.
 3. The exporter is product code: it maps that product's own output to KEL records and lives in the product.
+
+## Version note (KEL library 0.2.0, 2026-12-10)
+
+`core.py` is now KEL library **0.2.0** (KEL format 0.2: action receipts, namespaced frameworks, `rule_version`,
+`correlation_id`, key validity and revocation, chain verification). The vendored copies listed above are still
+**0.1.1** and must be re-copied in each product's own repository. Until then:
+
+- their bundles stay KEL 0.1, which this verifier (and the Tallyward hub) still accepts;
+- their own verifiers refuse KEL 0.2 bundles ("unsupported or downgraded kel_version"), as designed;
+- their tests that pin `KEL_LIB_VERSION` to `0.1.1` must be updated in the same change;
+- exporters that call `make_record` must pass `rule_version` (otherwise records say `unversioned`), and
+  readers of `record["frameworks"][key]` must use `record_view()` or `.get(key, [])`, because empty
+  framework lists are left out in 0.2.
+
+Sync checklist per product: copy `core.py`, bump the pinned version in tests, pass `rule_version`, run the
+product's tests, then run `tests/test_kel_vectors.py` from this repository against the copy.

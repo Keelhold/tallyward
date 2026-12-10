@@ -1,0 +1,400 @@
+{
+  "chains": [
+    {
+      "expect": {
+        "ok": true
+      },
+      "files": [
+        "chain-1.kel.json",
+        "chain-2.kel.json",
+        "chain-3.kel.json"
+      ],
+      "id": "chain-01-intact"
+    },
+    {
+      "expect": {
+        "ok": false,
+        "problem": "missing link"
+      },
+      "files": [
+        "chain-1.kel.json",
+        "chain-3.kel.json"
+      ],
+      "id": "chain-02-deleted-link"
+    },
+    {
+      "expect": {
+        "ok": false,
+        "problem": "not in chain order"
+      },
+      "files": [
+        "chain-2.kel.json",
+        "chain-1.kel.json",
+        "chain-3.kel.json"
+      ],
+      "id": "chain-03-reordered"
+    },
+    {
+      "expect": {
+        "ok": false,
+        "problem": "fork"
+      },
+      "files": [
+        "chain-1.kel.json",
+        "chain-2.kel.json",
+        "chain-2-fork.kel.json"
+      ],
+      "id": "chain-04-fork"
+    },
+    {
+      "expect": {
+        "ok": false,
+        "problem": "chain restarted"
+      },
+      "files": [
+        "chain-1.kel.json",
+        "chain-2.kel.json",
+        "chain-3.kel.json",
+        "chain-restart.kel.json"
+      ],
+      "id": "chain-05-restart"
+    }
+  ],
+  "format": "kel-conformance-vectors",
+  "format_version": 1,
+  "generated_with": "KEL library 0.2.0",
+  "kel_versions": [
+    "0.1",
+    "0.2"
+  ],
+  "rules": "Verify each vector as of verify_at with the trust file. A verdict matches when ok is equal and, for failures, one reported problem contains the expected text. Sequences use one replay guard, accepting each bundle that verifies. Chains verify every file, then check previous links in the order given (ordered, genesis not required).",
+  "sequences": [
+    {
+      "description": "the same bundle twice",
+      "expect": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "problem": "replay: bundle"
+        }
+      ],
+      "files": [
+        "seq-replay-a.kel.json",
+        "seq-replay-a.kel.json"
+      ],
+      "id": "sequence-01-replay"
+    },
+    {
+      "description": "an older bundle after a newer one",
+      "expect": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "problem": "rollback"
+        }
+      ],
+      "files": [
+        "seq-rollback-newer.kel.json",
+        "seq-rollback-older.kel.json"
+      ],
+      "id": "sequence-02-rollback"
+    },
+    {
+      "description": "a newer 0.1 bundle after a 0.2 bundle on the same stream",
+      "expect": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "problem": "version downgrade"
+        }
+      ],
+      "files": [
+        "seq-downgrade-0.2.kel.json",
+        "seq-downgrade-0.1.kel.json"
+      ],
+      "id": "sequence-03-version-downgrade"
+    },
+    {
+      "description": "a bundle id reused for new content",
+      "expect": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "problem": "different content"
+        }
+      ],
+      "files": [
+        "seq-reuse-a.kel.json",
+        "seq-reuse-b.kel.json"
+      ],
+      "id": "sequence-04-bundle-id-reuse"
+    }
+  ],
+  "trust": "trust.json",
+  "vectors": [
+    {
+      "also": [
+        {
+          "ok": false,
+          "options": {
+            "min_version": "0.2"
+          },
+          "problem": "downgrade refused"
+        }
+      ],
+      "description": "a KEL 0.1 bundle; 0.2 verifiers must still accept it",
+      "expect": {
+        "ok": true
+      },
+      "file": "valid-01-kel-0.1.kel.json",
+      "id": "valid-01-kel-0.1"
+    },
+    {
+      "also": [
+        {
+          "ok": false,
+          "options": {
+            "accept_versions": [
+              "0.1"
+            ]
+          },
+          "problem": "unsupported or downgraded"
+        }
+      ],
+      "description": "KEL 0.2 control_check with rule_version and correlation_id",
+      "expect": {
+        "ok": true
+      },
+      "file": "valid-02-kel-0.2-control-check.kel.json",
+      "id": "valid-02-kel-0.2-control-check"
+    },
+    {
+      "also": [
+        {
+          "ok": false,
+          "options": {
+            "accept_versions": [
+              "0.1"
+            ]
+          },
+          "problem": "unsupported or downgraded"
+        }
+      ],
+      "description": "two action_receipt records (allow; autonomous deny)",
+      "expect": {
+        "ok": true
+      },
+      "file": "valid-03-kel-0.2-action-receipts.kel.json",
+      "id": "valid-03-kel-0.2-action-receipts"
+    },
+    {
+      "description": "AIUC-1, SOC 2 and ISO 27001 ids in open namespaces",
+      "expect": {
+        "ok": true
+      },
+      "file": "valid-04-kel-0.2-namespaced-frameworks.kel.json",
+      "id": "valid-04-kel-0.2-namespaced-frameworks"
+    },
+    {
+      "description": "a signed record's result changed after signing",
+      "expect": {
+        "ok": false,
+        "problem": "signature does not verify"
+      },
+      "file": "attack-01-tampered-record.kel.json",
+      "id": "attack-01-tampered-record"
+    },
+    {
+      "description": "Ed25519 signature made by another key under the trusted key id",
+      "expect": {
+        "ok": false,
+        "problem": "Ed25519 signature does not verify"
+      },
+      "file": "attack-02-forged-signature.kel.json",
+      "id": "attack-02-forged-signature"
+    },
+    {
+      "description": "the ML-DSA-65 signature was removed",
+      "expect": {
+        "ok": false,
+        "problem": "no valid ML-DSA-65 signature"
+      },
+      "file": "attack-03-missing-pq-signature.kel.json",
+      "id": "attack-03-missing-pq-signature"
+    },
+    {
+      "description": "the alg labels of the two signatures were swapped",
+      "expect": {
+        "ok": false,
+        "problem": "does not match key"
+      },
+      "file": "attack-04-swapped-algorithms.kel.json",
+      "id": "attack-04-swapped-algorithms"
+    },
+    {
+      "description": "signed by another trusted producer's keys, claims vector-producer",
+      "expect": {
+        "ok": false,
+        "problem": "wrong producer key"
+      },
+      "file": "attack-05-wrong-producer-key.kel.json",
+      "id": "attack-05-wrong-producer-key"
+    },
+    {
+      "description": "signed by keys nobody trusts",
+      "expect": {
+        "ok": false,
+        "problem": "not trusted"
+      },
+      "file": "attack-06-untrusted-key.kel.json",
+      "id": "attack-06-untrusted-key"
+    },
+    {
+      "description": "outer kel_version says 0.1, the signed statement says 0.2",
+      "expect": {
+        "ok": false,
+        "problem": "does not match the signed statement"
+      },
+      "file": "attack-07-outer-version-downgrade.kel.json",
+      "id": "attack-07-outer-version-downgrade"
+    },
+    {
+      "description": "a version this verifier does not support",
+      "expect": {
+        "ok": false,
+        "problem": "unsupported or downgraded"
+      },
+      "file": "attack-08-unknown-version.kel.json",
+      "id": "attack-08-unknown-version"
+    },
+    {
+      "description": "a 0.2 statement signed under the 0.1 domain string",
+      "expect": {
+        "ok": false,
+        "problem": "signature does not verify"
+      },
+      "file": "attack-09-cross-version-signature.kel.json",
+      "id": "attack-09-cross-version-signature"
+    },
+    {
+      "description": "an unsigned field added next to the statement",
+      "expect": {
+        "ok": false,
+        "problem": "unknown field"
+      },
+      "file": "attack-10-unknown-bundle-field.kel.json",
+      "id": "attack-10-unknown-bundle-field"
+    },
+    {
+      "description": "a signed record with a field the format does not define",
+      "expect": {
+        "ok": false,
+        "problem": "unknown field"
+      },
+      "file": "attack-11-unknown-record-field.kel.json",
+      "id": "attack-11-unknown-record-field"
+    },
+    {
+      "description": "a float inside the statement",
+      "expect": {
+        "ok": false,
+        "problem": "not valid KEL JSON"
+      },
+      "file": "attack-12-float.kel.json",
+      "id": "attack-12-float"
+    },
+    {
+      "description": "a duplicated JSON key",
+      "expect": {
+        "ok": false,
+        "problem": "duplicate JSON key"
+      },
+      "file": "attack-13-duplicate-key.kel.json",
+      "id": "attack-13-duplicate-key"
+    },
+    {
+      "description": "record data larger than 64 KiB",
+      "expect": {
+        "ok": false,
+        "problem": "larger than 65536 bytes"
+      },
+      "file": "attack-14-oversize-data.kel.json",
+      "id": "attack-14-oversize-data"
+    },
+    {
+      "construct": {
+        "length": 4194305,
+        "pad_byte": " "
+      },
+      "description": "4 MiB + 1 byte of input; must be refused before parsing (built by the runner, not stored)",
+      "expect": {
+        "ok": false,
+        "problem": "larger than 4194304 bytes"
+      },
+      "id": "attack-15-oversize-bundle"
+    },
+    {
+      "description": "valid signatures, but expired before the verification time",
+      "expect": {
+        "ok": false,
+        "problem": "expired at 2026-08-31T00:00:00Z"
+      },
+      "file": "attack-16-expired-bundle.kel.json",
+      "id": "attack-16-expired-bundle"
+    },
+    {
+      "description": "issued_at more than 5 minutes after the verification time",
+      "expect": {
+        "ok": false,
+        "problem": "in the future"
+      },
+      "file": "attack-17-issued-in-future.kel.json",
+      "id": "attack-17-issued-in-future"
+    },
+    {
+      "description": "signed after the signing key's published expiry",
+      "expect": {
+        "ok": false,
+        "problem": "expired at 2026-10-28"
+      },
+      "file": "attack-18-expired-key.kel.json",
+      "id": "attack-18-expired-key"
+    },
+    {
+      "description": "signed by keys the trust store lists as revoked",
+      "expect": {
+        "ok": false,
+        "problem": "is revoked"
+      },
+      "file": "attack-19-revoked-key.kel.json",
+      "id": "attack-19-revoked-key"
+    },
+    {
+      "description": "an action_receipt without its correlation_id",
+      "expect": {
+        "ok": false,
+        "problem": "missing ['correlation_id']"
+      },
+      "file": "attack-20-receipt-without-correlation.kel.json",
+      "id": "attack-20-receipt-without-correlation"
+    },
+    {
+      "description": "raw tool arguments stored instead of their hash",
+      "expect": {
+        "ok": false,
+        "problem": "unknown field(s) ['args']"
+      },
+      "file": "attack-21-receipt-with-raw-arguments.kel.json",
+      "id": "attack-21-receipt-with-raw-arguments"
+    }
+  ],
+  "verify_at": "2026-12-10T00:00:00Z"
+}

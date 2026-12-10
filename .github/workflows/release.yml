@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Release: build sdist + wheel, run the tests, write a CycloneDX SBOM of Tallyward itself,
+# attest build provenance (SLSA, GitHub artifact attestations) and attach everything to a
+# GitHub release. Runs on a pushed tag vX.Y.Z. Pull requests that touch the release inputs
+# run the build and SBOM steps only, as a dry run.
+#
+# PyPI publishing is OFF until the owner sets up trusted publishing on pypi.org for this
+# repository and workflow (environment "pypi"), then sets the repository variable
+# PYPI_PUBLISH to "true". No API token is stored anywhere.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - ".github/requirements-release.txt"
+      - "pyproject.toml"
+      - "scripts/sbom.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v=$(python -c "import tallyward; print(tallyward.__version__)")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != version v$v"; exit 1; }
+      - name: Install build tooling and cryptography (hash-pinned)
+        run: |
+          python -m pip install --require-hashes --no-deps -r .github/requirements-release.txt
+          python -m pip install --require-hashes --no-deps -r .github/requirements-kel.txt
+      - name: Tests, one file at a time
+        run: |
+          for f in tests/test_*.py; do
+            python -m unittest discover -s tests -t tests -p "$(basename "$f")" || exit 1
+          done
+      - name: Build sdist and wheel
+        run: python -m build --no-isolation --sdist --wheel --outdir dist .
+      - name: SBOM (CycloneDX 1.6) of Tallyward itself
+        run: python scripts/sbom.py dist > dist/tallyward-sbom.cdx.json
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 30
+
+  attest-and-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # create the GitHub release
+      id-token: write        # sign the attestation (Sigstore, keyless)
+      attestations: write    # store the attestation on GitHub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Build provenance attestation (verify with `gh attestation verify <file> -R Keelhold/tallyward`)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/tallyward-sbom.cdx.json
+      - name: GitHub release with the artifacts, SBOM and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          notes=$(awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {p=1; next} /^## \[/ {p=0} p' CHANGELOG.md 2>/dev/null || true)
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Tallyward $GITHUB_REF_NAME" \
+            --notes "${notes:-See CHANGELOG.md}"
+
+  publish-pypi:
+    # Disabled until trusted publishing is configured (see the header of this file).
+    if: startsWith(github.ref, 'refs/tags/v') && vars.PYPI_PUBLISH == 'true'
+    needs: attest-and-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/p/tallyward
+    permissions:
+      id-token: write        # PyPI trusted publishing (OIDC); no stored token
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+      - name: Keep only the Python distributions
+        run: find dist -type f ! -name '*.whl' ! -name '*.tar.gz' -delete
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

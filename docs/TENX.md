@@ -1,7 +1,7 @@
-# Tallyward 10x prototype (branch `feat/10x`)
+# Tallyward 10x prototype
 
-Status: **prototype**. Everything runs offline on exported files and fakes. No live API calls, no credentials,
-no payments. Not merged to `main`; the owner decides.
+Status: **prototype, on `main`**. Everything runs offline on exported files and fakes. No live API calls, no
+credentials, no payments.
 
 ## Run it
 
@@ -22,9 +22,9 @@ bundle and a tampered package are all refused; the usage meter counts 40 monitor
 
 | Command | What it does |
 |---|---|
-| `tallyward scan <exports...> [--keys K] [--meter F --tenant T]` | Free offline scan of `tallyward-export` files: AI-BOM, toxic-combinations graph, control checks, optional signed KEL bundle chained to the previous one |
+| `tallyward scan <exports...> [--keys K] [--fail-on SEV] [--meter F --tenant T]` | Free offline scan of `tallyward-export` files: AI-BOM, toxic-combinations graph, control checks, optional signed KEL bundle chained to the previous one |
 | `tallyward connectors [-v]` | Connector build order, read-only scopes, what each must never be granted |
-| `tallyward kel keygen / verify` | Ed25519 + ML-DSA-65 keys; offline bundle verification |
+| `tallyward kel keygen [--passphrase-env VAR] [--valid-days N]` / `verify [--chain] [--min-version V]` | Ed25519 + ML-DSA-65 keys (optionally passphrase-encrypted, with an expiry); offline bundle and chain verification |
 | `tallyward hub trust-add / ingest / view` | Trust a producer's keys; ingest KEL bundles from any producer; combined view (HTML/JSON) with the connected-products panel |
 | `tallyward package` / `package-verify` | One-click auditor zip (EU AI Act 2 Dec 2027) and its offline check |
 | `tallyward trust-page` | Static public AI trust page (aggregate counts only) |
@@ -35,7 +35,8 @@ bundle and a tampered package are all refused; the usage meter counts 40 monitor
 
 | Piece | Real | Fake or stub |
 |---|---|---|
-| KEL format, signing, verifier, replay guard, trust store | Real (`tallyward/kel/core.py`), adversarially tested | |
+| KEL 0.2 format, signing, verifier, replay guard, trust store, key expiry and revocation, chain verification, conformance vectors | Real (`tallyward/kel/core.py`, `tallyward/kel/vectors/`), adversarially tested | `action_receipt` records have no producer yet; nothing ingests real policy decisions |
+| Export recipes (GitHub, Entra, Bedrock) turning your own CLI output into exports | Real code, no network | Input field names follow public docs and are unverified until tested on a real tenant |
 | Export parsers for Entra/Agent 365, Okta, GitHub, AWS Bedrock, Azure AI Foundry, Vertex | Real code over documented export shapes | Export field names are modelled on public API docs and **not checked against live tenants** |
 | Live API adapters (all 12 connectors) | | Stubs: `fetch_live()` raises and lists the calls and read-only scopes it would use |
 | Purview/Defender for Cloud Apps, Google Workspace, OpenAI and Anthropic compliance logs, Salesforce, Wiz | | Specs only (scopes, calls); no parser yet |

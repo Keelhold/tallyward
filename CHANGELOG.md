@@ -1,0 +1,71 @@
+<!-- SPDX-License-Identifier: PolyForm-Small-Business-1.0.0 -->
+
+# Changelog
+
+All notable changes to Tallyward. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versions follow semantic versioning; before 1.0 a minor version may change formats, and each such change is
+listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
+Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
+
+## [Unreleased]
+
+## [0.2.0] - not yet released (prepared 2026-12-10)
+
+### Added
+- **KEL 0.2** (`tallyward/kel/`): `action_receipt` record kind with the audit fields listed in the IETF WIMSE
+  AI-agent draft's section 11. The fields are actor/agent, `on_behalf_of`, resource or tool, action, decision,
+  outcome, `correlation_id`, `parent_id`, `policy_ref`, `enforcement_point` and `args_sha256`; raw arguments
+  are never stored. Every record now has `rule_version` and may have `correlation_id`. Record times may carry
+  milliseconds. Framework mappings are an open map of namespaces (`aiuc-1`, `soc2-tsc`, `iso-27001`, ...).
+  0.2 bundles sign under the new domain string `keelhold-evidence-link/v0.2`. New schema `kel-0.2.schema.json`.
+- Version negotiation. 0.1 bundles still verify. `accept_versions` and `min_version` options. The replay
+  guard refuses a lower KEL version on a stream that already sent a higher one.
+- Chain verification: `verify_chain` and `kel verify --chain` detect deleted, forked, restarted, back-dated
+  and reordered bundles. The hub view, auditor package (`INDEX.md`) and `package-verify` report chain status.
+  `tallyward-scan` refuses to start a new chain silently when `evidence-chain.json` is missing
+  (`--restart-chain` to do it on purpose).
+- Key handling: passphrase-encrypted private keys (`kel keygen --passphrase-env`, `KEL_KEY_PASSPHRASE`). Key
+  metadata `created`/`expires` (`--valid-days`). A `revoked` list in key and trust files; revoked keys are
+  refused for every bundle. Storage warnings for unencrypted keys and on Windows. A documented signer protocol
+  for KMS/HSM signers.
+- KEL conformance vectors (`tallyward/kel/vectors/`): 25 single-bundle vectors, 4 replay sequences and 5 chain
+  cases with expected verdicts, plus their generator and runner (`tests/test_kel_vectors.py`).
+- `tallyward-scan --fail-on <none|low|medium|high|critical>` and `tallyward scan --fail-on`: exit 1 when a
+  control fails at or above that severity. Each control now has a severity.
+- `tallyward-export` JSON Schema (`tallyward/openscan/export-0.1.schema.json`). Read-only export recipes for
+  GitHub (`gh`), Entra (`az rest`) and Bedrock (`aws`) that turn your own CLI output into export files
+  (`tallyward/openscan/RECIPES.md`). Field names are unverified until tested on a real tenant.
+- Controls `TW-CRED-01` (no credential shared between agents) and `TW-DATA-01` (agents with sensitive data
+  cannot call external tools).
+- `docs/THREAT_MODEL.md`, a vulnerability disclosure policy in `SECURITY.md`, `.well-known/security.txt`.
+- Release workflow: sdist and wheel, tests, CycloneDX SBOM of Tallyward itself, GitHub build-provenance
+  attestation and a GitHub release on version tags. PyPI publishing is present but switched off until trusted
+  publishing is set up. CodeQL workflow and Dependabot version updates.
+- `tests/test_docs_claims.py` keeps README and docs consistent with the code: no hard-coded test counts,
+  matching versions, and links that resolve.
+
+### Changed
+- KEL library 0.2.0; new bundles are KEL 0.2. Copies of `core.py` vendored in other products are still 0.1.1
+  and need to be re-copied (see `tallyward/kel/VENDORING.md`).
+- Signed records now carry the control's own severity instead of `high` for every failure.
+- `kel-public-keys` and `kel-trust` documents are written as format version 2. Version 1 is still read.
+- Package metadata uses an SPDX licence expression (`PolyForm-Small-Business-1.0.0 AND Apache-2.0 AND
+  CC-BY-4.0`) instead of the deprecated licence table and classifier; the build needs setuptools 77 or newer.
+
+### Fixed
+- Outputs (Jira, Slack, Teams, Sentinel, OCSF) cited the wrong signed record for two findings.
+  `SHARED_AGENT_CREDENTIAL` pointed at the owner control and `SENSITIVE_DATA_TO_EXTERNAL_TOOL` at the
+  ghost-agent control. Each rule now cites a control whose record lists that agent.
+- `TW-LOG-01` claimed EU AI Act Art. 12 and ISO/IEC 42001 A.6.2.8 although it only checks that activity was
+  seen. It is now titled "Agent activity is recorded in the export (not a logging-capability check)" and is
+  not mapped to Art. 12.
+- Docs said the 10x prototype was on an unmerged branch, gave a stale test count and said Tallyward signs
+  nothing. They now describe what is on `main`.
+- The KEL verifier no longer raises on a record whose `record_id` is not a string.
+
+## [0.1.0] - 2026-12-09
+
+### Added
+- First working slice: evidence-based discovery, `diff`, consented `prove` probes, `pin` and hidden-instruction
+  scan, MCP `authcheck`, reports (Markdown, OSCAL, SARIF, CycloneDX, SHA-256 manifest). Offline 10x
+  prototype: KEL 0.1, `scan`, hub, auditor package, trust page, output payloads, usage meter.

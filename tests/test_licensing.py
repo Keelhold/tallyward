@@ -11,7 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "tallyward")
 SKIP = {"demo_fixtures", "demo_workspace", "__pycache__"}
 OPEN_DIRS = ("kel", "openscan")
-OPEN_FILES = {"tallyward/__init__.py", "tests/test_kel.py", "tests/test_openscan.py"}
+OPEN_FILES = {"tallyward/__init__.py", "tests/test_kel.py", "tests/test_kel_v02.py", "tests/test_kel_vectors.py",
+              "tests/jsonschema_mini.py", "tests/test_openscan.py", "tests/test_export_recipes.py"}
 ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan"}
 SPDX = re.compile(r"SPDX-License-Identifier: (\S+)")
 
@@ -52,8 +53,22 @@ class LicensingTest(unittest.TestCase):
     def test_kel_documents_are_cc_by(self):
         for p in _files(os.path.join(PKG, "kel"), ".md"):
             self.assertEqual(_licence(p), "CC-BY-4.0", _rel(p))
-        with open(os.path.join(PKG, "kel", "kel-0.1.schema.json.license"), encoding="utf-8") as fh:
-            self.assertIn("SPDX-License-Identifier: Apache-2.0", fh.read())
+        for rel in ("kel/kel-0.1.schema.json.license", "kel/kel-0.2.schema.json.license",
+                    "openscan/export-0.1.schema.json.license"):
+            with open(os.path.join(PKG, *rel.split("/")), encoding="utf-8") as fh:
+                self.assertIn("SPDX-License-Identifier: Apache-2.0", fh.read(), rel)
+
+    def test_open_data_and_docs_name_their_licence(self):
+        # vectors are data files without headers; their README states the licence
+        with open(os.path.join(PKG, "kel", "vectors", "README.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("are Apache-2.0", text)
+        self.assertEqual(_licence(os.path.join(PKG, "openscan", "RECIPES.md")), "Apache-2.0")
+        with open(os.path.join(ROOT, "LICENSING.md"), encoding="utf-8") as fh:
+            top = fh.read()
+        for rel in ("tests/test_kel_vectors.py", "tallyward/kel/vectors/", "kel-0.2.schema.json",
+                    "export-0.1.schema.json"):
+            self.assertIn(rel, top)
 
     def test_licence_texts_present(self):
         for rel, needle in (("LICENSE", "PolyForm Small Business License 1.0.0"),
@@ -67,7 +82,7 @@ class LicensingTest(unittest.TestCase):
     def test_open_parts_import_only_open_parts(self):
         for d in OPEN_DIRS:
             for p in _files(os.path.join(PKG, d), ".py"):
-                pkg = "tallyward." + d
+                pkg = os.path.relpath(os.path.dirname(p), ROOT).replace(os.sep, ".")  # the file's own package
                 with open(p, encoding="utf-8") as fh:
                     tree = ast.parse(fh.read())
                 for node in ast.walk(tree):

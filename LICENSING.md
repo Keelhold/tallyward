@@ -7,10 +7,11 @@ Link (KEL) standard and the free offline scan are open. Every file that is not p
 | Part | Files | Licence | Licence text |
 |---|---|---|---|
 | KEL specification and its documents | `tallyward/kel/*.md` (SPEC, OWASP-COMPAT, VENDORING, LICENSING) | CC-BY-4.0 | [`tallyward/kel/LICENSE-SPEC`](tallyward/kel/LICENSE-SPEC) |
-| KEL schema | `tallyward/kel/kel-0.1.schema.json` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
+| KEL schemas | `tallyward/kel/kel-0.1.schema.json`, `tallyward/kel/kel-0.2.schema.json` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
+| KEL conformance vectors | `tallyward/kel/vectors/` (data files, `manifest.json`, `generate.py`; its README is CC-BY-4.0) | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
 | KEL reference library and offline verifier | `tallyward/kel/core.py`, `tallyward/kel/__init__.py` (`python -m tallyward.kel.core`) | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
-| KEL tests | `tests/test_kel.py` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
-| Open offline scan | `tallyward/openscan/` (AI-BOM, export parsers for six platforms, base control checks, KEL signing, the `tallyward-scan` command), `tests/test_openscan.py` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
+| KEL tests | `tests/test_kel.py`, `tests/test_kel_v02.py`, `tests/test_kel_vectors.py`, `tests/jsonschema_mini.py` | Apache-2.0 | [`tallyward/kel/LICENSE`](tallyward/kel/LICENSE) |
+| Open offline scan | `tallyward/openscan/` (AI-BOM, export parsers for six platforms, the `export-0.1.schema.json` export format, read-only export recipes (`recipes.py`, `RECIPES.md`), base control checks, KEL signing, the `tallyward-scan` command), `tests/test_openscan.py`, `tests/test_export_recipes.py` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
 | Package version file | `tallyward/__init__.py` (version string only, so the open parts import cleanly) | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
 | Everything else | the `tallyward` CLI, discovery collectors, pin, probes, authcheck, reports, the toxic-combinations graph and its checks, connector registry and live adapters, hub, auditor package, trust page, outputs, usage meter, demos, mappings, docs and other tests | PolyForm-Small-Business-1.0.0 | [`LICENSE`](LICENSE) |
 
@@ -18,12 +19,14 @@ Link (KEL) standard and the free offline scan are open. Every file that is not p
 
 `tallyward-scan` (or `python -m tallyward.openscan`) reads `tallyward-export` files offline and writes
 `aibom.json`, `controls.json` with the base checks (inventory, active human owners, OAuth grants unused for 90+
-days, recorded activity), `evidence/`, and with `--keys` a hybrid-signed KEL bundle. The open scan imports only
+days, recorded activity), `evidence/`, and with `--keys` a hybrid-signed KEL bundle chained to the previous one.
+`--fail-on <severity>` sets a non-zero exit code for CI. The open scan imports only
 `tallyward/openscan/`, `tallyward/kel/` and `tallyward/__init__.py`; a test checks this.
 
 `tallyward scan` (the full command) runs the open scan and then adds the toxic-combinations graph, the
 graph-based checks (ghost agents, unverified MCP with write, code execution without approval, unauthenticated
-agent delegation, memory written from external sources) and the optional usage meter. Those additions are
+agent delegation, memory written from external sources, shared credentials, sensitive data reachable by external
+tools) and the optional usage meter. Those additions are
 under PolyForm Small Business.
 
 ## Our promise

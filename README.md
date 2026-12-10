@@ -1,6 +1,6 @@
 # Tallyward
 
-Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle with SHA-256 checksums over every file, ready for you to sign with cosign or your own PKI ([docs/SIGNING.md](docs/SIGNING.md)).
+Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle with SHA-256 checksums over every file, ready for you to sign with cosign or your own PKI ([docs/SIGNING.md](docs/SIGNING.md)). Its newer `scan` path signs its own evidence with the open Keelhold Evidence Link (KEL) format (Ed25519 + ML-DSA-65; see below).
 
 It does four things:
 
@@ -9,7 +9,7 @@ It does four things:
 3. **Prove** that controls hold, only when a signed-off engagement file allows it: small canary-based probes against chat endpoints (`prove`) and MCP authorization conformance checks (`authcheck`).
 4. **Report** findings mapped to NIST AI RMF, NIST AI 600-1, ISO/IEC 42001 Annex A, the EU AI Act, OWASP (LLM Top 10 2025 and Agentic Top 10 2026) and MITRE ATLAS, as Markdown, OSCAL assessment results, SARIF 2.1.0, a CycloneDX 1.6 ML-BOM and a SHA-256 manifest.
 
-Status: v0.1.0, first working slice. Python 3.10+, standard library only, no runtime dependencies.
+Status: v0.2.0 (see [CHANGELOG.md](CHANGELOG.md)), pre-1.0. Python 3.10+, standard library only, no runtime dependencies; KEL signing and verifying need the optional `cryptography>=44` (`pip install "tallyward[kel]"`).
 
 ## Why
 
@@ -21,7 +21,7 @@ Tallyward starts from what the code, configs and logs show, compares that with w
 
 ## What works today
 
-Everything in this table is covered by the unit tests in `tests/` (111 tests, including the adversarial cases in `tests/test_adversarial.py`) and exercised by `tallyward demo`. [docs/ASSURANCE.md](docs/ASSURANCE.md) lists how each claim is tested.
+Everything in this table is covered by the unit tests in `tests/` (including the adversarial cases in `tests/test_adversarial.py`; CI runs the whole suite on every change) and exercised by `tallyward demo`. [docs/ASSURANCE.md](docs/ASSURANCE.md) lists how each claim is tested.
 
 | Area | Works now |
 |---|---|
@@ -39,12 +39,12 @@ Everything in this table is covered by the unit tests in `tests/` (111 tests, in
 | MCP authorization checks | `authcheck` against MCP authorization spec revision 2026-07-28: protected resource metadata (RFC 9728), 401 with a Bearer `WWW-Authenticate` challenge for missing and malformed tokens, wrong-audience and wrong-issuer tokens rejected (with a valid-token control so a server that rejects everything is `inconclusive`, not `pass`), no token passthrough (seen by a loopback capture upstream), HTTPS for non-localhost endpoints and authorization servers; mock MCP endpoint with weak and hardened modes |
 | Report | Markdown, OSCAL 1.1.2 assessment-results JSON (hand-built, structure-checked in tests), SARIF 2.1.0 (structure-checked in tests), CycloneDX 1.6 JSON, `SHA256SUMS` and `manifest.json` |
 
-## 10x prototype (branch `feat/10x`)
+## 10x prototype (on `main`)
 
 Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs/TENX.md) for exactly what is real and what is not.
 
-- **Keelhold Evidence Link (KEL)**: a small signed format for "a control ran, here is the proof" (Ed25519 + ML-DSA-65, offline verifier, replay and downgrade checks). Spec: [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md).
-- `tallyward scan`: free offline AI-BOM, toxic-combinations graph with OWASP ASI tags (ghost-agent candidates), signed control evidence. The AI-BOM, export parsers, base checks and signing are also available on their own as the Apache-2.0 `tallyward-scan` command (`tallyward/openscan/`).
+- **Keelhold Evidence Link (KEL) 0.2**: a small signed format for "a control ran, here is the proof" and, new in 0.2, "an agent did this for this principal and the policy decided that" (`action_receipt`). Ed25519 + ML-DSA-65, offline verifier, replay, rollback and version-downgrade checks, chain verification, key expiry and revocation, open framework namespaces (AIUC-1, SOC 2 and others) and conformance vectors ([tallyward/kel/vectors/](tallyward/kel/vectors/)). KEL 0.1 bundles still verify. Spec: [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md).
+- `tallyward scan`: free offline AI-BOM, toxic-combinations graph with OWASP ASI tags (ghost-agent candidates), signed control evidence. The AI-BOM, export parsers, base checks and signing are also available on their own as the Apache-2.0 `tallyward-scan` command (`tallyward/openscan/`), with `--fail-on <severity>` exit codes for CI. Read-only export recipes turn your own `gh`, `az` and `aws` CLI output into scanner input ([tallyward/openscan/RECIPES.md](tallyward/openscan/RECIPES.md); field names unverified until tested on a real tenant).
 - Hub: ingests KEL bundles from any producer. Keydue, agent-ledger and ai-vendor-kit are separate products that each export KEL on their own; Tallyward works with none of them connected.
 - Auditor package (zip, offline verify), public trust page, CycloneDX/OCSF/Vanta/Sentinel/Jira/Slack/Teams payloads, usage meter for partner billing.
 - `python -m tallyward demo-10x` runs all of it on a fake organisation with 40 AI assets.
@@ -54,7 +54,7 @@ Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs
 - garak and promptfoo adapters exist in `tallyward/probes/runner.py` but are **experimental and untested against real installs**. They run only if the tool is already installed and the engagement enables it; output is saved as a log and not yet normalized into findings.
 - Live cloud API collection (it reads exported files only), SageMaker, Azure, GCP.
 - OPA/Rego policies, egress and proxy log collectors, OpenTelemetry GenAI trace ingestion.
-- Signing inside the tool. Today you sign the bundle yourself with cosign (see [docs/SIGNING.md](docs/SIGNING.md)).
+- Signing of the v0.1 `discover`/`prove`/`report` bundle inside the tool. Today you sign that bundle yourself with cosign (see [docs/SIGNING.md](docs/SIGNING.md)); the `scan` path already signs its evidence with KEL.
 - Request formats other than `{"message", "context"}` JSON for the built-in probes.
 - OSCAL and SARIF output are not validated against their JSON schemas in CI yet; tests check the required structure.
 - `pin` reads tool descriptions only from JSON files already on disk; it does not connect to MCP servers to fetch `tools/list`. No GitHub Action wrapper yet; run `tallyward pin --check` as a CI step.
@@ -220,14 +220,14 @@ Many AI governance platforms build their inventory from connected platforms and 
 
 1. Live AWS collector (Bedrock, SageMaker, CloudTrail Lake) with read-only IAM, plus logging coverage checks as policies.
 2. Normalized garak and promptfoo results; more `authcheck` checks (PKCE, client ID metadata documents, SSRF, A2A agent cards); a GitHub Action for `pin --check`.
-3. In-tool signing (in-toto attestation via cosign) with a private, no-transparency-log option.
+3. In-tool signing of the v0.1 report bundle (KEL blob signature or in-toto attestation via cosign) with a private, no-transparency-log option.
 4. Azure (AI Foundry, OpenAI diagnostic settings) and GCP (Vertex AI audit logs).
 5. Egress and proxy logs, OpenTelemetry GenAI traces.
 6. A hosted tier for scheduled collection and history.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Design notes and the decision log are in [docs/DESIGN.md](docs/DESIGN.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Design notes and the decision log are in [docs/DESIGN.md](docs/DESIGN.md); the threat model is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ## License
 

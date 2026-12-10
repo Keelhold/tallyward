@@ -1,6 +1,8 @@
 # Signing an evidence bundle
 
-Tallyward writes `SHA256SUMS` over every file in the output directory and records hashes of the cited source files in `manifest.json`. It does not sign anything itself yet. Signing the checksum file covers the whole bundle.
+This page is about the v0.1 report bundle written by `discover`, `prove` and `report`. Tallyward writes `SHA256SUMS` over every file in that output directory and records hashes of the cited source files in `manifest.json`. It does not sign that bundle itself yet. Signing the checksum file covers the whole bundle.
+
+The newer `scan`, `hub` and `package` commands do sign: their evidence is written as Keelhold Evidence Link (KEL) bundles with Ed25519 + ML-DSA-65 signatures, and an auditor package's `SHA256SUMS` carries a KEL blob signature. See [tallyward/kel/SPEC.md](../tallyward/kel/SPEC.md) and, for key handling, [THREAT_MODEL.md](THREAT_MODEL.md).
 
 ## With cosign (optional)
 

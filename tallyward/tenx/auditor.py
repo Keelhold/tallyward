@@ -25,7 +25,7 @@ import tempfile
 import zipfile
 
 from ..kel import core as kel
-from .hub import FW_TITLES, Hub, render_html
+from .hub import Hub, fw_title, render_html
 
 EU_AI_ACT_DATE = dt.date(2027, 12, 2)
 MAX_ZIP_ENTRIES = 20000
@@ -57,7 +57,7 @@ def _gap_report(v: dict, today: dt.date) -> str:
              "| Producer | Control | Result | Summary | Mapped to |", "|---|---|---|---|---|"]
     fails = [c for c in v["controls"] if c["result"] in ("fail", "warn", "error")]
     for c in sorted(fails, key=lambda c: (c["producer"], c["control_id"])):
-        fw = "; ".join(", ".join(c["frameworks"][k]) for k in c["frameworks"] if c["frameworks"][k])
+        fw = "; ".join(", ".join(ids) for _, ids in sorted(c["frameworks"].items()) if ids)
         lines.append(f"| {c['producer']} | {c['control_id']} {c['title']} | {c['result']} | "
                      f"{c['summary'].replace('|', '/')} | {fw} |")
     if not fails:
@@ -71,12 +71,12 @@ def _soa(v: dict) -> str:
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["iso_42001_annex_a", "title", "applicable (decide)", "justification (write)", "evidence_status",
                 "evidence_controls", "id_verified"])
-    cov = v["coverage"]["iso_42001"]
+    cov = v["coverage"].get("iso_42001", {})
     for cid in sorted(set(ISO_TITLES) | set(cov), key=lambda s: [int(x) if x.isdigit() else x
                                                                 for x in s.replace("A.", "").split(".")]):
         c = cov.get(cid)
         status = "no evidence" if not c else ("fail" if c["fail"] else "pass" if c["pass"] else "other")
-        ctrls = sorted({r["control_id"] for r in v["controls"] if cid in r["frameworks"]["iso_42001"]})
+        ctrls = sorted({r["control_id"] for r in v["controls"] if cid in r["frameworks"].get("iso_42001", [])})
         w.writerow([cid, ISO_TITLES.get(cid, "(title not recorded)"), "", "", status, " ".join(ctrls), "no"])
     return buf.getvalue()
 
@@ -162,7 +162,10 @@ def build(hub: Hub, out_zip: str, *, org: str | None = None, key_dir: str | None
         for b in v["bundles"]:
             idx.append(f"| {b['producer']} {b['version']} | {b['bundle_id']} | {b['issued_at']} | {b['records']} | "
                        f"{b['statement_sha256']} |")
-        idx += ["", "Frameworks referenced: " + ", ".join(FW_TITLES[k] for k, c in v["coverage"].items() if c),
+        ch = v["chain"]
+        idx += ["", f"Evidence chain: {'intact' if ch['ok'] else 'BROKEN'} across {len(ch['streams'])} stream(s)"]
+        idx += [f"- {p}" for p in ch["problems"][:20]]
+        idx += ["", "Frameworks referenced: " + ", ".join(fw_title(k) for k, c in v["coverage"].items() if c),
                 "", "Start with VERIFY.md. Reports are in reports/."]
         files["INDEX.md"] = ("\n".join(idx) + "\n").encode()
         files["index.html"] = render_html(v, title=f"Auditor package: {org or 'all organisations'}").encode()
@@ -240,6 +243,7 @@ def verify_package(zip_path: str, *, trust_path: str | None = None, at: dt.datet
         else:
             notes.append("package is not signed (no SHA256SUMS.kel-sig.json)")
         results = []
+        good_statements = []
         bdir = os.path.join(d, "bundles")
         seen = set()
         for prod in sorted(os.listdir(bdir)) if os.path.isdir(bdir) else []:
@@ -253,10 +257,16 @@ def verify_package(zip_path: str, *, trust_path: str | None = None, at: dt.datet
                     r.problems.append("duplicate bundle id")
                 if r.statement:
                     seen.add(r.statement["bundle_id"])
+                if r.ok:
+                    good_statements.append(r.statement)
                 results.append({"file": f"bundles/{prod}/{n}", **r.to_dict()})
                 problems += [f"bundles/{prod}/{n}: {p}" for p in r.problems]
         if not results:
             problems.append("package holds no bundles")
-        return {"ok": not problems, "problems": problems, "notes": notes, "bundles": results}
+        chain = kel.verify_chain(sorted(good_statements, key=lambda st: st["issued_at"]))
+        problems += [f"chain: {p}" for p in chain["problems"]]
+        notes += [f"chain: {n}" for n in chain["notes"]]
+        return {"ok": not problems, "problems": problems, "notes": notes, "bundles": results,
+                "chain": {"ok": chain["ok"], "streams": chain["streams"]}}
     finally:
         shutil.rmtree(d, ignore_errors=True)

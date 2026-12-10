@@ -16,7 +16,8 @@ from ..openscan.scan import _write, collect, inventory, store_evidence, write_co
 
 
 def run(paths: list[str], out: str, *, org: str | None = None, as_of: str | None = None,
-        key_dir: str | None = None, meter_path: str | None = None, tenant: str | None = None) -> dict:
+        key_dir: str | None = None, meter_path: str | None = None, tenant: str | None = None,
+        restart_chain: bool = False) -> dict:
     bom, aibom_bytes, org = inventory(paths, out, org=org, as_of=as_of)
     g = graph_mod.analyze(bom)
     graph_bytes = _write(os.path.join(out, "graph.json"), g)
@@ -30,7 +31,7 @@ def run(paths: list[str], out: str, *, org: str | None = None, as_of: str | None
                "findings": g["findings"], "controls": results, "bundle": None}
     if key_dir:
         recs = controls.build_records(bom, g, results, aibom_bytes, graph_bytes)
-        path, _ = controls.sign_evidence(recs, key_dir, org, out)
+        path, _ = controls.sign_evidence(recs, key_dir, org, out, restart_chain=restart_chain)
         summary["bundle"] = path
     if meter_path:
         meter.record(meter_path, tenant or "default", list(bom.assets), day=bom.as_of)

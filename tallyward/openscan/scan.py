@@ -88,7 +88,7 @@ def write_controls(out: str, bom: AIBOM, results: list[dict]) -> None:
 
 
 def run(paths: list[str], out: str, *, org: str | None = None, as_of: str | None = None,
-        key_dir: str | None = None) -> dict:
+        key_dir: str | None = None, restart_chain: bool = False) -> dict:
     """Open scan only: aibom.json, controls.json (base checks), evidence/, optional signed bundle."""
     bom, aibom_bytes, org = inventory(paths, out, org=org, as_of=as_of)
     results = checks.evaluate(bom)
@@ -99,6 +99,6 @@ def run(paths: list[str], out: str, *, org: str | None = None, as_of: str | None
                "controls": results, "bundle": None}
     if key_dir:
         recs = checks.build_records(bom, results, [("aibom.json", aibom_bytes)])
-        path, _ = checks.sign_evidence(recs, key_dir, org, out)
+        path, _ = checks.sign_evidence(recs, key_dir, org, out, restart_chain=restart_chain)
         summary["bundle"] = path
     return summary

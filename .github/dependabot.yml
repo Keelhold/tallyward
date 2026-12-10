@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
+# Version updates for GitHub Actions (pinned by SHA) and the hash-pinned CI/release requirements.
+# Security updates are switched on separately in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly
+    groups:
+      python-tooling:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps"
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "deps"
