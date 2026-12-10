@@ -1,0 +1,296 @@
+{
+  "analysis_version": 3,
+  "commit": "80410074f1b9279c8376260b4b8b9c97f6f2f7a2",
+  "counts": {
+    "agent_config_files": 46,
+    "agent_config_files_in_examples": 2,
+    "agent_configs_without_owner": 46,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 289,
+    "jobs_with_job_level_permissions": 128,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 120,
+    "workflows_default_token_permissions": 28,
+    "workflows_job_level_permissions_only": 10,
+    "workflows_pull_request_target": 2,
+    "workflows_reusable_inheriting": 14,
+    "workflows_top_level_permissions": 68,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 52,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".agents/skills/AGENTS.md",
+      ".claude/settings.json",
+      ".github/CLAUDE.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docker/AGENTS.md",
+      "packages/@n8n/agents/AGENTS.md",
+      "packages/@n8n/ai-utilities/AGENTS.md",
+      "packages/@n8n/ai-workflow-builder.ee/AGENTS.md",
+      "packages/@n8n/ai-workflow-builder.ee/CLAUDE.md",
+      "packages/@n8n/code-task-contract/AGENTS.md",
+      "packages/@n8n/db/AGENTS.md",
+      "packages/@n8n/engine/AGENTS.md",
+      "packages/@n8n/instance-ai/CLAUDE.md",
+      "packages/@n8n/nodes-langchain/AGENTS.md",
+      "packages/@n8n/workflow-sdk/AGENTS.md",
+      "packages/@n8n/workflow-sdk/CLAUDE.md",
+      "packages/cli/AGENTS.md",
+      "packages/cli/src/modules/agents/AGENTS.md",
+      "packages/cli/src/modules/instance-ai/AGENTS.md",
+      "packages/cli/src/modules/knowledge/AGENTS.md",
+      "packages/cli/src/modules/n8n-packages/CLAUDE.md",
+      "packages/cli/src/modules/skills/AGENTS.md",
+      "packages/frontend/@n8n/design-system/AGENTS.md",
+      "packages/frontend/@n8n/design-system/CLAUDE.md",
+      "packages/frontend/AGENTS.md",
+      "packages/frontend/CLAUDE.md",
+      "packages/frontend/editor-ui/src/app/stores/workflowDocument/AGENTS.md",
+      "packages/frontend/editor-ui/src/app/stores/workflowDocument/CLAUDE.md",
+      "packages/frontend/editor-ui/src/features/agents/AGENTS.md",
+      "packages/frontend/editor-ui/src/features/agents/CLAUDE.md",
+      "packages/modules/AGENTS.md",
+      "packages/modules/CLAUDE.md",
+      "packages/modules/mcp-servers/backend/src/AGENTS.md",
+      "packages/nodes-base/AGENTS.md",
+      "packages/nodes-base/CLAUDE.md",
+      "packages/quality/AGENTS.md",
+      "packages/quality/efficiency/AGENTS.md",
+      "packages/quality/environments/AGENTS.md",
+      "packages/quality/policy/AGENTS.md",
+      "packages/quality/testing/AGENTS.md",
+      "packages/quality/testing/janitor/CLAUDE.md",
+      "packages/quality/testing/playwright/AGENTS.md",
+      "packages/quality/testing/playwright/CLAUDE.md",
+      "packages/quality/testing/playwright/tests/infrastructure/benchmarks/AGENTS.md",
+      "scripts/instance-seeding/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [
+      "packages/@n8n/node-cli/src/template/templates/shared/default/AGENTS.md",
+      "packages/@n8n/node-cli/src/template/templates/shared/default/CLAUDE.md"
+    ],
+    "agent_configs_without_owner": [
+      ".agents/skills/AGENTS.md",
+      ".claude/settings.json",
+      ".github/CLAUDE.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docker/AGENTS.md",
+      "packages/@n8n/agents/AGENTS.md",
+      "packages/@n8n/ai-utilities/AGENTS.md",
+      "packages/@n8n/ai-workflow-builder.ee/AGENTS.md",
+      "packages/@n8n/ai-workflow-builder.ee/CLAUDE.md",
+      "packages/@n8n/code-task-contract/AGENTS.md",
+      "packages/@n8n/db/AGENTS.md",
+      "packages/@n8n/engine/AGENTS.md",
+      "packages/@n8n/instance-ai/CLAUDE.md",
+      "packages/@n8n/nodes-langchain/AGENTS.md",
+      "packages/@n8n/workflow-sdk/AGENTS.md",
+      "packages/@n8n/workflow-sdk/CLAUDE.md",
+      "packages/cli/AGENTS.md",
+      "packages/cli/src/modules/agents/AGENTS.md",
+      "packages/cli/src/modules/instance-ai/AGENTS.md",
+      "packages/cli/src/modules/knowledge/AGENTS.md",
+      "packages/cli/src/modules/n8n-packages/CLAUDE.md",
+      "packages/cli/src/modules/skills/AGENTS.md",
+      "packages/frontend/@n8n/design-system/AGENTS.md",
+      "packages/frontend/@n8n/design-system/CLAUDE.md",
+      "packages/frontend/AGENTS.md",
+      "packages/frontend/CLAUDE.md",
+      "packages/frontend/editor-ui/src/app/stores/workflowDocument/AGENTS.md",
+      "packages/frontend/editor-ui/src/app/stores/workflowDocument/CLAUDE.md",
+      "packages/frontend/editor-ui/src/features/agents/AGENTS.md",
+      "packages/frontend/editor-ui/src/features/agents/CLAUDE.md",
+      "packages/modules/AGENTS.md",
+      "packages/modules/CLAUDE.md",
+      "packages/modules/mcp-servers/backend/src/AGENTS.md",
+      "packages/nodes-base/AGENTS.md",
+      "packages/nodes-base/CLAUDE.md",
+      "packages/quality/AGENTS.md",
+      "packages/quality/efficiency/AGENTS.md",
+      "packages/quality/environments/AGENTS.md",
+      "packages/quality/policy/AGENTS.md",
+      "packages/quality/testing/AGENTS.md",
+      "packages/quality/testing/janitor/CLAUDE.md",
+      "packages/quality/testing/playwright/AGENTS.md",
+      "packages/quality/testing/playwright/CLAUDE.md",
+      "packages/quality/testing/playwright/tests/infrastructure/benchmarks/AGENTS.md",
+      "scripts/instance-seeding/AGENTS.md"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/build-base-image.yml": [
+        "build"
+      ],
+      ".github/workflows/build-benchmark-image.yml": [
+        "build"
+      ],
+      ".github/workflows/build-node-pc-image.yml": [
+        "prepare",
+        "build",
+        "create-multi-arch-manifest"
+      ],
+      ".github/workflows/build-windows.yml": [
+        "build"
+      ],
+      ".github/workflows/ci-check-pr-title.yml": [
+        "check-pr-title"
+      ],
+      ".github/workflows/ci-instance-ai-evals.yml": [
+        "run-evals"
+      ],
+      ".github/workflows/ci-pr-quality.yml": [
+        "pr-policy",
+        "required-pr-quality-checks"
+      ],
+      ".github/workflows/ci-pull-requests.yml": [
+        "pr-policy",
+        "unit-test",
+        "typecheck",
+        "lint",
+        "check-packaging",
+        "prepare-docker",
+        "e2e-matrix",
+        "engine-parity",
+        "dev-server-smoke",
+        "frontend-declarations",
+        "db-tests",
+        "security-checks",
+        "workflow-scripts",
+        "instance-ai-discovery-evals",
+        "required-checks",
+        "notify-bundle-pr-failure",
+        "cleanup-docker-image",
+        "post-qa-metrics-comment"
+      ],
+      ".github/workflows/ci-python.yml": [
+        "checks"
+      ],
+      ".github/workflows/docker-build-push.yml": [
+        "determine-build-context",
+        "call-success-url",
+        "security-scan",
+        "security-scan-pc",
+        "security-scan-runners",
+        "notify-on-failure"
+      ],
+      ".github/workflows/docker-build-smoke.yml": [
+        "gate",
+        "docker-smoke-test",
+        "notify-on-failure"
+      ],
+      ".github/workflows/release-create-patch-pr.yml": [
+        "determine-version-info",
+        "skip-release-pr",
+        "create-release-pr",
+        "notify-slack"
+      ],
+      ".github/workflows/release-populate-cloud-with-releases.yml": [
+        "populate-cloud-with-releases"
+      ],
+      ".github/workflows/release-publish.yml": [
+        "determine-version-info",
+        "publish-to-docker-hub",
+        "build-daytona-snapshot",
+        "create-github-release",
+        "move-track-tag",
+        "promote-stable-tag",
+        "generate-and-attach-sbom",
+        "merge-release-tag-to-master",
+        "merge-release-tag-to-rc-branch",
+        "post-release",
+        "notify-on-failure"
+      ],
+      ".github/workflows/release-push-to-channel.yml": [
+        "validate-inputs",
+        "release-to-docker-hub",
+        "update-docs"
+      ],
+      ".github/workflows/release-schedule-patch-prs.yml": [
+        "create-patch-prs"
+      ],
+      ".github/workflows/release-standalone-package.yml": [
+        "bump-and-push",
+        "publish-to-npm"
+      ],
+      ".github/workflows/release-version-release-notification.yml": [
+        "release-notification"
+      ],
+      ".github/workflows/sec-publish-fix-1x.yml": [
+        "notify-on-failure"
+      ],
+      ".github/workflows/test-bench-reusable.yml": [
+        "bench"
+      ],
+      ".github/workflows/test-e2e-coverage-nightly.yml": [
+        "build",
+        "prepare-docker",
+        "generate-matrix",
+        "unit-coverage",
+        "python-coverage",
+        "aggregate",
+        "notify-on-failure"
+      ],
+      ".github/workflows/test-e2e-infrastructure-reusable.yml": [
+        "prepare-docker",
+        "sizing-matrix"
+      ],
+      ".github/workflows/test-evals-ai-release.yml": [
+        "check-minor-release",
+        "run-pairwise-evals",
+        "run-llm-judge-evals"
+      ],
+      ".github/workflows/test-evals-ai.yml": [
+        "check-skip",
+        "determine-config",
+        "run-pairwise-evals",
+        "run-llm-judge-evals"
+      ],
+      ".github/workflows/test-evals-python.yml": [
+        "workflow-comparison"
+      ],
+      ".github/workflows/util-data-tooling.yml": [
+        "sqlite-export-sqlite-import",
+        "postgres-export-postgres-import"
+      ],
+      ".github/workflows/util-determine-current-version.yml": [
+        "get-versions"
+      ],
+      ".github/workflows/util-notify-pr-status.yml": [
+        "notify"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/prepare-docker-reusable.yml",
+      ".github/workflows/release-merge-tag-to-branch.yml",
+      ".github/workflows/release-publish-post-release.yml",
+      ".github/workflows/sec-ci-reusable.yml",
+      ".github/workflows/test-db-reusable.yml",
+      ".github/workflows/test-dev-server-smoke-reusable.yml",
+      ".github/workflows/test-e2e-reusable.yml",
+      ".github/workflows/test-evals-ai-reusable.yml",
+      ".github/workflows/test-linting-reusable.yml",
+      ".github/workflows/test-single-instance-npm.yml",
+      ".github/workflows/test-unit-reusable.yml",
+      ".github/workflows/test-workflow-scripts-reusable.yml",
+      ".github/workflows/test-workflows-callable.yml",
+      ".github/workflows/util-qa-metrics-comment-reusable.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 74,
+  "repo": "n8n-io/n8n",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

@@ -1,0 +1,53 @@
+{
+  "analysis_version": 3,
+  "commit": "16cace31be4a5b0d5db4356d635e116458835f13",
+  "counts": {
+    "agent_config_files": 2,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 2,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 38,
+    "jobs_with_job_level_permissions": 11,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 27,
+    "workflows_default_token_permissions": 1,
+    "workflows_job_level_permissions_only": 6,
+    "workflows_pull_request_target": 2,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 20,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 7,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md",
+      "src/api/mars/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      "AGENTS.md",
+      "src/api/mars/AGENTS.md"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/bump-chart.yml": [
+        "bump-chart"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 3,
+  "repo": "OpenHands/OpenHands",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

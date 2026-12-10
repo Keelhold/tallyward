@@ -147,6 +147,39 @@ class RepoScanTest(unittest.TestCase):
         self.assertFalse(repo.is_example("tests/AGENTS.md"))
         self.assertFalse(repo.is_example("examples.md"))
 
+    def test_mcp_launchers(self):
+        def one(cmd, args, repo_name="other"):
+            doc = json.dumps({"mcpServers": {"s": {"command": cmd, "args": args}}})
+            s = repo.mcp_servers(doc, repo_name)[0]
+            return s["pinned"], s["own_package"]
+        self.assertEqual(one("npx", ["--prefix", "${PLUGIN_DATA}", "chrome-devtools-mcp@1.16.0"]), (True, False))
+        self.assertEqual(one("uvx", ["--from", "${ROOT}/vendor/m-2.5.2-py3-none-any.whl", "m"]), (None, False))
+        self.assertEqual(one("pnpx", ["tsx", "./packages/mcp/stdio.ts"]), (None, False))  # local script
+        self.assertEqual(one("uvx", ["-p", "3.12", "mcp-server-fetch"]), (False, False))  # -p is uvx's python
+        self.assertEqual(one("uvx", ["--from", "pkg==1.2", "cmd"]), (True, False))
+        self.assertEqual(one("npx", ["--package=foo@2.0.0", "foo"]), (True, False))
+        self.assertEqual(one("npx", ["-y", "@playwright/mcp@latest"]), (False, False))
+        self.assertEqual(one("npx", ["-y", "@agentmemory/mcp"], "agentmemory"), (False, True))
+        self.assertEqual(one("uvx", ["code-review-graph", "serve"], "code-review-graph"), (False, True))
+        files = {".mcp.json": json.dumps({"mcpServers": {
+            "own": {"command": "uvx", "args": ["tool-x"]}, "third": {"command": "npx", "args": ["-y", "other"]}}})}
+        c = repo.analyze(files, "o/tool_x")["counts"]
+        self.assertEqual((c["mcp_servers_unpinned"], c["mcp_servers_unpinned_own_package"]), (1, 1))
+
+    def test_skills_and_id_token(self):
+        self.assertTrue(repo.is_agent_config(".claude/skills/pdf/SKILL.md"))
+        self.assertFalse(repo.is_agent_config(".claude/skills/pdf/scripts/fill.py"))
+        self.assertFalse(repo.is_agent_config(".gemini/skills/x/assets/logo.svg"))
+        self.assertTrue(repo.is_agent_config(".gemini/settings.json"))
+        wf = ("on: issue_comment\njobs:\n  claude:\n    permissions:\n      contents: read\n      id-token: write\n"
+              "    runs-on: x\n    steps:\n      - uses: anthropics/claude-code-action@v1\n")
+        for builtin in (True, False):
+            if not builtin and repo._pyyaml is None:
+                continue
+            self.assertEqual(repo.workflow(wf, builtin)["ai_jobs_with_write"], [])  # OIDC only, no repo write
+            self.assertEqual(repo.workflow(wf.replace("contents: read", "contents: write"), builtin)
+                             ["ai_jobs_with_write"], ["claude"])
+
     def test_badge(self):
         self.assertEqual(repo.badge({"issues": 0})["color"], "brightgreen")
         b = repo.badge({"issues": 7})

@@ -1,0 +1,130 @@
+{
+  "analysis_version": 3,
+  "commit": "81ea1a3773fed80923b76216932029b870e5c81b",
+  "counts": {
+    "agent_config_files": 35,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 7,
+    "ai_agent_workflows_with_write": 5,
+    "codeowners": 1,
+    "jobs": 80,
+    "jobs_with_job_level_permissions": 35,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 47,
+    "workflows_default_token_permissions": 9,
+    "workflows_job_level_permissions_only": 19,
+    "workflows_pull_request_target": 3,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 19,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 28,
+    "workflows_write_all": 1
+  },
+  "details": {
+    "agent_config_files": [
+      ".gemini/commands/code-guide.toml",
+      ".gemini/commands/core.toml",
+      ".gemini/commands/find-docs.toml",
+      ".gemini/commands/frontend.toml",
+      ".gemini/commands/full-context.toml",
+      ".gemini/commands/github/cleanup-back-to-main.toml",
+      ".gemini/commands/introspect.toml",
+      ".gemini/commands/oncall/pr-review.toml",
+      ".gemini/commands/prompt-suggest.toml",
+      ".gemini/commands/review-and-fix.toml",
+      ".gemini/commands/review-frontend.toml",
+      ".gemini/commands/strict-development-rules.md",
+      ".gemini/config.yaml",
+      ".gemini/settings.json",
+      ".gemini/skills/agent-tui/SKILL.md",
+      ".gemini/skills/async-pr-review/SKILL.md",
+      ".gemini/skills/behavioral-evals/SKILL.md",
+      ".gemini/skills/ci/SKILL.md",
+      ".gemini/skills/code-reviewer/SKILL.md",
+      ".gemini/skills/docs-changelog/SKILL.md",
+      ".gemini/skills/docs-writer/SKILL.md",
+      ".gemini/skills/github-issue-creator/SKILL.md",
+      ".gemini/skills/pr-address-comments/SKILL.md",
+      ".gemini/skills/pr-creator/SKILL.md",
+      ".gemini/skills/review-duplication/SKILL.md",
+      ".gemini/skills/string-reviewer/SKILL.md",
+      ".gemini/skills/tui-tester/SKILL.md",
+      "GEMINI.md",
+      "packages/a2a-server/GEMINI.md",
+      "packages/cli/GEMINI.md",
+      "packages/core/GEMINI.md",
+      "packages/devtools/GEMINI.md",
+      "packages/sdk/GEMINI.md",
+      "packages/test-utils/GEMINI.md",
+      "packages/vscode-ide-companion/GEMINI.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/community-report.yml": [
+        "generate-report"
+      ],
+      ".github/workflows/docs-audit.yml": [
+        "audit-docs"
+      ],
+      ".github/workflows/gemini-automated-issue-triage.yml": [
+        "triage-issue"
+      ],
+      ".github/workflows/gemini-scheduled-issue-triage.yml": [
+        "triage-issues"
+      ],
+      ".github/workflows/release-notes.yml": [
+        "generate-release-notes"
+      ]
+    },
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/deflake.yml": [
+        "deflake_e2e_linux",
+        "deflake_e2e_mac",
+        "deflake_e2e_windows"
+      ],
+      ".github/workflows/docs-rebuild.yml": [
+        "trigger-rebuild"
+      ],
+      ".github/workflows/issue-opened-labeler.yml": [
+        "label-issue"
+      ],
+      ".github/workflows/links.yml": [
+        "linkChecker"
+      ],
+      ".github/workflows/release-manual.yml": [
+        "build-mac"
+      ],
+      ".github/workflows/release-nightly.yml": [
+        "build-mac"
+      ],
+      ".github/workflows/release-promote.yml": [
+        "calculate-versions",
+        "test",
+        "build-mac"
+      ],
+      ".github/workflows/tools-python-ci.yml": [
+        "python-tests"
+      ],
+      ".github/workflows/trigger_e2e.yml": [
+        "save_repo_name",
+        "trigger_e2e"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": [
+      ".github/workflows/chained_e2e.yml"
+    ]
+  },
+  "issues": 15,
+  "repo": "google-gemini/gemini-cli",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}
