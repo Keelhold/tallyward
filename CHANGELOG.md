@@ -9,6 +9,13 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Security
+- **KEL library 0.2.1** (`tallyward/kel/core.py`): `verify_blob` checks the detached signature's shape and
+  `format_version` before any cryptography and refuses unknown major versions, missing or unknown fields,
+  non-list `signatures`, malformed entries, non-canonical base64url, wrong-length signatures and a missing
+  Ed25519 or ML-DSA-65 half with a clear problem (0.2.0 could raise `TypeError` on some malformed input).
+  New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
+
 ### Added
 - **GitHub Action** (`action.yml`, Apache-2.0): composite action that runs `tallyward-scan` with `fail-on`,
   writes SARIF 2.1.0 (new `tallyward-scan --sarif`, `tallyward/openscan/sarif.py`) and can upload it to code

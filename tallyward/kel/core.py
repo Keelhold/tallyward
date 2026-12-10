@@ -51,7 +51,7 @@ import secrets
 import sys
 from typing import Any
 
-KEL_LIB_VERSION = "0.2.0"
+KEL_LIB_VERSION = "0.2.1"
 KEL_MAGIC = "keelhold-evidence-link"
 KEL_VERSION = "0.2"
 SUPPORTED_VERSIONS = ("0.1", "0.2")
@@ -1096,31 +1096,70 @@ def verify_bundle(raw: bytes, trust: TrustStore, *, now: dt.datetime | None = No
     return VerifyResult(problems, st, digest, warnings)
 
 
+BLOB_SIG_FIELDS = frozenset({"format", "format_version", "kel_version", "producer", "name", "sha256", "signatures"})
+BLOB_SIG_FORMAT_VERSIONS = (1,)
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
 def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> list[str]:
-    problems: list[str] = []
+    """Verify a detached `kel-blob-signature` over `data`. Returns a list of problems (empty = valid).
+
+    Since library 0.2.1 the document's shape is checked before any cryptography: exact field set,
+    `format_version` (an unknown major version is refused), a list of 1..8 well-formed signature
+    entries, canonical base64url signatures of the exact length for their algorithm, and both hybrid
+    halves (Ed25519 AND ML-DSA-65). Malformed input yields a clear problem, never an exception."""
     if not isinstance(sigdoc, dict) or sigdoc.get("format") != BLOB_SIG_FORMAT:
         return ["not a kel-blob-signature document"]
-    version = sigdoc.get("kel_version")
+    fv = sigdoc.get("format_version")
+    if not isinstance(fv, int) or isinstance(fv, bool):
+        return ["blob signature format_version is missing or not an integer"]
+    if fv not in BLOB_SIG_FORMAT_VERSIONS:
+        return [f"unsupported blob signature format_version {fv} (this verifier knows "
+                f"{', '.join(map(str, BLOB_SIG_FORMAT_VERSIONS))})"]
+    extra, missing = set(sigdoc) - BLOB_SIG_FIELDS, BLOB_SIG_FIELDS - set(sigdoc)
+    if missing:
+        return [f"blob signature is missing field(s): {', '.join(sorted(missing))}"]
+    if extra:
+        return [f"blob signature has unknown field(s): {', '.join(sorted(str(x)[:40] for x in extra))}"]
+    version = sigdoc["kel_version"]
     if version not in SUPPORTED_VERSIONS:
         return ["unsupported kel_version in blob signature"]
-    if sigdoc.get("producer") != producer:
-        return [f"blob signature names producer {str(sigdoc.get('producer'))[:40]!r}, expected {producer!r}"]
-    if sigdoc.get("sha256") != sha256_hex(data):
+    if sigdoc["producer"] != producer:
+        return [f"blob signature names producer {str(sigdoc['producer'])[:40]!r}, expected {producer!r}"]
+    name = sigdoc["name"]
+    if not isinstance(name, str) or not name or len(name) > 200 or _CTRL.search(name):
+        return ["blob signature name must be a non-empty string of at most 200 characters"]
+    if not isinstance(sigdoc["sha256"], str) or not _HEX64.fullmatch(sigdoc["sha256"]):
+        return ["blob signature sha256 must be 64 lowercase hex characters"]
+    if sigdoc["sha256"] != sha256_hex(data):
         return ["signed file changed: SHA-256 differs"]
-    payload = canonical_json({"name": sigdoc.get("name"), "producer": producer, "sha256": sha256_hex(data)})
+    sigs = sigdoc["signatures"]
+    if not isinstance(sigs, list) or not sigs or len(sigs) > 8:
+        return ["blob signatures must be a list of 1..8 entries"]
+    problems: list[str] = []
+    payload = canonical_json({"name": name, "producer": producer, "sha256": sha256_hex(data)})
     good = set()
-    for s in sigdoc.get("signatures") or []:
-        known = trust.lookup(s.get("kid")) if isinstance(s, dict) and isinstance(s.get("kid"), str) else None
-        if not known or known[0] != producer or known[1] != s.get("alg"):
+    for s in sigs:
+        if not isinstance(s, dict) or set(s) != {"alg", "kid", "sig"} or not all(isinstance(v, str) for v in s.values()):
+            problems.append("malformed blob signature entry (needs string alg, kid, sig)")
+            continue
+        if s["alg"] not in REQUIRED_ALGS:
+            problems.append(f"unsupported blob signature algorithm {s['alg'][:20]!r}")
+            continue
+        known = trust.lookup(s["kid"])
+        if not known or known[0] != producer or known[1] != s["alg"]:
             problems.append("blob signature by a key not trusted for this producer")
             continue
         if trust.is_revoked(s["kid"]):
             problems.append(f"blob signature by revoked key {s['kid']}")
             continue
         try:
-            sig = unb64u(s.get("sig"))
+            sig = unb64u(s["sig"])
         except ValueError:
-            problems.append("blob signature is not base64url")
+            problems.append(f"{s['alg']} blob signature is not canonical base64url")
+            continue
+        if len(sig) != SIG_LEN[s["alg"]]:
+            problems.append(f"{s['alg']} blob signature has the wrong length")
             continue
         if _verify_raw(known[1], known[2], signing_message(payload, known[1], s["kid"], "blob", version), sig):
             good.add(known[1])
@@ -1128,7 +1167,7 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> l
             problems.append(f"{known[1]} blob signature does not verify")
     for alg in REQUIRED_ALGS:
         if alg not in good:
-            problems.append(f"no valid {alg} blob signature")
+            problems.append(f"no valid {alg} blob signature (KEL requires Ed25519 AND ML-DSA-65)")
     return problems
 
 

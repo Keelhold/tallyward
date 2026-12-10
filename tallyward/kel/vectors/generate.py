@@ -29,6 +29,7 @@ PRODUCER = "vector-producer"
 OTHER = "vector-other"
 EXPIRING = "vector-expiring"
 REVOKED = "vector-revoked"
+BLOB_DATA = "KEL conformance blob payload\n"
 
 
 def _keys(tmp: str, producer: str, **kw) -> tuple[list, dict]:
@@ -265,14 +266,60 @@ def build(out: str) -> dict:
             {"id": "chain-05-restart", "files": links + ["chain-restart.kel.json"],
              "expect": {"ok": False, "problem": "chain restarted"}},
         ]
+        # detached blob signatures (KEL library 0.2.1): malformed documents are refused with a clear problem
+        blobs = []
+        data = BLOB_DATA.encode("utf-8")
+        good = kel.sign_blob(data, main, PRODUCER, "SHA256SUMS")
+
+        def bvec(vid: str, desc: str, doc, ok: bool, problem: str | None = None, blob_data: str = BLOB_DATA):
+            name = put(f"{vid}.sig.json", doc)
+            b = {"id": vid, "file": name, "description": desc, "data": blob_data, "producer": PRODUCER,
+                 "expect": {"ok": ok}}
+            if problem:
+                b["expect"]["problem"] = problem
+            blobs.append(b)
+
+        def mut(fn):
+            d = copy.deepcopy(good)
+            fn(d)
+            return d
+
+        ed = next(i for i, x in enumerate(good["signatures"]) if x["alg"] == "Ed25519")
+        pq = 1 - ed
+        bvec("blob-01-valid", "Valid hybrid blob signature.", good, True)
+        bvec("blob-02-unknown-format-version", "format_version 2 is an unknown major version.",
+             mut(lambda d: d.update(format_version=2)), False, "format_version")
+        bvec("blob-03-format-version-not-integer", "format_version is the string \"1\".",
+             mut(lambda d: d.update(format_version="1")), False, "format_version")
+        bvec("blob-04-missing-format-version", "format_version is absent.",
+             mut(lambda d: d.pop("format_version")), False, "format_version")
+        bvec("blob-05-missing-pq-half", "Only the Ed25519 half of the hybrid signature.",
+             mut(lambda d: d.update(signatures=[d["signatures"][ed]])), False, "no valid ML-DSA-65")
+        bvec("blob-06-missing-classical-half", "Only the ML-DSA-65 half of the hybrid signature.",
+             mut(lambda d: d.update(signatures=[d["signatures"][pq]])), False, "no valid Ed25519")
+        bvec("blob-07-truncated-signature", "Ed25519 signature cut to 32 bytes (canonical base64url).",
+             mut(lambda d: d["signatures"][ed].update(sig=kel.b64u(kel.unb64u(d["signatures"][ed]["sig"])[:32]))),
+             False, "wrong length")
+        bvec("blob-08-padded-base64", "Signature with base64 padding, which is not canonical base64url.",
+             mut(lambda d: d["signatures"][ed].update(sig=d["signatures"][ed]["sig"] + "==")), False, "base64url")
+        bvec("blob-09-signatures-not-list", "signatures is an object.",
+             mut(lambda d: d.update(signatures={"alg": "Ed25519"})), False, "list of 1..8")
+        bvec("blob-10-malformed-entry", "A signature entry without its sig field.",
+             mut(lambda d: d["signatures"][ed].pop("sig")), False, "malformed blob signature entry")
+        bvec("blob-11-unknown-field", "An extra top-level field.",
+             mut(lambda d: d.update(note="x")), False, "unknown field")
+        bvec("blob-12-changed-data", "The signed file was changed after signing.", good, False, "SHA-256 differs",
+             blob_data=BLOB_DATA + "!")
         manifest = {"format": "kel-conformance-vectors", "format_version": 1,
                     "kel_versions": list(kel.SUPPORTED_VERSIONS), "generated_with": f"KEL library {kel.KEL_LIB_VERSION}",
                     "verify_at": AT, "trust": "trust.json",
                     "rules": "Verify each vector as of verify_at with the trust file. A verdict matches when ok is "
                              "equal and, for failures, one reported problem contains the expected text. Sequences "
                              "use one replay guard, accepting each bundle that verifies. Chains verify every file, "
-                             "then check previous links in the order given (ordered, genesis not required).",
-                    "vectors": vectors, "sequences": sequences, "chains": chains}
+                             "then check previous links in the order given (ordered, genesis not required). Blobs verify the "
+                             "detached signature file over the UTF-8 bytes of data for the named producer.",
+                    "vectors": vectors, "sequences": sequences, "chains": chains,
+                    "blobs": blobs}
         files["manifest.json"] = kel.dumps(manifest)
         os.makedirs(out, exist_ok=True)
         for name, data in files.items():
@@ -288,7 +335,8 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - run by han
     ap.add_argument("--out", default=os.path.dirname(os.path.abspath(__file__)))
     a = ap.parse_args(argv)
     m = build(a.out)
-    print(json.dumps({"vectors": len(m["vectors"]), "sequences": len(m["sequences"]), "chains": len(m["chains"])}))
+    print(json.dumps({"vectors": len(m["vectors"]), "sequences": len(m["sequences"]), "chains": len(m["chains"]),
+                      "blobs": len(m["blobs"])}))
     return 0
 
 

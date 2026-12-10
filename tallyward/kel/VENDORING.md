@@ -19,6 +19,12 @@ Rules:
    tests check `KEL_LIB_VERSION`.
 3. The exporter is product code: it maps that product's own output to KEL records and lives in the product.
 
+## Version note (KEL library 0.2.1, 2026-12-10)
+
+0.2.1 is a security fix with no format change: `verify_blob` now refuses malformed detached signatures
+(unknown `format_version`, wrong shape, non-canonical or wrong-length signatures, a missing hybrid half) with a
+clear problem instead of raising. Vendored copies should update; bundles and signatures are unchanged.
+
 ## Version note (KEL library 0.2.0, 2026-12-10)
 
 `core.py` is now KEL library **0.2.0** (KEL format 0.2: action receipts, namespaced frameworks, `rule_version`,

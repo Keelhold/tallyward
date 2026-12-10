@@ -101,8 +101,23 @@ class VectorsTest(unittest.TestCase):
                 if not c["expect"]["ok"]:
                     self.assertTrue(any(c["expect"]["problem"] in p for p in res["problems"]), res["problems"])
 
+    def test_blob_signatures(self):
+        blobs = self.m["blobs"]
+        ids = [b["id"] for b in blobs]
+        for needle in ("valid", "unknown-format-version", "missing-pq-half", "missing-classical-half",
+                       "truncated-signature", "padded-base64", "signatures-not-list", "malformed-entry"):
+            self.assertTrue(any(needle in i for i in ids), needle)
+        for b in blobs:
+            with self.subTest(b["id"]):
+                doc = kel.strict_loads(self.load(b["file"]))
+                problems = kel.verify_blob(b["data"].encode("utf-8"), doc, self.trust, b["producer"])
+                self.assertEqual(not problems, b["expect"]["ok"], (b["id"], problems))
+                if not b["expect"]["ok"]:
+                    self.assertTrue(any(b["expect"]["problem"] in p for p in problems), (b["id"], problems))
+
     def test_no_orphan_files(self):
         named = {self.m["trust"], "manifest.json"}
+        named.update(b["file"] for b in self.m["blobs"])
         for v in self.m["vectors"]:
             named.add(v.get("file"))
         for x in self.m["sequences"] + self.m["chains"]:
@@ -146,7 +161,7 @@ class RegeneratedVectorsTest(VectorsTest):
 
     def test_same_manifest_as_committed(self):
         committed = json.loads(load("manifest.json"))
-        for k in ("vectors", "sequences", "chains", "verify_at", "kel_versions"):
+        for k in ("vectors", "sequences", "chains", "blobs", "verify_at", "kel_versions"):
             self.assertEqual(self.m[k], committed[k], k)
 
 
