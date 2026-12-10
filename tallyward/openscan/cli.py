@@ -6,6 +6,9 @@ Reads tallyward-export files, writes aibom.json, controls.json (base checks) and
 evidence/, and with --keys a hybrid-signed KEL bundle. No account, no network.
 The full `tallyward scan` command adds the toxic-combinations graph.
 
+Repository mode (`--github owner/repo`, `--github-list FILE`, `--repo-dir PATH`): static AI-agent governance
+scan of source files; see tallyward/openscan/repo.py.
+
 Exit codes: 0 = scan ran and nothing at or above --fail-on failed;
 1 = at least one control failed at or above --fail-on; 2 = error.
 """
@@ -20,6 +23,10 @@ from .. import __version__
 
 
 def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else list(argv)
+    if any(x.split("=", 1)[0] in ("--github", "--github-list", "--repo-dir") for x in args):
+        from . import repo
+        return repo.main(args)
     ap = argparse.ArgumentParser(prog="tallyward-scan", description=__doc__.splitlines()[0])
     ap.add_argument("--version", action="version", version=f"tallyward-scan {__version__}")
     ap.add_argument("paths", nargs="+", help="tallyward-export JSON files or folders of them")

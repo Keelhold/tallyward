@@ -17,6 +17,14 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
 
 ### Added
+- **Repository scan and AI Agent Governance Index** (`tallyward/openscan/repo.py`, Apache-2.0):
+  `tallyward-scan --github owner/repo` downloads a public repository's tarball without credentials and reads
+  matching files from the archive without extracting it (symlinks, large and secret-looking files skipped);
+  `--repo-dir` scans a local checkout offline; `--github-list` builds `index.json`, `INDEX.md` and per-repo
+  shields.io endpoint badges, waiting between repositories and stopping on HTTP 403/429. Counts agent config
+  files, MCP servers (and unpinned ones), workflows without top-level `permissions:` or with write-all, AI agent
+  workflows with write permissions and agent/MCP configs no CODEOWNERS rule covers. Heuristics, not an audit.
+  Demo over five public agent-framework repositories in `examples/index-demo/` (nothing published).
 - **Readiness report** `tallyward readiness-report <scan-dir>` (`tallyward/tenx/readiness.py`, PolyForm): one
   self-contained HTML file (inline CSS, no scripts, no network, strict CSP) plus Markdown and JSON: executive
   summary, agent/model inventory with ghost-agent candidates, gap table against the mapping packs (indicative,
