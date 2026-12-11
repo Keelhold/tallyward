@@ -257,6 +257,8 @@ def build_parser():
 
     from .tenx.cli10x import add_parsers
     add_parsers(sub)
+    from .auditpack.cli import add_parsers as add_auditpack
+    add_auditpack(sub)
     return p
 
 
