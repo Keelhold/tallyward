@@ -9,6 +9,19 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Added (KEL standards work)
+- **KEL profile for ISO/IEC 24970 (AI system logging), for every actor** (`tallyward/kel/PROFILE-ISO24970.md`,
+  `profiles/iso-iec-24970.profile.json`, checker `python -m tallyward.kel.profile`): 18 rules on top of KEL 0.2,
+  an actor-class vocabulary for AI agents, bots, scripts, CI jobs, workloads, service accounts, API keys and
+  people, and logging triggers. Maps the ISO/IEC 24970 draft table of contents (clause text not read: every ISO
+  row is marked not verified), EU AI Act Art. 12/19/26(6), AIUC-1 E015 and the seven IETF AIMS section 11 audit
+  items. Conformance vectors `vectors/profile-iso24970/` (4 valid, 19 invalid, one rule each). KEL format
+  unchanged.
+- **ML-DSA-65 parameters stated** (SPEC.md section 4.1): pure ML-DSA per FIPS 204 (not HashML-DSA), empty
+  context string, over the exact signing-message bytes; Ed25519 is pure RFC 8032. The reference code already did
+  this (no context argument to `cryptography`). New vectors `vectors/mldsa-mode/` (`mldsa-01`..`mldsa-04`) fail a
+  verifier that uses a non-empty context or signs a digest of the message. Format unchanged.
+
 ### Security
 - **KEL library 0.2.1** (`tallyward/kel/core.py`): `verify_blob` checks the detached signature's shape and
   `format_version` before any cryptography and refuses unknown major versions, missing or unknown fields,

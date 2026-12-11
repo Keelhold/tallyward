@@ -120,6 +120,18 @@ Keelhold products are inferred from public crosswalks and are not verified again
 signature, both from keys trusted *for the producer named in the statement*. If either algorithm is later
 broken, the other still protects the record. (Keydue and agent-ledger already use this pair.)
 
+### 4.1 ML-DSA-65 parameters (normative)
+
+ML-DSA-65 signatures are made with **pure ML-DSA** as specified in FIPS 204 (`ML-DSA.Sign` / `ML-DSA.Verify`,
+section 5.2-5.3), **not** HashML-DSA (the pre-hash variant), with an **empty context string** (`ctx` = the
+empty byte string, so the internal message is `0x00 || 0x00 || M`). `M` is exactly the ASCII bytes of the
+signing message in step 2 above, with no trailing newline, no extra hashing and no encoding step. Signing may
+be hedged (randomised) or deterministic; verifiers cannot tell the difference. Ed25519 is pure Ed25519
+(RFC 8032), not Ed25519ph or Ed25519ctx. The reference library calls the `cryptography` package's
+`MLDSA65PrivateKey.sign(message)` and `MLDSA65PublicKey.verify(sig, message)` with no context argument, which
+is the empty context. A signature made with any non-empty context, with HashML-DSA, or over a digest of the
+message does not verify. Conformance vectors `vectors/mldsa-mode/` (`mldsa-01`..`mldsa-04`) test this.
+
 Detached signatures over other files (e.g. an auditor package's `SHA256SUMS`) use the same scheme with purpose
 `blob` over `canonical_json({name, producer, sha256})` (format `kel-blob-signature`).
 
@@ -205,4 +217,8 @@ statement SHA-256 and record id so every ticket or event traces back to a verifi
 - [RECEIPTS.md](RECEIPTS.md): importing policy decision logs (OPA, Cedar, Amazon Verified Permissions, and a
   provisional agent-gateway shape) as `action_receipt` records.
 
-Neither changes the bundle format or the KEL version.
+- [PROFILE-ISO24970.md](PROFILE-ISO24970.md): a profile (extra rules, machine-readable in
+  `profiles/iso-iec-24970.profile.json`) that maps ISO/IEC 24970 AI system logging, EU AI Act Art. 12/19/26(6),
+  AIUC-1 E015 and IETF AIMS section 11 to KEL fields, for every kind of actor.
+
+None of them changes the bundle format or the KEL version.

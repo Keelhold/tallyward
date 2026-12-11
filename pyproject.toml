@@ -31,4 +31,4 @@ tallyward-mcp = "tallyward.openmcp.server:main"
 include = ["tallyward*"]
 
 [tool.setuptools.package-data]
-tallyward = ["kel/*.json", "kel/*.md", "kel/*.license", "kel/LICENSE", "kel/LICENSE-SPEC", "kel/vectors/*.json", "kel/vectors/*.md", "openscan/LICENSE", "openmcp/LICENSE", "openscan/*.json", "openscan/*.md", "openscan/*.license", "mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]
+tallyward = ["kel/*.json", "kel/*.md", "kel/*.license", "kel/LICENSE", "kel/LICENSE-SPEC", "kel/vectors/*.json", "kel/vectors/*.md", "kel/vectors/profile-iso24970/*.json", "kel/vectors/mldsa-mode/*.json", "kel/profiles/*.json", "kel/profiles/*.license", "openscan/LICENSE", "openmcp/LICENSE", "openscan/*.json", "openscan/*.md", "openscan/*.license", "mappings/*.yaml", "mappings/*.tsv", "demo_fixtures/**/*", "demo_fixtures/pin/rugpull/*/.mcp.json", "demo_workspace/**/*", "demo_workspace/.mcp.json", "demo_workspace/*"]

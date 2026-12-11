@@ -42,6 +42,14 @@ Licences: this README is CC-BY-4.0. The data files (`*.kel.json`, `trust.json`, 
 | Chains | intact chain; deleted link; reordered input; fork; restarted chain |
 | Blob signatures (0.2.1) | valid; unknown `format_version` major; non-integer and missing `format_version`; missing ML-DSA-65 half; missing Ed25519 half; truncated signature; padded (non-canonical) base64; `signatures` not a list; entry without `sig`; unknown field; changed file |
 
+## Profile and ML-DSA mode vectors
+
+- `profile-iso24970/`: vectors for the ISO/IEC 24970 profile (see `../PROFILE-ISO24970.md`), with their own
+  `trust.json` and `manifest.json`. `python -m unittest tests.test_kel_profile` runs them.
+- `mldsa-mode/`: ML-DSA-65 must be pure FIPS 204 ML-DSA with an empty context over the exact message bytes
+  (SPEC.md 4.1). `mldsa-02`..`mldsa-04` were signed with a context or over a SHA-512 digest and must fail.
+  `python -m unittest tests.test_kel_mldsa_mode` runs them.
+
 ## Regenerating
 
 `python -m tallyward.kel.vectors.generate` writes a fresh set. ML-DSA signatures are randomised and the keys
