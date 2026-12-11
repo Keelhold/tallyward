@@ -167,8 +167,7 @@ def cmd_meter(a) -> int:
 def cmd_connectors(a) -> int:
     from .connectors import SPECS
     for s in sorted(SPECS.values(), key=lambda x: x.priority):
-        print(f"{s.priority:>2}. {s.platform:<20} {s.title}  [{'export parser' if s.offline_normalizer else 'spec only'};"
-              f" live adapter: stub]")
+        print(f"{s.priority:>2}. {s.platform:<20} {s.title}  [{'export parser' if s.offline_normalizer else 'spec only'}]")
         if a.verbose:
             for sc in s.read_only_scopes:
                 print(f"      scope: {sc}")
@@ -176,6 +175,7 @@ def cmd_connectors(a) -> int:
                 print(f"      never: {n}")
             if s.notes:
                 print(f"      note:  {s.notes}")
+    print("live read-only connectors: `tallyward connect list` (docs/CONNECTORS.md)")
     return 0
 
 

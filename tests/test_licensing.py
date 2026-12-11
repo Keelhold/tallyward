@@ -72,6 +72,30 @@ class LicensingTest(unittest.TestCase):
                     "export-0.1.schema.json"):
             self.assertIn(rel, top)
 
+    def test_live_connectors_are_polyform(self):
+        # the live connectors are part of the platform, not the open scan
+        cdir = os.path.join(PKG, "connectors")
+        files = list(_files(cdir, ".py"))
+        self.assertGreater(len(files), 5)
+        for p in files:
+            self.assertEqual(_licence(p), "PolyForm-Small-Business-1.0.0", _rel(p))
+        tdir = os.path.join(cdir, "templates")
+        for n in sorted(os.listdir(tdir)):
+            p = os.path.join(tdir, n)
+            if n.endswith(".json"):
+                p += ".license"
+            elif n.endswith(".license"):
+                continue
+            self.assertEqual(_licence(p), "PolyForm-Small-Business-1.0.0", _rel(p))
+        for p in [os.path.join(ROOT, "tests", n) for n in os.listdir(os.path.join(ROOT, "tests"))
+                  if n.startswith(("test_connectors_", "connector_fakes"))]:
+            self.assertEqual(_licence(p), "PolyForm-Small-Business-1.0.0", _rel(p))
+        with open(os.path.join(ROOT, "LICENSING.md"), encoding="utf-8") as fh:
+            top = fh.read()
+        self.assertIn("`tallyward/connectors/`", top)
+        with open(os.path.join(ROOT, "docs", "CONNECTORS.md"), encoding="utf-8") as fh:
+            self.assertIn("SPDX-License-Identifier: PolyForm-Small-Business-1.0.0", fh.read())
+
     def test_licence_texts_present(self):
         for rel, needle in (("LICENSE", "PolyForm Small Business License 1.0.0"),
                             ("tallyward/kel/LICENSE", "Apache License"),
