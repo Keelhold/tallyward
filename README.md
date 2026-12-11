@@ -62,12 +62,13 @@ Added in the P1 round (open parts are Apache-2.0):
 - **Findings lifecycle** ([docs/FINDINGS.md](docs/FINDINGS.md)): stable ids, open/acknowledged/suppressed/resolved, owners, tamper-evident history, suppressions with expiry and a second-person approver signed into KEL, per-rule thresholds.
 - **Mapping packs** ([docs/MAPPING_PACKS.md](docs/MAPPING_PACKS.md)): AIUC-1, EU AI Act Art. 12/19/26 logging, AICPA TQA 9561 topics, with coverage levels and unverified ids marked.
 - **Vanta integration library** ([docs/VANTA.md](docs/VANTA.md)): OAuth 2.0 and an hourly sync of findings as Vanta vulnerability resources, tested on fixtures only; unconfirmed payload fields are listed.
+- **Live read-only connectors v0.1** ([docs/CONNECTORS.md](docs/CONNECTORS.md)): `tallyward connect` for AWS (Bedrock Agents, AgentCore, Agent Registry, agent IAM roles, CloudTrail), Microsoft (Entra Agent ID, service principals, audit logs; opt-in Defender and Agent 365), GitHub, Okta and Google (Agent Platform, Gemini Enterprise, Workspace audit). Each emits the same `tallyward-export` files `scan` reads, refuses calls outside its access manifest, logs every call without payloads, and signs manifest plus call log into KEL; `tallyward connect preflight` checks permissions, logging, licences, region and terms. **Not yet tested against a live tenant**: synthetic fixtures only.
 - Listing assets: a draft A2A Agent Card ([docs/agent-card.json](docs/agent-card.json)), an SSDF self-assessment ([docs/SSDF.md](docs/SSDF.md)) and an AI-assisted development disclosure ([docs/AI_DEVELOPMENT.md](docs/AI_DEVELOPMENT.md)).
 
 ## Planned, not built
 
 - garak and promptfoo adapters exist in `tallyward/probes/runner.py` but are **experimental and untested against real installs**. They run only if the tool is already installed and the engagement enables it; output is saved as a log and not yet normalized into findings.
-- Live cloud API collection (it reads exported files only), SageMaker, Azure, GCP.
+- Live connectors for ServiceNow, Anthropic, OpenAI, Salesforce, Slack and Workday (designed, see [docs/CONNECTORS.md](docs/CONNECTORS.md)); SageMaker and Azure AI Foundry live collection; testing the built connectors against live tenants.
 - OPA/Rego policies, egress and proxy log collectors, OpenTelemetry GenAI trace ingestion.
 - Signing of the v0.1 `discover`/`prove`/`report` bundle inside the tool. Today you sign that bundle yourself with cosign (see [docs/SIGNING.md](docs/SIGNING.md)); the `scan` path already signs its evidence with KEL.
 - Request formats other than `{"message", "context"}` JSON for the built-in probes.

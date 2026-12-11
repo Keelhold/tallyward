@@ -17,6 +17,12 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
 
 ### Added
+- **Live read-only connectors v0.1** (`tallyward/connectors/`, `tallyward connect`, PolyForm Small Business):
+  connector framework (discover, collect, normalise to `tallyward-export` 0.1; retry, backoff, rate-limit
+  respect, dry run), a signed access manifest and per-call log (`TW-CONN-ACCESS` KEL record), a pre-flight
+  check (`TW-CONN-PREFLIGHT`), and connectors for AWS, Microsoft, GitHub, Okta and Google, plus a generated
+  read-only CloudFormation role and Entra setup scripts. Tested only on synthetic fixtures; not yet tested
+  against a live tenant. See [docs/CONNECTORS.md](docs/CONNECTORS.md).
 - **Repository scan and AI Agent Governance Index** (`tallyward/openscan/repo.py`, Apache-2.0):
   `tallyward-scan --github owner/repo` downloads a public repository's tarball without credentials and reads
   matching files from the archive without extracting it (symlinks, large and secret-looking files skipped);

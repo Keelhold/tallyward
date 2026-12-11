@@ -204,6 +204,21 @@ class SessionTest(unittest.TestCase):
         self.assertIsNone(base.link_next(Response(200)))
 
 
+class DocsTest(unittest.TestCase):
+    def test_connectors_doc_lists_every_manifest_name(self):
+        from tallyward.connectors import CONNECTORS, get
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, "docs", "CONNECTORS.md"), encoding="utf-8") as fh:
+            doc = fh.read()
+        self.assertIn("Not yet tested against a live tenant", doc)
+        for p in CONNECTORS:
+            m = get(p).manifest()
+            for perm in m.permissions:
+                self.assertIn(f"`{perm.name}`", doc, p)
+            for c in m.calls:
+                self.assertIn(f"`{c.endpoint}`", doc, p)
+
+
 class PreflightTest(unittest.TestCase):
     def test_verdicts_and_record(self):
         m = _manifest()
