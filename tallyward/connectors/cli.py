@@ -44,7 +44,7 @@ def add_parser(sub) -> None:
     g.add_argument("--role-arn")
     g.add_argument("--external-id")
     g.add_argument("--region", action="append", default=[])
-    g.add_argument("--account")
+    g.add_argument("--account", help="AWS account label, or the Google Cloud project id")
     g.add_argument("--lookback-days", type=int, default=7)
     g = c.add_argument_group("microsoft / okta")
     g.add_argument("--tenant-id")
@@ -61,7 +61,7 @@ def add_parser(sub) -> None:
 
 def _options(a) -> dict:
     return {"out": a.out, "domains": a.domain, "modules": a.module, "org": a.org, "role_arn": a.role_arn,
-            "external_id": a.external_id, "regions": a.region, "account": a.account,
+            "external_id": a.external_id, "regions": a.region, "account": a.account, "project": a.account,
             "lookback_days": a.lookback_days, "tenant_id": a.tenant_id, "client_id": a.client_id, "match": a.match,
             "okta_domain": a.okta_domain, "github_org": a.github_org, "installation_id": a.installation_id,
             "app_id": a.app_id, "mcp_repos": a.mcp_repo}

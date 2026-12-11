@@ -17,16 +17,19 @@ CONNECTORS = {
     "microsoft": ("microsoft", "MicrosoftConnector"),
     "github": ("github", "GithubConnector"),
     "okta": ("okta", "OktaConnector"),
+    "google": ("google", "GoogleConnector"),
 }
 
 # Designed but not built: see docs/CONNECTORS.md ("Planned").
 PLANNED = {
-    "google": "Gemini Enterprise / Agent Platform / Agent Registry via Workload Identity Federation, Cloud Asset "
-              "Inventory IAM bindings, Cloud Audit Logs; Workspace Reports API (admin.reports.audit.readonly).",
-    "servicenow": "AI Control Tower AI Assets Inventory API + sn_aia_* tables (Table API, table_read auth scope).",
+    "servicenow": "Designed, not built (needs a servicenow platform in the export schema): AI Control Tower AI Assets Inventory API + sn_aia_* tables (Table API, table_read auth scope).",
     "salesforce": "Blocked on terms: ISV Partner Program first; customer-hosted collector for Metadata API.",
     "slack": "Audit Logs API metadata only, customer-hosted (no persistent copies of other orgs' data).",
     "workday": "RaaS via a customer Integration System User; terms opaque.",
+    "anthropic": "Designed, not built: Compliance API activity feed + org data (read:compliance_activities, "
+                 "read:compliance_org_data only), Admin API keys/workspaces metadata.",
+    "openai": "Designed, not built: Admin API audit logs, projects, service accounts, API key metadata; "
+              "customer-hosted only (no read-only admin key).",
 }
 
 
