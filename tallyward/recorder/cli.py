@@ -52,7 +52,7 @@ def _trust(path: str) -> kel.TrustStore:
     return kel.TrustStore.load(path)
 
 
-def _print_report(rep: dict, as_json: bool, label: str) -> int:
+def print_report(rep: dict, as_json: bool, label: str) -> int:
     pub = {k: v for k, v in rep.items() if not k.startswith("_")}
     if as_json:
         print(json.dumps(pub, indent=2, sort_keys=True))
@@ -123,58 +123,15 @@ def cmd_export(a) -> int:
     from .bundle import export_bundle
     rep = export_bundle(a.store, a.out, kel.load_signers(a.keys), org=a.org, producer=a.producer,
                         include_salt=a.include_salt)
-    return _print_report(rep, a.json, a.out)
+    return print_report(rep, a.json, a.out)
 
 
 def cmd_verify(a) -> int:
     from .bundle import verify_bundle_dir
-    from .custody import is_custody_package, verify_custody_dir
     now = kel.parse_ts(a.at) if a.at else None
     trust = _trust(a.trust)
-    if is_custody_package(a.bundle):
-        return _print_report(verify_custody_dir(a.bundle, trust, allow_unsealed=a.allow_unsealed, now=now),
-                             a.json, a.bundle)
-    return _print_report(verify_bundle_dir(a.bundle, trust, producer=a.producer, allow_unsealed=a.allow_unsealed,
+    return print_report(verify_bundle_dir(a.bundle, trust, producer=a.producer, allow_unsealed=a.allow_unsealed,
                                            now=now), a.json, a.bundle)
-
-
-def _select(a):
-    from .replay import _norm_time
-    t0, t1 = _norm_time(a.from_), _norm_time(a.to)
-    seqs = {int(x) for x in a.seq.split(",")} if a.seq else None
-
-    def pick(r: dict) -> bool:
-        if a.actor and r["actor"]["id"] != a.actor:
-            return False
-        if a.correlation_id and r.get("correlation_id") != a.correlation_id:
-            return False
-        if t0 and r["ran_at"] < t0 or t1 and r["ran_at"] > t1:
-            return False
-        if seqs is not None and int(r["record_id"].rsplit(".", 1)[1]) not in seqs:
-            return False
-        return True
-    sel = {k: v for k, v in (("actor", a.actor), ("correlation_id", a.correlation_id), ("from", t0), ("to", t1),
-                             ("seq", a.seq)) if v}
-    return pick, sel
-
-
-def cmd_custody_export(a) -> int:
-    from .custody import export_custody
-    pick, sel = _select(a)
-    rep = export_custody(a.source, a.out, _trust(a.trust), kel.load_signers(a.keys), exporter=a.exporter,
-                         select=pick, selection=sel, case_id=a.case_id, purpose=a.purpose, operator=a.operator,
-                         org=a.org, allow_unsealed=a.allow_unsealed)
-    return _print_report(rep, a.json, a.out)
-
-
-def cmd_replay(a) -> int:
-    from .replay import write_replay
-    t = write_replay(a.source, _trust(a.trust), a.out, actor=a.actor, start=a.from_, end=a.to,
-                     correlation_id=a.correlation_id)
-    print(f"{'verified' if t['verified'] else 'VERIFICATION FAILED'}: {len(t['rows'])} timeline rows, "
-          f"{len(t['actors'])} actor(s), {len(t['flags'])} flag(s); wrote {os.path.join(a.out, 'replay.md')} and "
-          f"replay.html")
-    return 0 if t["verified"] else 1
 
 
 def cmd_record(a) -> int:
@@ -286,7 +243,7 @@ def cmd_bench(a) -> int:
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="tallyward-recorder", description="Flight recorder for any non-human actor "
                                  "(AI agents, bots, service accounts, scripts, CI jobs): signed, tamper-evident "
-                                 "receipts, offline bundles, replay and custody export.")
+                                 "receipts, offline bundles and verification.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("keygen", help="create an Ed25519 + ML-DSA-65 key pair (KEL key folder)")
     p.add_argument("--keys", required=True)
@@ -324,7 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_export)
 
-    p = sub.add_parser("verify", help="verify a flight bundle or custody package offline")
+    p = sub.add_parser("verify", help="verify a flight bundle offline")
     p.add_argument("bundle")
     p.add_argument("--trust", required=True)
     p.add_argument("--producer")
@@ -332,29 +289,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--at", help="verify as of this UTC time (YYYY-MM-DDTHH:MM:SSZ)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_verify)
-
-    for name, helptext, fn in (("replay", "verified timeline of what each actor did (Markdown + HTML)", cmd_replay),
-                               ("custody-export", "signed chain-of-custody package of selected receipts",
-                                cmd_custody_export)):
-        p = sub.add_parser(name, help=helptext)
-        p.add_argument("source", help="flight bundle, custody package or run store")
-        p.add_argument("--trust", required=True)
-        p.add_argument("--out", required=True)
-        p.add_argument("--actor")
-        p.add_argument("--from", dest="from_")
-        p.add_argument("--to")
-        p.add_argument("--correlation-id")
-        if name == "custody-export":
-            p.add_argument("--keys", required=True, help="the exporter's (custodian's) KEL key folder")
-            p.add_argument("--exporter", required=True, help="the exporter's producer name")
-            p.add_argument("--seq", help="comma-separated entry numbers to include")
-            p.add_argument("--case-id", default="")
-            p.add_argument("--purpose", default="")
-            p.add_argument("--operator", default="", help="who ran the export (team or role)")
-            p.add_argument("--org", default="unknown")
-            p.add_argument("--allow-unsealed", action="store_true")
-            p.add_argument("--json", action="store_true")
-        p.set_defaults(func=fn)
 
     p = sub.add_parser("record", help="run a command and record it: tallyward-recorder record ... -- cmd args")
     _add_sink(p)
@@ -410,7 +344,3 @@ def main(argv: list[str] | None = None) -> int:
 def record_main(argv: list[str] | None = None) -> int:
     """`tallyward-record [--store S --keys K | --connect A --token-file F] -- <command>`"""
     return main(["record"] + list(sys.argv[1:] if argv is None else argv))
-
-
-def replay_main(argv: list[str] | None = None) -> int:
-    return main(["replay"] + list(sys.argv[1:] if argv is None else argv))
