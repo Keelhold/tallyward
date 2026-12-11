@@ -121,7 +121,13 @@ class Recorder:
         if evidence_class not in c.EVIDENCE_CLASSES:
             raise c.RecorderError(f"evidence_class must be one of {c.EVIDENCE_CLASSES}")
         self.sink = sink
-        info = sink.hello()
+        try:
+            info = sink.hello()
+        except Exception:
+            closer = getattr(sink, "_closer", None)
+            if closer:
+                closer()
+            raise
         self.run_id = info["run_id"]
         self._salt = bytes.fromhex(info["salt"])
         if agent is not None and actor is None:      # `agent=` is shorthand for an AI agent actor

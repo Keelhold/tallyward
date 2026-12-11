@@ -20,6 +20,16 @@ from tallyward.recorder.store import RecorderCore, RunSealed, StoreLocked, check
 
 from recorder_fakes import FakeTSA, TempDir, fake_token, keys, trust
 
+
+def _read(path, mode="rb", **kw):
+    with open(path, mode, **kw) as fh:
+        return fh.read()
+
+
+def _write(path, data, mode="wb"):
+    with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as fh:
+        fh.write(data)
+
 P = "acme-ops"
 
 
@@ -71,7 +81,7 @@ class CoreTest(unittest.TestCase):
             self.assertEqual(r["data"]["actor_type"], "bot")
             self.assertEqual(r["data"]["digest_alg"], "hmac-sha256")
             self.assertNotIn("content", r["data"])
-            raw = open(os.path.join(d, "run", "entries.jsonl"), encoding="utf-8").read()
+            raw = _read(os.path.join(d, "run", "entries.jsonl"), "r", encoding="utf-8")
             self.assertNotIn('"pi"', raw)
             v = aims_view(r)
             self.assertEqual(set(v), set(c.AIMS_FIELDS))
@@ -177,7 +187,7 @@ class CoreTest(unittest.TestCase):
                 rec = _run(path, n=8)
                 rec.sink.core.close(seal=False)
                 ep = os.path.join(path, "entries.jsonl")
-                lines = open(ep, "rb").read().split(b"\n")
+                lines = _read(ep, "rb").split(b"\n")
                 if mode == "edit-middle":
                     lines[3] = lines[3].replace(b'"db.query"', b'"db.dropall"')
                 elif mode == "truncate":
@@ -186,7 +196,7 @@ class CoreTest(unittest.TestCase):
                     doc = json.loads(lines[3])
                     doc["entry"]["record"]["outcome"] = "failure"
                     lines[3] = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode()
-                open(ep, "wb").write(b"\n".join(lines))
+                _write(ep, b"\n".join(lines), "wb")
                 with self.assertRaises(RecorderError, msg=mode):
                     RecorderCore(path, _signers(), P, timer=False)
 
@@ -208,7 +218,7 @@ class SignerTest(unittest.TestCase):
             core = RecorderCore(os.path.join(d, "r"), _signers(), P, checkpoint_seconds=None, timer=False)
             srv = SignerServer(core, "tcp:127.0.0.1:0", "tok", allow_seal=True).start()
             tf = os.path.join(d, "tok.txt")
-            open(tf, "w").write("tok")
+            _write(tf, "tok", "w")
             rec = Recorder.connect(srv.address, token_file=tf, actor="ci-deploy", actor_type="ci_job")
             self.assertFalse(hasattr(rec.sink, "core"))
             rid = rec.record(tool="kubectl apply", args={"f": "x.yaml"})
@@ -220,8 +230,8 @@ class SignerTest(unittest.TestCase):
                 Recorder.connect(srv.address, token="wrong")
             raw = socket.create_connection(("127.0.0.1", int(srv.address.rsplit(":", 1)[1])))
             raw.sendall(b'{"op":"append","record":{}}\n')
-            self.assertIn(b"hello", raw.makefile("rb").readline())
-            raw.close()
+            with raw, raw.makefile("rb") as rf:
+                self.assertIn(b"hello", rf.readline())
             rec.close(seal=True)
             srv.stop()
             core.close()
@@ -313,6 +323,7 @@ class TSATest(unittest.TestCase):
             self.assertEqual(tsa.check_token(tok, dg), [])
         finally:
             srv.shutdown()
+            srv.server_close()
 
     def test_anchors_in_store_and_bundle(self):
         with TempDir() as d:
@@ -331,10 +342,10 @@ class TSATest(unittest.TestCase):
             self.assertTrue(any("time-stamp request failed" in w for w in rep["warnings"]))
             # a token for another checkpoint is caught
             ap = os.path.join(d, "r", "anchors.jsonl")
-            lines = open(ap, "rb").read().splitlines()
+            lines = _read(ap, "rb").splitlines()
             a = json.loads(lines[0])
             a["token"] = kel.b64u(fake_token(b"\x01" * 32))
-            open(ap, "wb").write(kel.canonical_json(a) + b"\n" + b"\n".join(lines[1:]) + b"\n")
+            _write(ap, kel.canonical_json(a) + b"\n" + b"\n".join(lines[1:]) + b"\n", "wb")
             rep, _ = verify_store_dir(os.path.join(d, "r"), trust(P))
             self.assertTrue(any("different checkpoint" in p for p in rep["problems"]), rep["problems"])
 
@@ -358,7 +369,7 @@ class BundleTest(unittest.TestCase):
             # the KEL bundles verify with the unchanged KEL verifier
             kb = os.path.join(b, "kel", "0001.kel.json")
             tf = os.path.join(d, "trust.json")
-            open(tf, "wb").write(kel.dumps(trust(P).to_doc()))
+            _write(tf, kel.dumps(trust(P).to_doc()), "wb")
             self.assertEqual(kel.main([kb, "--trust", tf, "--chain"]), 0)
             from tallyward.recorder.cli import main
             self.assertEqual(main(["verify", b, "--trust", tf, "--json"]), 0)
@@ -366,6 +377,10 @@ class BundleTest(unittest.TestCase):
             self.assertEqual(tw_main(["kel", "verify", "--trust", tf, b, kb]), 0)
             with self.assertRaises(RecorderError):
                 export_bundle(os.path.join(d, "r"), b, _signers())
+            # a revoked key is refused
+            t = trust(P)
+            t.revoke(_signers()[0].kid, reason="test")
+            self.assertTrue(any("revoked" in p for p in verify_bundle_dir(b, t)["problems"]))
             # wrong trust: another producer's keys
             self.assertFalse(verify_bundle_dir(b, trust("other-org"))["ok"])
             self.assertFalse(verify_bundle_dir(b, trust(P), producer="someone-else")["ok"])
@@ -381,8 +396,8 @@ class BundleTest(unittest.TestCase):
             with TempDir() as d:
                 b = self._bundle(d)
                 ep = os.path.join(b, "entries.jsonl")
-                L = open(ep, "rb").read().splitlines()
-                open(ep, "wb").write(b"\n".join(fn(L)) + b"\n")
+                L = _read(ep, "rb").splitlines()
+                _write(ep, b"\n".join(fn(L)) + b"\n", "wb")
                 rep = verify_bundle_dir(b, trust(P))
                 self.assertFalse(rep["ok"])
                 self.assertTrue(any(needle in p for p in rep["problems"]), (needle, rep["problems"]))
@@ -392,16 +407,16 @@ class BundleTest(unittest.TestCase):
         with TempDir() as d:
             b = self._bundle(d)
             cp = os.path.join(b, "checkpoints.jsonl")
-            L = open(cp, "rb").read().splitlines()
-            open(cp, "wb").write(b"\n".join(L[:1] + L[2:]) + b"\n")   # drop a checkpoint: manifest catches it
+            L = _read(cp, "rb").splitlines()
+            _write(cp, b"\n".join(L[:1] + L[2:]) + b"\n", "wb")   # drop a checkpoint: manifest catches it
             self.assertFalse(verify_bundle_dir(b, trust(P))["ok"])
-            open(os.path.join(b, "manifest.json"), "ab").write(b" ")
+            _write(os.path.join(b, "manifest.json"), b" ", "ab")
             self.assertTrue(any("manifest" in p for p in verify_bundle_dir(b, trust(P))["problems"]))
             os.remove(os.path.join(b, "manifest.sig.json"))
             self.assertTrue(any("missing" in p for p in verify_bundle_dir(b, trust(P))["problems"]))
-            open(os.path.join(b, "manifest.json"), "wb").write(b"{}")
+            _write(os.path.join(b, "manifest.json"), b"{}", "wb")
             self.assertFalse(verify_bundle_dir(b, trust(P))["ok"])
-            open(os.path.join(b, "manifest.json"), "wb").write(b"not json")
+            _write(os.path.join(b, "manifest.json"), b"not json", "wb")
             self.assertFalse(verify_bundle_dir(b, trust(P))["ok"])
 
     def test_live_unsealed_run_export(self):

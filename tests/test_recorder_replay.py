@@ -14,6 +14,16 @@ from tallyward.recorder.bundle import export_bundle
 
 from recorder_fakes import FakeTSA, TempDir, keys, trust
 
+
+def _read(path, mode="rb", **kw):
+    with open(path, mode, **kw) as fh:
+        return fh.read()
+
+
+def _write(path, data, mode="wb"):
+    with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as fh:
+        fh.write(data)
+
 P, X = "acme-ops", "ir-custodian"
 
 
@@ -43,8 +53,8 @@ class ReplayTest(unittest.TestCase):
             self.assertEqual(set(t["actors"]), {"svc-deploy", "ops-agent", "bot|pipe", f"recorder:{P}"})
             self.assertEqual(t["actors"]["ops-agent"]["denied"], 1)
             self.assertTrue(any("c-open" in f for f in t["flags"]))
-            md = open(os.path.join(d, "out", "replay.md"), encoding="utf-8").read()
-            html = open(os.path.join(d, "out", "replay.html"), encoding="utf-8").read()
+            md = _read(os.path.join(d, "out", "replay.md"), "r", encoding="utf-8")
+            html = _read(os.path.join(d, "out", "replay.html"), "r", encoding="utf-8")
             self.assertIn("destructive SQL needs approval", md)
             self.assertIn("bot\\|pipe", md)
             self.assertNotIn("<script>", html)
@@ -70,11 +80,11 @@ class ReplayTest(unittest.TestCase):
         with TempDir() as d:
             store = _make_run(d)
             ep = os.path.join(store, "entries.jsonl")
-            L = open(ep, "rb").read().splitlines()
+            L = _read(ep).splitlines()
             L[2] = L[2].replace(b'"allow"', b'"deny"', 1)
-            open(ep, "wb").write(b"\n".join(L[:-1]) + b"\n")
+            _write(ep, b"\n".join(L[:-1]) + b"\n")
             tf = os.path.join(d, "t.json")
-            open(tf, "wb").write(kel.dumps(trust(P).to_doc()))
+            _write(tf, kel.dumps(trust(P).to_doc()))
             self.assertEqual(ops_main(["replay", store, "--trust", tf, "--out", os.path.join(d, "o")]), 1)
             t = rp.build_timeline(*rp.load_verified(store, trust(P)))
             self.assertFalse(t["verified"])
@@ -103,7 +113,7 @@ class CustodyTest(unittest.TestCase):
             self.assertEqual(v["custody"][0]["operator"], "IR on-call")
             # the KEL bundle verifies with the unchanged KEL verifier
             tf = os.path.join(d, "t.json")
-            open(tf, "wb").write(kel.dumps(tr.to_doc()))
+            _write(tf, kel.dumps(tr.to_doc()))
             self.assertEqual(kel.main([os.path.join(out, "kel", "0001.kel.json"), "--trust", tf]), 0)
             from tallyward.cli import main as tw
             self.assertEqual(tw(["kel", "verify", "--trust", tf, out]), 0)
@@ -115,24 +125,24 @@ class CustodyTest(unittest.TestCase):
             self.assertFalse(cu.verify_custody_dir(out, trust(P))["ok"])
             # tamper: edit a selected entry
             ep = os.path.join(out, "entries.jsonl")
-            raw = open(ep, "rb").read()
-            open(ep, "wb").write(raw.replace(b"destructive SQL", b"approved SQL"))
+            raw = _read(ep)
+            _write(ep, raw.replace(b"destructive SQL", b"approved SQL"))
             bad = cu.verify_custody_dir(out, tr)
             self.assertFalse(bad["ok"])
             self.assertTrue(any("inclusion" in p or "does not verify" in p for p in bad["problems"]))
-            open(ep, "wb").write(raw)
+            _write(ep, raw)
             # tamper: rewrite the custody log
             cp = os.path.join(out, "custody.jsonl")
-            line = json.loads(open(cp, "rb").read())
+            line = json.loads(_read(cp))
             line["event"]["operator"] = "someone else"
-            open(cp, "wb").write(kel.canonical_json(line) + b"\n")
+            _write(cp, kel.canonical_json(line) + b"\n")
             self.assertFalse(cu.verify_custody_dir(out, tr)["ok"])
 
     def test_cli_and_refusals(self):
         with TempDir() as d:
             store = _make_run(d)
             tf = os.path.join(d, "t.json")
-            open(tf, "wb").write(kel.dumps(trust(P).to_doc()))
+            _write(tf, kel.dumps(trust(P).to_doc()))
             out = os.path.join(d, "pkg")
             self.assertEqual(ops_main(["custody-export", store, "--trust", tf, "--out", out, "--keys", keys(X),
                                        "--exporter", X, "--seq", "1,2", "--case-id", "C-1"]), 0)
@@ -140,8 +150,8 @@ class CustodyTest(unittest.TestCase):
                                        "--exporter", X]), 2)          # out not empty
             # a source that does not verify is refused
             ep = os.path.join(store, "entries.jsonl")
-            L = open(ep, "rb").read().splitlines()
-            open(ep, "wb").write(b"\n".join(L[:-2]) + b"\n")
+            L = _read(ep).splitlines()
+            _write(ep, b"\n".join(L[:-2]) + b"\n")
             with self.assertRaises(RecorderError):
                 cu.export_custody(store, os.path.join(d, "p2"), trust(P), kel.load_signers(keys(X)), exporter=X)
 
