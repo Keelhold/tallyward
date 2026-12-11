@@ -1,0 +1,36 @@
+{
+ "format": "kel-registry",
+ "format_version": 1,
+ "licence": "Apache-2.0",
+ "policy": "STABILITY.md: entries are never removed or reused; status only moves forward (provisional, active, deprecated, historic).",
+ "versions": [
+  {"id": "0.1", "domain": "keelhold-evidence-link/v0.1", "status": "active"},
+  {"id": "0.2", "domain": "keelhold-evidence-link/v0.2", "status": "active"}
+ ],
+ "algorithms": [
+  {"id": "Ed25519", "kid_prefix": "ed25519", "public_key_bytes": 32, "signature_bytes": 64, "family": "classical", "status": "active", "spec": "RFC 8032", "note": "required together with ML-DSA-65; classical-only is not enough from 2030 (NIST IR 8547)"},
+  {"id": "ML-DSA-65", "kid_prefix": "mldsa65", "public_key_bytes": 1952, "signature_bytes": 3309, "family": "post-quantum lattice", "status": "active", "spec": "FIPS 204, pure mode, empty context"},
+  {"id": "SLH-DSA-SHA2-128s", "kid_prefix": "slhdsa128s", "public_key_bytes": 32, "signature_bytes": 7856, "family": "post-quantum hash-based", "status": "provisional", "spec": "FIPS 205", "note": "planned for KEL 0.3 for long-lived root and renewal keys"}
+ ],
+ "signing_purposes": [
+  {"id": "statement", "status": "active", "meaning": "a KEL statement inside a bundle"},
+  {"id": "sth", "status": "active", "meaning": "a transparency-log signed tree head"},
+  {"id": "blob", "status": "active", "meaning": "a detached signature over a file (e.g. an audit pack manifest or checksum file)"}
+ ],
+ "record_kinds": [
+  {"id": "control_check", "status": "active", "since": "0.1", "meaning": "one control run and its result"},
+  {"id": "action_receipt", "status": "active", "since": "0.2", "meaning": "one agent or software action, for a principal, and the policy decision"}
+ ],
+ "namespaces": [
+  {"id": "eu_ai_act", "status": "active"}, {"id": "iso_42001", "status": "active"},
+  {"id": "nist_ai_rmf", "status": "active"}, {"id": "owasp_asi", "status": "active"},
+  {"id": "owasp_aics", "status": "provisional", "note": "reserved for OWASP's agent control standard"},
+  {"id": "aiuc-1", "status": "active"}, {"id": "soc2-tsc", "status": "active"},
+  {"id": "iso-27001", "status": "active"}, {"id": "nist-csf-2", "status": "active"}
+ ],
+ "reserved": [
+  {"id": "evidence_renewal", "table": "record_kinds", "for": "renewal statements (STABILITY.md section 3), KEL 0.3"},
+  {"id": "renewal", "table": "signing_purposes", "for": "signatures on renewal statements, KEL 0.3"},
+  {"id": "iso_24970", "table": "namespaces", "for": "ISO/IEC 24970 AI system logging, once the published text is available"}
+ ]
+}

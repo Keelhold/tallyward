@@ -7,6 +7,9 @@ Status: **draft 0.2**, 2026-12-10. Reference implementation: `core.py` (this fol
 Schemas: `kel-0.2.schema.json` (current) and `kel-0.1.schema.json` (still accepted). Conformance vectors:
 `vectors/` (see its README).
 
+Stability, longevity and stewardship: see `STABILITY.md` (frozen meanings, add-only changes, evidence renewal,
+neutral-body plan). Registered names and algorithms: `REGISTRY.md` and `registry.json`.
+
 KEL answers two questions in a form anyone can check offline: **"a control ran; here is the signed proof"**
 (`control_check` records) and, new in 0.2, **"an agent did this, for this principal, and the policy said
 that"** (`action_receipt` records).
