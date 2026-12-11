@@ -14,6 +14,7 @@ import importlib
 # platform -> (module, class). Imported lazily so one connector's optional SDK never blocks another.
 CONNECTORS = {
     "aws": ("aws", "AwsConnector"),
+    "microsoft": ("microsoft", "MicrosoftConnector"),
 }
 
 # Designed but not built: see docs/CONNECTORS.md ("Planned").
