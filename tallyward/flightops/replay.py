@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
 # Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Incident replay: a verified, ordered timeline of what each actor did, and why.
 
@@ -22,8 +22,8 @@ from typing import Any
 
 from ..kel import core as kel
 from ..kel.receipts import ReceiptImportError, _ts_ms
-from . import bundle as b
-from . import common as c
+from ..recorder import bundle as b
+from ..recorder import common as c
 from . import custody as cu
 
 

@@ -61,8 +61,11 @@ class FakeTSA:
 FAKE_MCP_SERVER = r'''
 import json, sys
 for line in sys.stdin:
-    msg = json.loads(line)
-    if "id" not in msg:
+    try:
+        msg = json.loads(line)
+    except ValueError:
+        continue
+    if not isinstance(msg, dict) or "id" not in msg:
         continue
     if msg.get("method") == "initialize":
         out = {"protocolVersion": "2025-06-18", "serverInfo": {"name": "fake-fs", "version": "1"}, "capabilities": {}}

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
 # Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Chain-of-custody evidence package: a selected subset of receipts that still verifies offline.
 
@@ -32,9 +32,9 @@ from typing import Any, Callable
 from .. import __version__ as TOOL_VERSION
 from ..kel import core as kel
 from ..kel import tlog
-from . import bundle as b
-from . import common as c
-from .store import ANCHORS, CHECKPOINTS, ENTRIES, _read_lines, parse_entry_line
+from ..recorder import bundle as b
+from ..recorder import common as c
+from ..recorder.store import ANCHORS, CHECKPOINTS, ENTRIES, _read_lines, parse_entry_line
 
 CUSTODY_FORMAT = "kel-flight-custody"
 CUSTODY_SIG_NAME = "kel-flight-custody/{run_id}"

@@ -61,15 +61,17 @@ def cmd_kel(a) -> int:
         for w in kel.key_file_warnings(a.keys):
             print(f"warning: {w}")
         return 0
+    from ..flightops.custody import is_custody_package
     from ..recorder.bundle import is_flight_bundle
-    from ..recorder.custody import is_custody_package
     flights = [b for b in a.bundles if is_flight_bundle(b) or is_custody_package(b)]
     if flights:  # flight-recorder bundle folders: checkpoints, tail truncation, custody (tallyward.recorder)
+        from ..flightops.cli import main as flightops_main
         from ..recorder.cli import main as recorder_main
         rc = 0
         for b in flights:
-            argv = ["verify", b, "--trust", a.trust] + (["--at", a.at] if a.at else [])
-            rc = max(rc, recorder_main(argv))
+            tail = [b, "--trust", a.trust] + (["--at", a.at] if a.at else [])
+            rc = max(rc, flightops_main(["custody-verify"] + tail) if is_custody_package(b)
+                     else recorder_main(["verify"] + tail))
         rest = [b for b in a.bundles if b not in flights]
         if not rest:
             return rc
