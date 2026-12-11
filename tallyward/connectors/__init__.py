@@ -16,6 +16,7 @@ CONNECTORS = {
     "aws": ("aws", "AwsConnector"),
     "microsoft": ("microsoft", "MicrosoftConnector"),
     "github": ("github", "GithubConnector"),
+    "okta": ("okta", "OktaConnector"),
 }
 
 # Designed but not built: see docs/CONNECTORS.md ("Planned").
