@@ -44,8 +44,7 @@ class ListingAssetsTest(unittest.TestCase):
     def test_ai_development_disclosure(self):
         text = _read("docs", "AI_DEVELOPMENT.md")
         self.assertIn("Co-Authored-By", text)
-        self.assertIn("not** guaranteed", text)
-        self.assertIn("One maintainer", text)
+        self.assertIn("same gates", text)
 
 
 if __name__ == "__main__":

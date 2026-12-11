@@ -27,7 +27,11 @@ import zipfile
 from ..kel import core as kel
 from .hub import Hub, fw_title, render_html
 
+# Art. 113, third paragraph, point (c) of Regulation (EU) 2024/1689 as replaced by Regulation (EU) 2026/1744
+# (Digital Omnibus on AI, OJ L 24.7.2026; checked 2026-12-10 at http://publications.europa.eu/resource/celex/32026R1744):
+# Chapter III Sections 1-3 apply from 2 December 2027 (Art. 6(2), Annex III) and 2 August 2028 (Art. 6(1), Annex I).
 EU_AI_ACT_DATE = dt.date(2027, 12, 2)
+EU_AI_ACT_DATE_ANNEX_I = dt.date(2028, 8, 2)
 MAX_ZIP_ENTRIES = 20000
 MAX_ZIP_BYTES = 512 * 1024 * 1024
 ISO_TITLES = {"A.3.2": "AI roles and responsibilities", "A.4.2": "Resource documentation",
@@ -51,8 +55,10 @@ ANNEX_IV = [
 def _gap_report(v: dict, today: dt.date) -> str:
     days = (EU_AI_ACT_DATE - today).days
     lines = ["# Gap report", "",
-             f"Generated {v['generated_at']}. EU AI Act stand-alone high-risk obligations apply from "
-             f"{EU_AI_ACT_DATE.isoformat()} ({days} days from {today.isoformat()}), per the AI Omnibus amendment. "
+             f"Generated {v['generated_at']}. EU AI Act obligations for stand-alone (Annex III) high-risk systems "
+             f"apply from {EU_AI_ACT_DATE.isoformat()} ({days} days from {today.isoformat()}) and for high-risk "
+             f"systems that are products or safety components under Annex I from {EU_AI_ACT_DATE_ANNEX_I.isoformat()}, "
+             "per Art. 113(c) as amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI). "
              "Whether a system is in scope (for example Annex III high-risk) is not decided here.", "",
              "| Producer | Control | Result | Summary | Mapped to |", "|---|---|---|---|---|"]
     fails = [c for c in v["controls"] if c["result"] in ("fail", "warn", "error")]

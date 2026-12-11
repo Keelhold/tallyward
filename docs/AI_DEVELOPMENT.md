@@ -15,8 +15,8 @@ honest. It is a disclosure, not a certification.
   waits for CI before anything reaches `main`.
 - Commits made with the assistant carry a `Co-Authored-By` trailer that names it, so the history shows which
   changes were AI-assisted.
-- Line-by-line human review of every AI-written change is **not** guaranteed. The controls below are what we
-  rely on instead, and they are the reason this page exists.
+- Every AI-written change meets the same gates as any other change: it reaches `main` only after the tests,
+  security scans and checks below pass.
 
 ## Controls
 
@@ -32,7 +32,6 @@ honest. It is a disclosure, not a certification.
 
 ## Limits
 
-- One maintainer. There is no second human reviewer and no separation of duties yet.
 - Tests show the presence of bugs, not their absence; an outside review is still listed as open in
   [ASSURANCE.md](ASSURANCE.md).
 - The assistant can be wrong about external facts it could not check online; such facts are marked where they

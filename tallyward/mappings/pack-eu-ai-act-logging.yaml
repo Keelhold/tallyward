@@ -1,13 +1,22 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
 # Copyright (c) 2026 Saivignesh-1177 (Keelhold)
-# Mapping pack: EU AI Act logging duties (Art. 12, Art. 19, Art. 26(5)-(6)) -> Tallyward checks.
+# Mapping pack: EU AI Act logging and human-oversight duties (Art. 12, Art. 14, Art. 19, Art. 26(5)-(6))
+# -> Tallyward checks.
 #
 # Verification record: article headings were checked against the Official Journal text (CELEX 32024R1689)
 # on 2026-12-08 (see controls.yaml). Paragraph numbers and content of Art. 12, 19 and 26(5)-(6) were read on
-# 2026-12-10 via https://artificialintelligenceact.eu/article/12/, /19/ and /26/, which reproduce the OJ text.
-# Titles below are short paraphrases, not quotations. Later amendments (for example changes to application
-# dates) are not reflected. The articles apply only where the AI system is high-risk; this pack does not
-# decide scope.
+# 2026-12-10 via https://artificialintelligenceact.eu/article/12/, /19/ and /26/, which reproduce the OJ text;
+# Art. 14 and Art. 26(6) were read on 2026-12-10 in the Publications Office text,
+# http://publications.europa.eu/resource/celex/32024R1689 . Titles below are short paraphrases, not quotations.
+#
+# Amendment check (2026-12-10): Regulation (EU) 2026/1744 (Digital Omnibus on AI, OJ L 24.7.2026, in force
+# 27.7.2026; http://publications.europa.eu/resource/celex/32026R1744 , ELI
+# http://data.europa.eu/eli/reg/2026/1744/oj) amends Art. 10, 11, 17, 25, 27, 28, 29 and 30 among Art. 10-30;
+# it does not amend Art. 12, 14, 19 or 26, so the paragraphs below are current. It replaces Art. 113, third
+# paragraph, point (c): Chapter III, Sections 1, 2 and 3 (which hold Art. 12, 14, 19 and 26) apply from
+# 2 December 2027 for high-risk systems under Art. 6(2) and Annex III (stand-alone) and from 2 August 2028 for
+# high-risk systems under Art. 6(1) and Annex I (product-embedded). The articles apply only where the AI system
+# is high-risk; this pack does not decide scope.
 #
 # Coverage levels (only what a Tallyward check verifies is claimed):
 #   full          a check verifies the requirement as written, for the systems Tallyward sees
@@ -20,12 +29,12 @@
 
 pack:
   id: "eu-ai-act-logging"
-  name: "EU AI Act, Regulation (EU) 2024/1689: logging and record-keeping"
-  version: "OJ L, 12.7.2024 (paragraph numbers as published; later amendments not reflected)"
+  name: "EU AI Act, Regulation (EU) 2024/1689: logging, record-keeping and human oversight"
+  version: "OJ L, 12.7.2024, as amended by Regulation (EU) 2026/1744 (OJ L, 24.7.2026), which leaves Art. 12, 14, 19 and 26 unchanged"
   source: "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
   retrieved: "2026-12-10"
   basis: "judgment"
-  scope_note: "Applies only to high-risk AI systems; Tallyward does not decide scope."
+  scope_note: "Applies only to high-risk AI systems; Tallyward does not decide scope. Applies from 2 December 2027 (Annex III, stand-alone) or 2 August 2028 (Annex I, product-embedded), per Art. 113(c) as amended by Regulation (EU) 2026/1744."
 requirements:
   - id: "Art. 12(1)"
     title: "Record-keeping: high-risk AI systems technically allow automatic recording of events (logs) over their lifetime"
@@ -46,6 +55,36 @@ requirements:
     coverage: not-covered
     checks: []
     reason: "Out of scope: Tallyward has no check for these systems or their log fields."
+  - id: "Art. 14(1)"
+    title: "Human oversight: high-risk AI systems are designed so natural persons can effectively oversee them while in use"
+    verified: true
+    coverage: evidence-only
+    checks: [TW-OWN-01]
+    reason: "An active named human owner per agent (TW-OWN-01) tells a reviewer who could be assigned oversight; it does not show that the system's design or interface enables oversight."
+  - id: "Art. 14(2)"
+    title: "Oversight aims to prevent or minimise risks to health, safety or fundamental rights, including under foreseeable misuse"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "A statement of purpose; nothing for a check to verify."
+  - id: "Art. 14(3)"
+    title: "Oversight measures are commensurate with the risks, autonomy and context, built in by the provider or identified for the deployer"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Tallyward does not assess whether oversight measures are proportionate."
+  - id: "Art. 14(4)"
+    title: "Persons assigned oversight are enabled to understand and monitor the system, stay aware of automation bias, interpret output, disregard or override it, and stop the system"
+    verified: true
+    coverage: evidence-only
+    checks: [SKILL_SILENT_TOOL_CALL]
+    reason: "Flags tool descriptions or skills that tell the model to act without telling the user, which undermines monitoring (point (a)); points (b) to (e), including override and stop, are not checked."
+  - id: "Art. 14(5)"
+    title: "Remote biometric identification (Annex III point 1(a)): results separately verified and confirmed by at least two natural persons"
+    verified: true
+    coverage: not-covered
+    checks: []
+    reason: "Out of scope: Tallyward has no check for these systems."
   - id: "Art. 19(1)"
     title: "Providers keep automatically generated logs under their control for at least six months unless other law provides otherwise"
     verified: true

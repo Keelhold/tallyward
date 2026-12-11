@@ -1,0 +1,58 @@
+{
+  "analysis_version": 3,
+  "commit": "05e3446c45084a31ae9dbcde3d7aab8cfea667c6",
+  "counts": {
+    "agent_config_files": 0,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 13,
+    "jobs_with_job_level_permissions": 6,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 9,
+    "workflows_default_token_permissions": 4,
+    "workflows_job_level_permissions_only": 4,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 1,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 8,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/check-package-versions.yaml": [
+        "run-script"
+      ],
+      ".github/workflows/check-translations.yaml": [
+        "run-script"
+      ],
+      ".github/workflows/lint.yaml": [
+        "lint-server",
+        "lint-frontend",
+        "lint-collector"
+      ],
+      ".github/workflows/run-tests.yaml": [
+        "run-script"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 4,
+  "repo": "Mintplex-Labs/anything-llm",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

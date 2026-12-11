@@ -1,0 +1,132 @@
+{
+  "analysis_version": 3,
+  "commit": "ed8a7d27b79f63ce8880369dc7e536a82cb58b22",
+  "counts": {
+    "agent_config_files": 21,
+    "agent_config_files_in_examples": 3,
+    "agent_configs_without_owner": 24,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 157,
+    "jobs_with_job_level_permissions": 97,
+    "mcp_config_files": 3,
+    "mcp_servers": 3,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 42,
+    "workflows_default_token_permissions": 1,
+    "workflows_job_level_permissions_only": 5,
+    "workflows_pull_request_target": 1,
+    "workflows_reusable_inheriting": 1,
+    "workflows_top_level_permissions": 35,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 7,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/agents/codemod-runner.md",
+      ".claude/agents/token-auditor.md",
+      ".claude/skills/design-guide/SKILL.md",
+      "AGENTS.md",
+      "packages/adapter-utils/src/acpx-engine/AGENTS.md",
+      "packages/paperclip-runner/src/drivers/codex/AGENTS.md",
+      "packages/plugins/plugin-llm-wiki/agents/wiki-maintainer/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/ceo/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/cto/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/qa/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/product/product-design/agents/ux-designer/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/cto/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/qa/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/senior-coder/AGENTS.md",
+      "packages/teams-catalog/catalog/optional/communications/speko-company-phone-agent/agents/speko-company-phone-agent/AGENTS.md",
+      "packages/teams-catalog/catalog/optional/content/content-machine/agents/content-lead/AGENTS.md",
+      "server/src/built-ins/agents/reflection-coach/AGENTS.md",
+      "server/src/built-ins/agents/summarizer/AGENTS.md",
+      "server/src/onboarding-assets/ceo/AGENTS.md",
+      "server/src/onboarding-assets/default/AGENTS.md",
+      "server/src/onboarding-assets/first-task/chief-of-staff/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [
+      "packages/plugins/plugin-llm-wiki/templates/AGENTS.md",
+      "tests/runner-e2e/fixtures/git-streaming/AGENTS.md",
+      "tests/runner-e2e/fixtures/warm-continuity/AGENTS.md"
+    ],
+    "agent_configs_without_owner": [
+      ".claude/agents/codemod-runner.md",
+      ".claude/agents/token-auditor.md",
+      ".claude/skills/design-guide/SKILL.md",
+      "AGENTS.md",
+      "packages/adapter-utils/src/acpx-engine/AGENTS.md",
+      "packages/paperclip-runner/src/drivers/codex/AGENTS.md",
+      "packages/plugins/plugin-llm-wiki/agents/wiki-maintainer/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/ceo/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/cto/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/company-defaults/core-exec-team/agents/qa/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/product/product-design/agents/ux-designer/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/cto/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/qa/AGENTS.md",
+      "packages/teams-catalog/catalog/bundled/software-development/product-engineering/agents/senior-coder/AGENTS.md",
+      "packages/teams-catalog/catalog/optional/communications/speko-company-phone-agent/agents/speko-company-phone-agent/AGENTS.md",
+      "packages/teams-catalog/catalog/optional/content/content-machine/agents/content-lead/AGENTS.md",
+      "server/src/built-ins/agents/reflection-coach/AGENTS.md",
+      "server/src/built-ins/agents/summarizer/AGENTS.md",
+      "server/src/onboarding-assets/ceo/AGENTS.md",
+      "server/src/onboarding-assets/default/AGENTS.md",
+      "server/src/onboarding-assets/first-task/chief-of-staff/AGENTS.md",
+      "integrations/assistant-plugins/claude/paperclip/.mcp.json",
+      "integrations/assistant-plugins/openai/paperclip/.mcp.json",
+      "integrations/assistant-plugins/openai/paperclip/mcp.json"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [
+      {
+        "command": "",
+        "file": "integrations/assistant-plugins/claude/paperclip/.mcp.json",
+        "has_env": false,
+        "name": "paperclip",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": "integrations/assistant-plugins/openai/paperclip/.mcp.json",
+        "has_env": false,
+        "name": "paperclip",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": "integrations/assistant-plugins/openai/paperclip/mcp.json",
+        "has_env": false,
+        "name": "paperclip",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      }
+    ],
+    "workflows_default_token_permissions": {
+      ".github/workflows/release.yml": [
+        "release_runner_binaries",
+        "smoke_nightly",
+        "verify_beta_candidate",
+        "smoke_beta",
+        "verify_stable"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/release-verify.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 25,
+  "repo": "paperclipai/paperclip",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

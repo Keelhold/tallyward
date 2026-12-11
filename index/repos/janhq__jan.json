@@ -1,0 +1,153 @@
+{
+  "analysis_version": 3,
+  "commit": "49a84bdeaebdfc0f36c00f252eb638f516a48432",
+  "counts": {
+    "agent_config_files": 0,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 92,
+    "jobs_with_job_level_permissions": 14,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 7,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 43,
+    "workflows_default_token_permissions": 17,
+    "workflows_job_level_permissions_only": 7,
+    "workflows_pull_request_target": 1,
+    "workflows_reusable_inheriting": 15,
+    "workflows_top_level_permissions": 4,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 39,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/autoqa-manual-trigger.yml": [
+        "call-autoqa-template"
+      ],
+      ".github/workflows/autoqa-migration.yml": [
+        "migration-windows",
+        "migration-ubuntu",
+        "migration-macos"
+      ],
+      ".github/workflows/autoqa-reliability.yml": [
+        "reliability-windows"
+      ],
+      ".github/workflows/clean-cloudflare-page-preview-url-and-r2.yml": [
+        "clean-cloudflare-pages-preview-urls"
+      ],
+      ".github/workflows/e2e-check.yml": [
+        "typecheck"
+      ],
+      ".github/workflows/e2e-suite.yml": [
+        "platforms",
+        "suite"
+      ],
+      ".github/workflows/engine-build.yml": [
+        "variants",
+        "worker",
+        "prebuilt-windows-arm64"
+      ],
+      ".github/workflows/issues.yaml": [
+        "add-to-project"
+      ],
+      ".github/workflows/jan-linter-and-test.yml": [
+        "base_branch_cov",
+        "base_branch_rust_cov",
+        "changes",
+        "test-ts",
+        "test-mlx-extension",
+        "test-rust",
+        "extensions-smoke",
+        "ci-ok",
+        "test-on-windows",
+        "coverage-check"
+      ],
+      ".github/workflows/jan-tauri-build-agent-nightly.yaml": [
+        "resolve-ref",
+        "get-update-version",
+        "build-linux-x64",
+        "build-macos",
+        "build-windows-x64",
+        "build-windows-arm64",
+        "build-linux-aarch64",
+        "sync-manifest"
+      ],
+      ".github/workflows/jan-tauri-build-flatpak.yaml": [
+        "build-linux-x64-flatpak"
+      ],
+      ".github/workflows/jan-tauri-build-nightly-external.yaml": [
+        "get-update-version",
+        "build-macos",
+        "build-windows-x64",
+        "build-linux-x64"
+      ],
+      ".github/workflows/jan-tauri-build-nightly.yaml": [
+        "set-public-provider",
+        "get-update-version",
+        "build-macos",
+        "build-windows-x64",
+        "build-linux-x64",
+        "build-windows-arm64",
+        "sync-temp-to-latest",
+        "comment-pr-build-url"
+      ],
+      ".github/workflows/jan-tauri-build.yaml": [
+        "get-update-version",
+        "build-macos",
+        "build-windows-x64",
+        "build-linux-x64",
+        "build-windows-arm64"
+      ],
+      ".github/workflows/manual-build-portable.yml": [
+        "build-windows-portable"
+      ],
+      ".github/workflows/publish-npm-core.yml": [
+        "build-and-publish-plugins"
+      ],
+      ".github/workflows/rust-check.yml": [
+        "changes",
+        "app",
+        "test",
+        "versions",
+        "schema",
+        "crates",
+        "adk",
+        "ci-ok"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/autoqa-template.yml",
+      ".github/workflows/template-cli-build-linux-aarch64.yml",
+      ".github/workflows/template-cli-build-linux-x64.yml",
+      ".github/workflows/template-cli-build-macos.yml",
+      ".github/workflows/template-cli-build-windows-arm64.yml",
+      ".github/workflows/template-cli-build-windows-x64.yml",
+      ".github/workflows/template-get-update-version.yml",
+      ".github/workflows/template-noti-discord-and-update-url-readme.yml",
+      ".github/workflows/template-tauri-build-linux-x64-external.yml",
+      ".github/workflows/template-tauri-build-linux-x64-flatpak.yml",
+      ".github/workflows/template-tauri-build-linux-x64.yml",
+      ".github/workflows/template-tauri-build-macos-external.yml",
+      ".github/workflows/template-tauri-build-macos.yml",
+      ".github/workflows/template-tauri-build-windows-x64-external.yml",
+      ".github/workflows/template-tauri-build-windows-x64.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 17,
+  "repo": "janhq/jan",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

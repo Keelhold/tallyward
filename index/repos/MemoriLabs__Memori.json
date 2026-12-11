@@ -1,0 +1,69 @@
+{
+  "analysis_version": 3,
+  "commit": "574b1ea3e876f100ef82c37817d603eb7e258e59",
+  "counts": {
+    "agent_config_files": 0,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 25,
+    "jobs_with_job_level_permissions": 0,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 11,
+    "workflows_default_token_permissions": 6,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 5,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 6,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/ci.yml": [
+        "lint",
+        "security",
+        "type-check",
+        "test",
+        "merge-gate"
+      ],
+      ".github/workflows/core-ci.yml": [
+        "rust-quality",
+        "wheel-build",
+        "android-wheel-build",
+        "node-native-build"
+      ],
+      ".github/workflows/python-cloud-integration.yml": [
+        "run-python-integrations"
+      ],
+      ".github/workflows/ts-ci.yml": [
+        "build-and-test"
+      ],
+      ".github/workflows/ts-cloud-integration.yml": [
+        "run-ts-integrations"
+      ],
+      ".github/workflows/ts-openclaw-ci.yml": [
+        "build-and-test"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 6,
+  "repo": "MemoriLabs/Memori",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}
