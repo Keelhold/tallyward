@@ -10,12 +10,14 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PKG = os.path.join(ROOT, "tallyward")
 SKIP = {"demo_fixtures", "demo_workspace", "__pycache__"}
-OPEN_DIRS = ("kel", "openscan", "openmcp")
+OPEN_DIRS = ("kel", "openscan", "openmcp", "recorder")
 OPEN_FILES = {"tallyward/__init__.py", "tests/test_kel.py", "tests/test_kel_v02.py", "tests/test_kel_vectors.py",
               "tests/jsonschema_mini.py", "tests/test_openscan.py", "tests/test_export_recipes.py",
               "tests/test_kel_tlog.py", "tests/test_kel_receipts.py", "tests/test_fuzz_kel.py", "tests/test_openmcp.py",
-              "tests/test_action.py", "tests/test_repo_scan.py"}
-ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan", "tallyward.openmcp"}
+              "tests/test_action.py", "tests/test_repo_scan.py", "tests/test_recorder.py",
+              "tests/test_recorder_integrations.py", "tests/test_recorder_replay.py", "tests/recorder_fakes.py",
+              "examples/flight-recorder/demo.py"}
+ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan", "tallyward.openmcp", "tallyward.recorder"}
 SPDX = re.compile(r"SPDX-License-Identifier: (\S+)")
 
 
@@ -69,7 +71,7 @@ class LicensingTest(unittest.TestCase):
         with open(os.path.join(ROOT, "LICENSING.md"), encoding="utf-8") as fh:
             top = fh.read()
         for rel in ("tests/test_kel_vectors.py", "tallyward/kel/vectors/", "kel-0.2.schema.json",
-                    "export-0.1.schema.json"):
+                    "export-0.1.schema.json", "tallyward/recorder/", "docs/FLIGHT_RECORDER.md"):
             self.assertIn(rel, top)
 
     def test_licence_texts_present(self):
@@ -78,6 +80,7 @@ class LicensingTest(unittest.TestCase):
                             ("tallyward/kel/LICENSE-SPEC", "Attribution 4.0 International"),
                             ("tallyward/openscan/LICENSE", "Apache License"),
                             ("tallyward/openmcp/LICENSE", "Apache License"),
+                            ("tallyward/recorder/LICENSE", "Apache License"),
                             ("LICENSING.md", "will never be moved to a narrower licence")):
             with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
                 self.assertIn(needle, fh.read(), rel)
