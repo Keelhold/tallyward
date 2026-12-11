@@ -15,6 +15,7 @@ import importlib
 CONNECTORS = {
     "aws": ("aws", "AwsConnector"),
     "microsoft": ("microsoft", "MicrosoftConnector"),
+    "github": ("github", "GithubConnector"),
 }
 
 # Designed but not built: see docs/CONNECTORS.md ("Planned").
