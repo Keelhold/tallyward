@@ -61,6 +61,21 @@ def cmd_kel(a) -> int:
         for w in kel.key_file_warnings(a.keys):
             print(f"warning: {w}")
         return 0
+    from ..recorder.bundle import is_flight_bundle
+    from ..recorder.custody import is_custody_package
+    flights = [b for b in a.bundles if is_flight_bundle(b) or is_custody_package(b)]
+    if flights:  # flight-recorder bundle folders: checkpoints, tail truncation, custody (tallyward.recorder)
+        from ..recorder.cli import main as recorder_main
+        rc = 0
+        for b in flights:
+            argv = ["verify", b, "--trust", a.trust] + (["--at", a.at] if a.at else [])
+            rc = max(rc, recorder_main(argv))
+        rest = [b for b in a.bundles if b not in flights]
+        if not rest:
+            return rc
+        a.bundles = rest
+    else:
+        rc = 0
     argv = list(a.bundles) + ["--trust", a.trust]
     if a.chain:
         argv.append("--chain")
@@ -72,7 +87,7 @@ def cmd_kel(a) -> int:
         argv.append("--require-evidence")
     if a.at:
         argv += ["--at", a.at]
-    return kel.main(argv)
+    return max(rc, kel.main(argv))
 
 
 def cmd_hub(a) -> int:
@@ -226,7 +241,7 @@ def add_parsers(sub) -> None:
                     "variable (load them later with KEL_KEY_PASSPHRASE)")
     kg.add_argument("--valid-days", type=int, help="record an expiry date in kel-public-keys.json")
     kv = ks.add_parser("verify")
-    kv.add_argument("bundles", nargs="+")
+    kv.add_argument("bundles", nargs="+", help="KEL bundle files, or flight-recorder bundle / custody folders")
     kv.add_argument("--trust", required=True)
     kv.add_argument("--evidence")
     kv.add_argument("--require-evidence", action="store_true")
