@@ -1,0 +1,56 @@
+{
+  "analysis_version": 3,
+  "commit": "3bf82d42e494e0a52aeadf400747746a4e947c97",
+  "counts": {
+    "agent_config_files": 8,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 29,
+    "jobs_with_job_level_permissions": 10,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 8,
+    "workflows_default_token_permissions": 1,
+    "workflows_job_level_permissions_only": 1,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 6,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 2,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/skills/analyze-issue/SKILL.md",
+      ".claude/skills/analyze-pr/SKILL.md",
+      ".claude/skills/fix-issue/SKILL.md",
+      ".github/copilot-instructions.md",
+      ".github/instructions/backend.instructions.md",
+      ".github/instructions/client.instructions.md",
+      ".github/instructions/governance.instructions.md",
+      "AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/00-daily-analysis.yml": [
+        "analyze"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 1,
+  "repo": "ZhuLinsen/daily_stock_analysis",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

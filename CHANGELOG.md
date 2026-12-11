@@ -17,6 +17,16 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
 
 ### Added
+- **AI Agent Governance Index, first edition** (`index/`): 200 popular public AI-agent, MCP and LLM-app
+  repositories (selection criteria in `index/repos.txt` and `docs/INDEX_METHOD.md`), 197 scanned 2026-12-10 (3 skipped as archives over 300 MiB):
+  `INDEX.md`, `index.json`, per-repository details and local shields.io endpoint badges. Automated heuristic
+  checks, not an audit; owners can request a correction via an issue.
+- **EU AI Act pack**: Art. 14(1)-(5) human-oversight entries (evidence-only or not-covered); amendment record
+  for Regulation (EU) 2026/1744 (Art. 12, 14, 19, 26 unchanged; high-risk obligations apply from 2 December
+  2027 for Annex III and 2 August 2028 for Annex I). `docs/MAPPING_PACKS.md` lists the regulatory dates
+  referenced, each checked at the primary source (EU Digital Omnibus, Colorado SB 26-189, Federal Reserve
+  SR 26-2, OCC Bulletin 2026-13).
+
 - **Repository scan and AI Agent Governance Index** (`tallyward/openscan/repo.py`, Apache-2.0):
   `tallyward-scan --github owner/repo` downloads a public repository's tarball without credentials and reads
   matching files from the archive without extracting it (symlinks, large and secret-looking files skipped);
@@ -55,6 +65,15 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 - Listing assets: draft A2A Agent Card (`docs/agent-card.json`), `docs/SSDF.md`, `docs/AI_DEVELOPMENT.md`.
 
 ### Changed
+- **Repository scan** (analysis version 3): workflows read with PyYAML `safe_load` when installed, else a
+  built-in line reader, and each result records the parser; top-level and job-level `permissions:` counted
+  separately; a workflow is a finding only when a job runs on the repository's default token (workflows
+  scoped per job and reusable `workflow_call` workflows are not); the AI agent write check looks at the agent's
+  own job; CODEOWNERS matching is gitignore-style with the last matching rule winning and ownerless rules
+  removing ownership; agent instruction files are matched case-sensitively and copies in example/template
+  folders are counted apart; a skill counts once (its `SKILL.md`); MCP launcher options are skipped, local
+  launch targets have no version to pin, and unpinned servers that launch the repository's own package are
+  counted apart; `id-token: write` alone is not a repository write; batch runs are resumable.
 - Keydue, agent-ledger and ai-vendor-kit now vendor KEL library 0.2.0 and export KEL 0.2 bundles.
 
 ## [0.2.0] - not yet released (prepared 2026-12-10)

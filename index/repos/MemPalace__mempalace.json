@@ -1,0 +1,98 @@
+{
+  "analysis_version": 3,
+  "commit": "4b446e965a3bcac02bc6416a7b437e486453f2af",
+  "counts": {
+    "agent_config_files": 1,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 16,
+    "jobs_with_job_level_permissions": 5,
+    "mcp_config_files": 5,
+    "mcp_servers": 4,
+    "mcp_servers_in_examples": 1,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 6,
+    "workflows_default_token_permissions": 3,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 3,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 3,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "CLAUDE.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [
+      {
+        "command": "mempalace-mcp",
+        "file": ".cursor-plugin/mcp.json",
+        "has_env": false,
+        "name": "mempalace",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "mempalace-mcp",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "mempalace",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "mempalace-mcp",
+        "file": "mcp.json",
+        "has_env": false,
+        "name": "mempalace",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "mempalace-mcp",
+        "file": "plugins/mempalace/mcp_config.json",
+        "has_env": false,
+        "name": "mempalace",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      }
+    ],
+    "workflows_default_token_permissions": {
+      ".github/workflows/ci.yml": [
+        "test-linux",
+        "test-windows",
+        "test-macos",
+        "test-milvus",
+        "lint",
+        "test-rust"
+      ],
+      ".github/workflows/docker-publish.yml": [
+        "smoke",
+        "build-gpu"
+      ],
+      ".github/workflows/version-guard.yml": [
+        "check-versions"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 3,
+  "repo": "MemPalace/mempalace",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

@@ -1,0 +1,66 @@
+{
+  "analysis_version": 3,
+  "commit": "8071131118ff79592ec1434090d9750eac600e62",
+  "counts": {
+    "agent_config_files": 15,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 112,
+    "jobs_with_job_level_permissions": 14,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 32,
+    "workflows_default_token_permissions": 2,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 3,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 30,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 2,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/skills/changelog-generation/SKILL.md",
+      ".claude/skills/feature-matrix-parity/SKILL.md",
+      ".claude/skills/github-issue-triage/SKILL.md",
+      ".claude/skills/github-issue/SKILL.md",
+      ".claude/skills/github-pr-review-session/SKILL.md",
+      ".claude/skills/github-pr/SKILL.md",
+      ".claude/skills/skill-creator/SKILL.md",
+      ".claude/skills/squash-merge/SKILL.md",
+      ".claude/skills/wit-breaking-change-check/SKILL.md",
+      ".claude/skills/zeroclaw/SKILL.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "crates/zeroclaw-plugins/AGENTS.md",
+      "crates/zeroclaw-runtime/AGENTS.md",
+      "crates/zeroclaw-runtime/src/agent/personality_templates/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/discord-release.yml": [
+        "discord"
+      ],
+      ".github/workflows/tweet-release.yml": [
+        "tweet"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 2,
+  "repo": "zeroclaw-labs/zeroclaw",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

@@ -1,0 +1,118 @@
+{
+  "analysis_version": 3,
+  "commit": "ef10c2c42fbf696b50d668a84b3fe966dc3d49fa",
+  "counts": {
+    "agent_config_files": 2,
+    "agent_config_files_in_examples": 2,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 1,
+    "ai_agent_workflows_with_write": 1,
+    "codeowners": 1,
+    "jobs": 62,
+    "jobs_with_job_level_permissions": 4,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 8,
+    "workflows_default_token_permissions": 4,
+    "workflows_job_level_permissions_only": 1,
+    "workflows_pull_request_target": 1,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 3,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 5,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".cursorrules",
+      "CLAUDE.md"
+    ],
+    "agent_config_files_in_examples": [
+      "cookbook/03_teams/20_human_in_the_loop/CLAUDE.md",
+      "cookbook/frameworks/antigravity/example_agent/AGENTS.md"
+    ],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/claude.yml": [
+        "claude"
+      ]
+    },
+    "codeowners_file": "CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/performance.yml": [
+        "langgraph-performance",
+        "agno-performance",
+        "combine-results"
+      ],
+      ".github/workflows/pr-lint.yml": [
+        "lint-pr"
+      ],
+      ".github/workflows/test.yml": [
+        "supported-runtime-page-guards",
+        "style-check-agno",
+        "style-check-agnoctl",
+        "style-check-cookbook",
+        "style-check-agno-infra",
+        "tests",
+        "shard-coverage",
+        "queue-store-parity"
+      ],
+      ".github/workflows/test_on_release.yml": [
+        "test-openai",
+        "test-google",
+        "test-anthropic",
+        "test-cohere",
+        "test-deepseek",
+        "test-fireworks",
+        "test-groq",
+        "test-mistral",
+        "test-nvidia",
+        "test-openrouter",
+        "test-perplexity",
+        "test-sambanova",
+        "test-together",
+        "test-xai",
+        "test-v0",
+        "test-ibm-watsonx",
+        "test-cerebras",
+        "test-deepinfra",
+        "test-aimlapi",
+        "test-dashscope",
+        "test-langdb",
+        "test-agents",
+        "test-agents-2",
+        "test-teams-1",
+        "test-teams-2",
+        "test-teams-3",
+        "test-teams-4",
+        "verify-split-test-coverage",
+        "test-workflows",
+        "test-embedder",
+        "test-knowledge-1",
+        "test-knowledge-3",
+        "test-knowledge-2",
+        "test-a2a",
+        "test-clean",
+        "test-agent-os",
+        "test-clean-os",
+        "test-remaining",
+        "test-db",
+        "test-company-1",
+        "test-company-2",
+        "test-fs",
+        "test-dev-setup",
+        "test-agentos-system"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 5,
+  "repo": "agno-agi/agno",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

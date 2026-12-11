@@ -44,7 +44,7 @@ MAX_DOWNLOAD = 300 * 1024 * 1024
 MAX_FILE = 512 * 1024
 USER_AGENT = f"tallyward-scan/{__version__} (+https://github.com/Keelhold/tallyward)"
 
-ANALYSIS_VERSION = 2  # bump when counts change meaning; cached batch results of another version are re-scanned
+ANALYSIS_VERSION = 3  # bump when counts change meaning; cached batch results of another version are re-scanned
 
 # Agent instruction files are matched case-sensitively, as the tools that read them do: `docs/agents.md` is a
 # documentation page about agents, `AGENTS.md` is an instruction file.
@@ -67,8 +67,13 @@ _PIN = re.compile(r"@\d+(\.\d+)*|==\d")
 
 
 def is_agent_config(path: str) -> bool:
-    return (posixpath.basename(path) in AGENT_CONFIG_NAMES or path in AGENT_CONFIG_PATHS
-            or any(path.startswith(d) and len(path) > len(d) for d in AGENT_CONFIG_DIRS))
+    if posixpath.basename(path) in AGENT_CONFIG_NAMES or path in AGENT_CONFIG_PATHS:
+        return True
+    for d in AGENT_CONFIG_DIRS:
+        if path.startswith(d) and len(path) > len(d):
+            # a skill is one folder: count its SKILL.md, not every script or asset beside it
+            return "/skills/" not in "/" + path or posixpath.basename(path) == "SKILL.md"
+    return False
 
 
 def is_mcp_file(path: str) -> bool:
@@ -98,7 +103,49 @@ def wanted(path: str) -> bool:
 
 
 # ------------------------------------------------------------------ MCP
-def mcp_servers(text: str) -> list[dict]:
+# launcher options that take a value (the value is not the package)
+_OPT_WITH_VALUE = {"--prefix", "--from", "-p", "--package", "--spec", "--with", "--python", "--registry", "--cache",
+                   "--index-url", "--extra-index-url", "-c", "--call", "--userconfig", "--node-options"}
+_RUNNERS = {"tsx", "ts-node", "node", "bun", "deno", "python", "python3", "esno", "vite-node"}
+
+
+def _launch_target(args: list[str], cmd: str = "npx") -> tuple[str, str | None]:
+    """(package, --from/--package/--spec value) from npx/uvx-style args, skipping options and their values."""
+    src_flags = {"--from", "--package", "--spec"} | ({"-p"} if cmd in ("npx", "pnpx", "bunx") else set())
+    pkgs, source, skip = [], None, False
+    for a in args:
+        if skip:
+            skip = False
+            continue
+        if a.startswith("-"):
+            name, eq, val = a.partition("=")
+            if name in _OPT_WITH_VALUE:
+                if name in src_flags:
+                    source = val if eq else ""  # "" is filled by the next arg
+                else:
+                    skip = not eq
+            continue
+        if source == "":
+            source = a
+            continue
+        if a not in ("run", "dlx", "exec"):
+            pkgs.append(a)
+    return (pkgs[0] if pkgs else ""), source
+
+
+def _norm(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name.lower())
+
+
+def _pkg_name(pkg: str) -> str:
+    p = pkg.split("==", 1)[0]
+    if p.startswith("@"):
+        scope, _, rest = p[1:].partition("/")
+        return scope + "/" + rest.split("@", 1)[0]
+    return p.split("@", 1)[0]
+
+
+def mcp_servers(text: str, repo_name: str | None = None) -> list[dict]:
     try:
         doc = json.loads(text)
     except ValueError:
@@ -115,17 +162,24 @@ def mcp_servers(text: str) -> list[dict]:
         cmd = cfg.get("command") if isinstance(cfg.get("command"), str) else ""
         args = [a for a in cfg.get("args", []) if isinstance(a, str)] if isinstance(cfg.get("args"), list) else []
         remote = isinstance(cfg.get("url"), str) or cfg.get("type") in ("http", "sse", "streamable-http")
-        pinned = None
-        if cmd in ("npx", "uvx", "pipx", "bunx", "pnpx") or (cmd == "docker" and "run" in args):
-            pkgs = [a for a in args if not a.startswith("-") and a not in ("run", "dlx")]
-            pkg = pkgs[0] if pkgs else ""
-            if cmd == "docker":
-                pkg = next((a for a in reversed(pkgs) if "/" in a or ":" in a), pkg)
-                pinned = "@sha256:" in pkg or bool(re.search(r":[\w.]*\d[\w.-]*$", pkg))
+        pinned, own = None, False
+        if cmd == "docker" and "run" in args:
+            pkgs = [a for a in args if not a.startswith("-") and a != "run"]
+            pkg = next((a for a in reversed(pkgs) if "/" in a or ":" in a), pkgs[0] if pkgs else "")
+            pinned = "@sha256:" in pkg or bool(re.search(r":[\w.]*\d[\w.-]*$", pkg))
+        elif cmd in ("npx", "uvx", "pipx", "bunx", "pnpx"):
+            pkg, source = _launch_target(args, cmd)
+            target = source or pkg
+            if not target or target.startswith(("$", ".", "/", "~")) or re.search(r"\.(whl|tgz|tar\.gz)$", target) \
+                    or (not source and pkg in _RUNNERS):
+                pinned = None  # a local file, folder or script: no registry version to pin
             else:
-                pinned = bool(_PIN.search(pkg.lstrip("@").split("/", 1)[-1])) and "@latest" not in pkg
+                pinned = bool(_PIN.search(target.lstrip("@").split("/", 1)[-1])) and "@latest" not in target
+                if repo_name:
+                    n, r = _norm(_pkg_name(target)), _norm(repo_name)
+                    own = n == r or n.split("/", 1)[0] == r or n.rsplit("/", 1)[-1] == r
         out.append({"name": str(name)[:80], "command": cmd[:40], "remote": remote, "pinned": pinned,
-                    "has_env": bool(cfg.get("env"))})
+                    "own_package": own, "has_env": bool(cfg.get("env"))})
     return out
 
 
@@ -299,7 +353,8 @@ def workflow_model(text: str, builtin: bool = False) -> dict | None:
 
 
 def _writes(p) -> bool:
-    return p == "write-all" or (isinstance(p, dict) and any(v == "write" for v in p.values()))
+    """A repository write scope. `id-token: write` only lets the job request an OIDC token, so it is not one."""
+    return p == "write-all" or (isinstance(p, dict) and any(v == "write" and k != "id-token" for k, v in p.items()))
 
 
 def workflow(text: str, builtin: bool = False) -> dict:
@@ -423,7 +478,7 @@ def analyze(files: dict[str, str], repo: str, commit: str | None = None, builtin
     mcp_files = [p for p in all_mcp if not is_example(p)]
     servers, example_servers = [], 0
     for p in all_mcp:
-        found = mcp_servers(files[p])
+        found = mcp_servers(files[p], repo.split("/")[-1])
         if is_example(p):
             example_servers += len(found)
         else:
@@ -440,7 +495,8 @@ def analyze(files: dict[str, str], repo: str, commit: str | None = None, builtin
     ai_write = [p for p in ai_wf if parsed[p]["ai_jobs_with_write"]]
     counts = {"agent_config_files": len(agent_files), "agent_config_files_in_examples": len(all_agent) - len(
                   agent_files), "mcp_config_files": len(mcp_files), "mcp_servers": len(servers),
-              "mcp_servers_unpinned": sum(1 for s in servers if s["pinned"] is False),
+              "mcp_servers_unpinned": sum(1 for s in servers if s["pinned"] is False and not s["own_package"]),
+              "mcp_servers_unpinned_own_package": sum(1 for s in servers if s["pinned"] is False and s["own_package"]),
               "mcp_servers_in_examples": example_servers,
               "workflows": len(wfs), "workflows_unparsed": len(wfs) - len(parsed),
               "workflows_top_level_permissions": len(parsed) - len(no_top),
@@ -555,7 +611,7 @@ def scan_github(repo: str, opener=urllib.request.urlopen, builtin_yaml: bool = F
 
 # ------------------------------------------------------------------ index
 INDEX_COUNTS = ("agent_config_files", "agent_config_files_in_examples", "mcp_servers", "mcp_servers_unpinned",
-                "mcp_servers_in_examples", "workflows", "workflows_unparsed", "workflows_top_level_permissions",
+                "mcp_servers_unpinned_own_package", "mcp_servers_in_examples", "workflows", "workflows_unparsed", "workflows_top_level_permissions",
                 "workflows_job_level_permissions_only", "workflows_reusable_inheriting",
                 "workflows_default_token_permissions", "jobs", "jobs_with_job_level_permissions",
                 "workflows_write_all", "workflows_pull_request_target", "ai_agent_workflows",
@@ -563,8 +619,9 @@ INDEX_COUNTS = ("agent_config_files", "agent_config_files_in_examples", "mcp_ser
 LABELS = {"agent_config_files": "AI agent instruction/config files",
           "agent_config_files_in_examples": "agent config files inside example/template folders (not findings)",
           "mcp_servers": "MCP servers defined", "mcp_servers_unpinned": "MCP servers launched without a pinned version",
+          "mcp_servers_unpinned_own_package": "unpinned MCP servers that launch the repository's own package (not findings)",
           "mcp_servers_in_examples": "MCP servers inside example/template folders (not findings)",
-          "workflows": "GitHub Actions workflows", "workflows_unparsed": "workflows that could not be parsed",
+          "workflows": "GitHub Actions workflows", "workflows_unparsed": "workflow files that could not be parsed or define no jobs",
           "workflows_top_level_permissions": "workflows with a top-level permissions block",
           "workflows_job_level_permissions_only": "workflows scoped per job only (every job sets permissions)",
           "workflows_reusable_inheriting": "reusable workflows (workflow_call only) inheriting the caller's token",
@@ -585,7 +642,8 @@ FIXES = {
     "ai_agent_workflows_with_write": "Run AI agent steps in a job with read-only token permissions and move "
                                      "write actions (comments, labels, pushes) to a separate job that checks the "
                                      "agent's output first.",
-    "mcp_servers_unpinned": "Pin MCP servers launched with npx/uvx/docker to an exact version or image digest.",
+    "mcp_servers_unpinned": "Pin third-party MCP servers launched with npx/uvx/docker to an exact version or image "
+                            "digest.",
     "workflows_write_all": "Replace `permissions: write-all` with the specific scopes the workflow needs.",
 }
 

@@ -1,0 +1,72 @@
+{
+  "analysis_version": 3,
+  "commit": "574ba0456396f22a6466421179904dae771c4e6e",
+  "counts": {
+    "agent_config_files": 13,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 4,
+    "ai_agent_workflows": 3,
+    "ai_agent_workflows_with_write": 3,
+    "codeowners": 1,
+    "jobs": 108,
+    "jobs_with_job_level_permissions": 44,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 49,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 1,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 48,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 1,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/commands/api-update.md",
+      ".claude/commands/changelog.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/AGENTS.md",
+      "docs/CLAUDE.md",
+      "python/AGENTS.md",
+      "python/providers/AGENTS.md",
+      "ts/AGENTS.md",
+      "ts/e2e-tests/AGENTS.md",
+      "ts/packages/cli/AGENTS.md",
+      "ts/packages/core/AGENTS.md",
+      "ts/packages/providers/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      ".claude/commands/api-update.md",
+      ".claude/commands/changelog.md",
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/docs.changelog-to-docs.yml": [
+        "suggest-docs-updates"
+      ],
+      ".github/workflows/docs.sdk-change-sync.yml": [
+        "sync-docs"
+      ],
+      ".github/workflows/docs.sync-connect-clients.yml": [
+        "sync-clients"
+      ]
+    },
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 7,
+  "repo": "ComposioHQ/composio",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

@@ -1,0 +1,86 @@
+{
+  "analysis_version": 3,
+  "commit": "7e620b60e3a787df37b81bd7eb1f3ad395daf35a",
+  "counts": {
+    "agent_config_files": 7,
+    "agent_config_files_in_examples": 10,
+    "agent_configs_without_owner": 4,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 131,
+    "jobs_with_job_level_permissions": 55,
+    "mcp_config_files": 2,
+    "mcp_servers": 2,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 59,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 8,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 59,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 0,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md",
+      "libs/code/AGENTS.md",
+      "libs/evals/AGENTS.md",
+      "libs/partners/AGENTS.md",
+      "libs/talon/deepagents_talon/defaults/AGENTS.md",
+      "libs/talon/deepagents_talon/defaults/agents/external-research/AGENTS.md",
+      "libs/talon/deepagents_talon/defaults/agents/internal-research/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [
+      "examples/content-builder-agent/AGENTS.md",
+      "examples/deploy-coding-agent/AGENTS.md",
+      "examples/deploy-content-writer/AGENTS.md",
+      "examples/deploy-content-writer/user/AGENTS.md",
+      "examples/deploy-gtm-agent/AGENTS.md",
+      "examples/deploy-gtm-agent/subagents/market-researcher/AGENTS.md",
+      "examples/deploy-mcp-docs-agent/AGENTS.md",
+      "examples/nvidia_deep_agent/src/AGENTS.md",
+      "examples/talon/AGENTS.md",
+      "examples/text-to-sql-agent/AGENTS.md"
+    ],
+    "agent_configs_without_owner": [
+      "AGENTS.md",
+      "libs/evals/AGENTS.md",
+      ".mcp.json",
+      "openwiki/.claims/integrations/mcp.json"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [
+      {
+        "command": "",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "docs-langchain",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "reference-langchain",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      }
+    ],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 4,
+  "repo": "langchain-ai/deepagents",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

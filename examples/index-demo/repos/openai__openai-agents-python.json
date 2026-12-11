@@ -1,5 +1,5 @@
 {
-  "analysis_version": 2,
+  "analysis_version": 3,
   "commit": "750c23c8442c3f974136137ed9c5fa293c2b1eed",
   "counts": {
     "agent_config_files": 1,
@@ -14,6 +14,7 @@
     "mcp_servers": 0,
     "mcp_servers_in_examples": 0,
     "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
     "workflows": 10,
     "workflows_default_token_permissions": 0,
     "workflows_job_level_permissions_only": 1,
