@@ -17,6 +17,19 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
 
 ### Added
+- **Flight recorder v0.1** (`tallyward/recorder/`, Apache-2.0; [docs/FLIGHT_RECORDER.md](docs/FLIGHT_RECORDER.md)):
+  signed, tamper-evident KEL 0.2 `action_receipt` records for any non-human actor (AI agents, bots, service
+  accounts, API keys, scripts, CI jobs) with the seven WIMSE AIMS section 11 audit items, salted digests
+  instead of raw content, per-entry Ed25519 signatures, hybrid-signed (Ed25519 + ML-DSA-65) RFC 6962
+  checkpoints, a crash-safe append-only store, a separate signer process, an optional RFC 3161 hook and an
+  offline bundle that `tallyward kel verify` checks (checkpoints, tail truncation, sealed runs). Front-ends:
+  MCP stdio proxy with allow/deny policy, Claude Code and Agent SDK hooks, LangChain callback, OpenTelemetry
+  span processor, decorator, `tallyward-record -- <command>` and JSON event ingest. Commands
+  `tallyward-recorder`, `tallyward-record`, `tallyward recorder`.
+- **Incident replay and chain-of-custody package** (`tallyward/flightops/`, PolyForm Small Business):
+  `tallyward replay` (verified timeline per actor, Markdown and single-file HTML) and
+  `tallyward custody-export` / `custody-verify` (selected receipts with Merkle inclusion and consistency
+  proofs, checkpoints, time-stamps and a signed custody log).
 - **Repository scan and AI Agent Governance Index** (`tallyward/openscan/repo.py`, Apache-2.0):
   `tallyward-scan --github owner/repo` downloads a public repository's tarball without credentials and reads
   matching files from the archive without extracting it (symlinks, large and secret-looking files skipped);

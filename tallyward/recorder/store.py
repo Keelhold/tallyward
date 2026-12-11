@@ -368,7 +368,8 @@ class RecorderCore:
             on_behalf_of=None, resource={"kind": "flight_recorder", "id": self.run_id}, action=action,
             decision="allow", outcome="success", correlation_id=self.run_id, rule_version="unversioned",
             summary=summary, record_id="pending",
-            data={"kind": c.RECEIPT_KIND, "evidence_class": "system", "phase": "event", "posture": None,
+            data={"kind": c.RECEIPT_KIND, "evidence_class": "system", "actor_type": "workload", "phase": "event",
+                  "posture": None,
                   "remediation": c.jsonable(remediation) if remediation else None, **extra})
 
     def append(self, record: dict) -> dict:

@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """Flight recorder core: receipts, Merkle checkpoints, crash safety, tamper and truncation detection,
 signer process, RFC 3161 hook, offline bundle and the extended verifier."""
+import contextlib
 import hashlib
 import io
 import json
@@ -413,6 +414,16 @@ class BundleTest(unittest.TestCase):
             self.assertFalse(rep["sealed"])
             strict = verify_bundle_dir(os.path.join(d, "b"), trust(P))
             self.assertTrue(any("not sealed" in p for p in strict["problems"]))
+
+    def test_example_demo(self):
+        import runpy
+        demo = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "examples",
+                            "flight-recorder", "demo.py")
+        with TempDir() as d:
+            g = runpy.run_path(demo, run_name="demo")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(g["main"](["--out", os.path.join(d, "o")]), 0)
+            self.assertIn("tail truncated", out.getvalue())
 
     def test_cli_flow(self):
         from tallyward.recorder.cli import bench, main
