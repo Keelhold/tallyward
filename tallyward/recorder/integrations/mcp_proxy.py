@@ -211,6 +211,7 @@ class McpProxy:
             proc.terminate()
             code = proc.wait(timeout=10)
         down.join(timeout=10)
+        proc.stdout.close()
         for k, (attempt, tool, t0, call_id) in list(self._pending.items()):
             self._pending.pop(k, None)
             try:

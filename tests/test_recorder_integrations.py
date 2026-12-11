@@ -25,6 +25,16 @@ from tallyward.recorder.policy import Policy
 
 from recorder_fakes import FakeSpan, TempDir, fake_mcp_server_cmd, keys, trust
 
+
+def _read(path, mode="rb", **kw):
+    with open(path, mode, **kw) as fh:
+        return fh.read()
+
+
+def _write(path, data, mode="wb"):
+    with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8"})) as fh:
+        fh.write(data)
+
 P = "acme-ops"
 POLICY = {"format": "tallyward-recorder-policy", "version": 1, "default": "allow",
           "rules": [{"id": "no-delete", "tool": "delete_*", "decision": "deny", "reason": "deletes need a human"},
@@ -57,10 +67,10 @@ class PolicyTest(unittest.TestCase):
                 Policy(bad)
         with TempDir() as d:
             f = os.path.join(d, "p.json")
-            open(f, "w").write("{bad")
+            _write(f, "{bad", "w")
             with self.assertRaises(RecorderError):
                 Policy.load(f)
-            open(f, "w").write(json.dumps(POLICY))
+            _write(f, json.dumps(POLICY), "w")
             self.assertEqual(Policy.load(f).version, p.version)
 
 
@@ -102,7 +112,7 @@ class McpProxyTest(unittest.TestCase):
             self.assertEqual(outcomes[("fake-fs/read_file", "result")], "success")
             self.assertEqual(outcomes[("fake-fs/fails", "result")], "failure")
             self.assertEqual(outcomes[("fake-fs/explode", "result")], "failure")
-            self.assertNotIn("/a", open(os.path.join(d, "r", "entries.jsonl"), encoding="utf-8").read())
+            self.assertNotIn("/a", _read(os.path.join(d, "r", "entries.jsonl"), "r", encoding="utf-8"))
 
     def test_fail_closed_and_open(self):
         class Broken:

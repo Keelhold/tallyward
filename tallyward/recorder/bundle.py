@@ -143,16 +143,18 @@ def is_flight_bundle(path: str) -> bool:
         return False
 
 
-def _entry_sig_problem(doc: dict, trust: kel.TrustStore, producer: str, issued: str) -> str | None:
+def _entry_sig_problem(doc: dict, trust: kel.TrustStore, producer: str) -> str | None:
+    """Entry signatures are checked like KEL blob signatures: trusted for this producer and not revoked.
+    Key validity windows are not applied per entry, because `ran_at` is the event time (ingested events
+    can predate the key), not the signing time; the hybrid-signed checkpoints carry the signing time."""
     s = doc["sig"]
     known = trust.lookup(s["kid"])
     if known is None:
         return f"signed by a key that is not trusted ({s['kid'][:40]})"
     if known[0] != producer or known[1] != "Ed25519":
         return f"signed by a key trusted for {known[0]!r} ({known[1]}), not for {producer!r} (Ed25519)"
-    kp = trust.key_problems(s["kid"], issued)
-    if kp:
-        return kp[0]
+    if trust.is_revoked(s["kid"]):
+        return f"signed by revoked key {s['kid']}"
     try:
         sig = kel.unb64u(s["sig"])
     except ValueError:
@@ -295,8 +297,7 @@ def check_entry(doc: dict, n: int, run_id: str, prev: str | None, trust, prod: s
         out.append("wrong run or sequence number (entries deleted, reordered or spliced)")
     if prev is not False and e["prev"] != prev:
         out.append("hash chain broken (an earlier entry was changed or removed)")
-    ran = e["record"].get("ran_at")
-    why = _entry_sig_problem(doc, trust, prod, ran[:19] + "Z" if isinstance(ran, str) and len(ran) >= 20 else "")
+    why = _entry_sig_problem(doc, trust, prod)
     if why:
         out.append(why)
     rec = e["record"]

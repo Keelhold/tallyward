@@ -201,6 +201,10 @@ what the actor did (receipts prove what was recorded, not that it was right).
 - The OpenTelemetry GenAI conventions are in Development status and may change; `observed` receipts depend on
   spans actually reaching the processor.
 - The MCP proxy covers the stdio transport; a Streamable HTTP reverse proxy is not included yet.
+- In-process hooks (`claude-hook --store`) reopen and re-verify the store on every call, which grows with
+  the run; use `--connect` to a running signer for anything beyond development.
+- Entry signatures are checked for trust and revocation; key validity dates are applied to the
+  hybrid-signed checkpoints and KEL bundles, which carry the signing time.
 - One writer per run store (a file lock enforces it). For many processes, run one signer and connect to it.
 - The unix-socket signer is POSIX only; on Windows use `tcp:127.0.0.1:PORT` with the token file.
 - Integrations were tested against the hook formats in the Claude Code hooks reference and the Agent SDK types,
