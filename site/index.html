@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallyward Flight Recorder: proof of what your AI agents did</title>
+<meta name="description" content="Free, open flight recorder for AI agents, bots and scripts. Every action becomes a signed receipt anyone can verify offline. Install in five minutes.">
+<style>
+  :root { --ink:#f2efe8; --dim:#8d8a83; --bg:#0b0b0c; --hit:#ffb347; --bad:#ff5a4e; --ok:#7ee08a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width:760px; margin:0 auto; padding:12vh 24px 10vh; }
+  h1 { font-size:clamp(40px,7vw,72px); line-height:1.02; letter-spacing:-0.02em; margin:0 0 28px; font-weight:400; }
+  h1 em { color:var(--hit); font-style:italic; }
+  h2 { font-size:28px; font-weight:400; margin:72px 0 12px; }
+  p { color:var(--dim); max-width:620px; }
+  p strong { color:var(--ink); font-weight:400; }
+  ol { padding:0; list-style:none; counter-reset:s; }
+  li { counter-increment:s; margin:0 0 26px; }
+  li::before { content:counter(s); font-size:14px; color:var(--hit); display:block; letter-spacing:.1em; }
+  pre { margin:6px 0 0; padding:14px 16px; background:#141416; border-left:2px solid #2a2a2e; overflow-x:auto;
+        font:14px/1.55 ui-monospace, Consolas, monospace; color:var(--ink); white-space:pre; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .copy { font:12px ui-monospace, monospace; background:none; color:var(--dim); border:1px solid #2a2a2e;
+          padding:4px 10px; margin-top:6px; cursor:pointer; }
+  .copy:focus-visible, a:focus-visible { outline:2px solid var(--hit); outline-offset:2px; }
+  a { color:var(--ink); }
+  footer { margin-top:96px; font-size:14px; color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your AI agents act.<br><em>Can you prove what they did?</em></h1>
+  <p><strong>Tallyward Flight Recorder</strong> turns every action of an AI agent, bot, script or CI job into a signed
+     receipt. Anyone can check those receipts offline, with no account and no server. If one line is changed, the check fails.</p>
+  <p>Free and open source. Five minutes from now you will have your first proof.</p>
+
+  <h2>Five minutes</h2>
+  <ol>
+    <li>Install
+      <pre>pip install "tallyward[kel]"</pre><button class="copy">copy</button></li>
+    <li>Make your signing keys (once)
+      <pre>tallyward-recorder keygen --keys keys --producer me</pre><button class="copy">copy</button></li>
+    <li>Run anything through the recorder: an agent, a script, a cron job
+      <pre>tallyward-record --store runs/demo --keys keys --producer me \
+  --actor my-agent --actor-type ai_agent --seal -- python my_agent.py</pre><button class="copy">copy</button></li>
+    <li>Export the proof
+      <pre>tallyward-recorder export --store runs/demo --keys keys --producer me --out proof</pre><button class="copy">copy</button></li>
+    <li>Anyone verifies it, offline
+      <pre>tallyward-recorder verify --trust keys/kel-public-keys.json proof
+<span class="ok">OK   proof: 4 entries under 2 hybrid-signed checkpoints, sealed=True</span></pre><button class="copy">copy</button></li>
+  </ol>
+
+  <h2>Now try to cheat</h2>
+  <p>Open <code>proof/entries.jsonl</code>, change one word, and verify again.</p>
+  <pre><span class="bad">FAIL proof
+     - entries.jsonl differs from the signed manifest
+     - entry 1: Ed25519 signature does not verify (entry changed or forged)</span></pre>
+  <p>That is the whole point. An agent's history can't be quietly rewritten, not by the agent, not by an
+     insider, not later.</p>
+
+  <h2>Works with what you run</h2>
+  <p>Claude Code hooks, MCP servers, any browser or agent through a local proxy, Python decorators, any command,
+     and JSON events from any system. Signed with Ed25519 plus post-quantum ML-DSA-65. Receipts follow the open KEL format
+     and its ISO/IEC 24970 logging profile.</p>
+  <p><a href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All quickstarts</a> ·
+     <a href="https://github.com/Keelhold/tallyward">Source on GitHub</a></p>
+
+  <footer>Tallyward by Keelhold. Recorder code Apache-2.0.</footer>
+</main>
+<script>
+  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+    const t = b.previousElementSibling.innerText.split("\n").filter(l => !/^(OK|FAIL) /.test(l)).join("\n");
+    navigator.clipboard.writeText(t).then(() => { b.textContent = "copied"; setTimeout(() => b.textContent = "copy", 1500); });
+  }));
+</script>
+</body>
+</html>
