@@ -39,7 +39,11 @@ RULES = [
      "recursive delete of a root, home or system folder"),
     ("rm-recursive", "ask", r"\brm\s+(-[a-z]*\s+)*-[a-z]*r", "recursive delete"),
     ("ps-remove-recurse", "ask", r"\bremove-item\b.*-recurse|\b(rd|rmdir)\s+/s\b|\bdel\s+/[sq]", "recursive delete (Windows)"),
-    ("ps-remove-root", "deny", r"\bremove-item\b.*-recurse.*\s(c:\\?|\$env:userprofile|~|\\)\s*($|;|-)", "recursive delete of a drive or profile"),
+    # the target may come before or after -Recurse, with or without -Path, quotes or a trailing \*
+    ("ps-remove-root", "deny", r"\b(remove-item|ri|rm|rd|rmdir|del)\b(?=[^|;&\n]*\s-r(ecurse)?\b)[^|;&\n]*?\s[\"']?"
+     r"([a-z]:[\\/]?\*?|\$env:(userprofile|systemroot|homepath|systemdrive)[\\/]?\*?|\$home[\\/]?\*?|~[\\/]?\*?|[\\/])[\"']?\s*($|;|&|\||\s-)"
+     r"|\b(rd|rmdir|del|erase)\b(?=[^|;&\n]*\s/s\b)[^|;&\n]*?\s[\"']?[a-z]:[\\/]?\*?[\"']?\s*($|;|&|\||\s/)",
+     "recursive delete of a drive or profile"),
     ("disk-wipe", "deny", CMD + r"(sudo\s+)?(mkfs(\.\w+)?|wipefs|format-volume|format\s+[a-z]:|diskpart|clear-disk|initialize-disk)\b|\bdd\s+.*\bof=/dev/(sd|nvme|disk|hd)", "formats or overwrites a disk"),
     ("sql-drop", "deny", r"\b(drop\s+(database|schema|table)|truncate\s+table)\b", "drops or empties a database"),
     ("cloud-delete", "deny",
