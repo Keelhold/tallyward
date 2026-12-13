@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tallyward Flight Recorder · Keelhold</title>
-<meta name="description" content="Know exactly what your AI agents did. Every action signed the moment it happens, verifiable by anyone, offline. Free and open source.">
+<meta name="description" content="Know exactly what your AI agents did. Every action signed the moment it happens, verifiable by anyone, offline. Recorder and verifier are Apache-2.0.">
 <meta name="theme-color" content="#f7f8f6">
 <style>
 /* Keelhold system. Hull White, Deepwater, Keel Verdigris; Signal Red is reserved for failures. */
@@ -97,7 +97,7 @@ footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:
   <section class="hero wrap">
     <p class="eyebrow">Tallyward Flight Recorder</p>
     <h1>Know exactly what your AI agents did.</h1>
-    <p class="lead">Every action is signed the moment it happens. Anyone can verify the record, offline, years later. If a single line is changed, it shows.</p>
+    <p class="lead">Every action is signed the moment it happens. Anyone with the public key can verify the record offline. If a single line is changed or removed, it shows.</p>
     <div class="actions">
       <a class="btn solid" href="#start">Get started, free</a>
       <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Read the docs →</a>
@@ -109,7 +109,7 @@ footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:
       <figure>
         <img src="replay.png" width="2560" height="1858"
              alt="Tallyward incident replay: a verified timeline of a billing agent's actions, with one database command blocked by policy.">
-        <figcaption>Incident replay from a real run. A billing agent's actions, each one verified, with a destructive database command blocked by policy.</figcaption>
+        <figcaption>Incident replay from a scripted demo run (synthetic data). A billing agent's actions, each one verified, with a destructive database command blocked by policy.</figcaption>
       </figure>
     </div>
   </section>
@@ -124,6 +124,7 @@ footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:
     <div>
       <h2>Get started</h2>
       <p>Runs on your laptop, in CI or on a server. Nothing leaves your machine.</p>
+      <p>What it proves: the record was not edited after it was signed. What it does not prove: that the record is complete or true. Whoever holds the signing key can write a different history, so keep keys away from the agent and time-stamp or publish checkpoints.</p>
       <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All integrations →</a>
     </div>
     <div class="term">
@@ -134,7 +135,8 @@ pip install "tallyward[kel]"
 <span class="c"># create signing keys, once</span>
 tallyward-recorder keygen --keys keys --producer me
 
-<span class="c"># run your agent through the recorder</span>
+<span class="c"># wrap a command: one receipt when it starts, one with its result</span>
+<span class="c"># (per-tool-call receipts: Claude Code hook, MCP proxy or Python API)</span>
 tallyward-record --store runs/demo --keys keys --producer me \
   --actor my-agent --actor-type ai_agent --seal -- python my_agent.py
 
