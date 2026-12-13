@@ -210,8 +210,28 @@ def cmd_mcp_proxy(a) -> int:
 
 def cmd_claude_hook(a) -> int:
     from .integrations.claude import main_hook
+    shell = {"rules_file": a.shell_rules, "trusted_file": a.shell_trusted} if a.shell_checkpoint else None
     return main_hook(lambda: _recorder(a, "ai_agent", "intercepted", checkpoint_seconds=None), _policy(a),
-                     fail_closed=a.fail_closed)
+                     fail_closed=a.fail_closed, shell=shell)
+
+
+def cmd_shell_check(a) -> int:
+    """Exit 0 allow, 1 ask, 2 deny; prints the findings as JSON."""
+    from .integrations.shell_checkpoint import inspect
+    r = inspect(a.command, rules_file=a.rules, trusted_file=a.trusted)
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    return {"allow": 0, "ask": 1, "deny": 2}[r["verdict"]]
+
+
+def cmd_shell_trust(a) -> int:
+    from .integrations.shell_checkpoint import trust
+    try:
+        trust(a.command, a.trusted)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    print("trusted: this exact command will no longer ask")
+    return 0
 
 
 def bench(n: int = 2000, fsync: str = "checkpoint", remote: bool = False) -> dict:
@@ -344,7 +364,21 @@ def build_parser() -> argparse.ArgumentParser:
     _add_sink(p)
     p.add_argument("--policy")
     p.add_argument("--fail-closed", action="store_true")
+    p.add_argument("--shell-checkpoint", action="store_true", help="also inspect shell commands: deny, ask or allow")
+    p.add_argument("--shell-rules", help="extra rules JSON {rules: [{id, verdict, pattern, reason}]}")
+    p.add_argument("--shell-trusted", help="trusted-commands JSON written by shell-trust")
     p.set_defaults(func=cmd_claude_hook)
+
+    p = sub.add_parser("shell-check", help="inspect one shell command: exit 0 allow, 1 ask, 2 deny")
+    p.add_argument("command")
+    p.add_argument("--rules")
+    p.add_argument("--trusted")
+    p.set_defaults(func=cmd_shell_check)
+
+    p = sub.add_parser("shell-trust", help="approve an 'ask' command so it no longer asks (never a deny)")
+    p.add_argument("command")
+    p.add_argument("--trusted", required=True)
+    p.set_defaults(func=cmd_shell_trust)
 
     p = sub.add_parser("bench", help="measure per-receipt latency")
     p.add_argument("--n", type=int, default=2000)

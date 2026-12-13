@@ -26,6 +26,7 @@ import json
 import sys
 from typing import Any
 
+from . import shell_checkpoint
 from ..api import _MISSING, Recorder
 
 EVENTS = ("PreToolUse", "PostToolUse", "PostToolUseFailure")
@@ -46,8 +47,11 @@ def _tool(inp: dict) -> str:
     return name
 
 
-def handle(rec: Recorder, inp: dict, policy=None) -> dict | None:
-    """Record one hook event. Returns the JSON to print (a PreToolUse deny) or None."""
+def handle(rec: Recorder, inp: dict, policy=None, shell: dict | None = None) -> dict | None:
+    """Record one hook event. Returns the JSON to print (a PreToolUse deny or ask) or None.
+
+    shell: when given ({"rules_file": ..., "trusted_file": ...}, either may be None), shell commands also go through
+    the shell checkpoint: deny blocks, ask makes Claude Code ask the person first; each finding is in the receipt."""
     ev = inp.get("hook_event_name")
     if ev not in EVENTS:
         return None
@@ -65,6 +69,17 @@ def handle(rec: Recorder, inp: dict, policy=None) -> dict | None:
                        rule_version=rv, **common)
             return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                            "permissionDecisionReason": f"Blocked by policy: {why}"}}
+        cmd = shell_checkpoint.command_of(inp.get("tool_name"), inp.get("tool_input")) if shell is not None else None
+        if cmd is not None:
+            chk = shell_checkpoint.inspect(cmd, **shell)
+            if chk["verdict"] != "allow":
+                said = "; ".join(f["reason"] for f in chk["findings"] if f["verdict"] == chk["verdict"])
+                rec.record(decision="deny" if chk["verdict"] == "deny" else "allow",
+                           outcome="blocked" if chk["verdict"] == "deny" else "pending", phase="decision",
+                           policy_ref="shell-checkpoint#" + ",".join(f["rule"] for f in chk["findings"]),
+                           reason=said, extra={"shell_checkpoint": chk}, **common)
+                return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": chk["verdict"],
+                                               "permissionDecisionReason": f"Shell checkpoint: {said}"}}
         rec.record(decision="allow", outcome="pending", phase="attempt", policy_ref=ref, rule_version=rv,
                    extra={"permission_mode": inp.get("permission_mode")}, **common)
         return None
@@ -78,7 +93,7 @@ def handle(rec: Recorder, inp: dict, policy=None) -> dict | None:
 
 
 def main_hook(make_recorder, policy=None, *, fail_closed: bool = False, stdin=None, stdout=None,
-              stderr=None) -> int:
+              stderr=None, shell: dict | None = None) -> int:
     """Entry point for one hook invocation. `make_recorder()` returns a Recorder."""
     stdin, stdout, stderr = stdin or sys.stdin, stdout or sys.stdout, stderr or sys.stderr
     try:
@@ -91,12 +106,21 @@ def main_hook(make_recorder, policy=None, *, fail_closed: bool = False, stdin=No
     try:
         rec = make_recorder()
         try:
-            out = handle(rec, inp, policy)
+            out = handle(rec, inp, policy, shell)
         finally:
             rec.close(seal=False)
     except Exception as exc:  # noqa: BLE001 - never crash the agent's tool loop
         print(f"tallyward-recorder claude-hook: could not record: {type(exc).__name__}: {str(exc)[:200]}",
               file=stderr)
+        cmd = shell_checkpoint.command_of(inp.get("tool_name"), inp.get("tool_input")) if shell is not None else None
+        if cmd is not None and inp.get("hook_event_name") == "PreToolUse":
+            chk = shell_checkpoint.inspect(cmd, **shell)   # a shell deny never depends on the receipt being written
+            if chk["verdict"] != "allow":
+                said = "; ".join(f["reason"] for f in chk["findings"] if f["verdict"] == chk["verdict"])
+                stdout.write(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": chk["verdict"],
+                                                                "permissionDecisionReason": f"Shell checkpoint (not recorded): {said}"}}))
+                stdout.flush()
+                return 0
         return 2 if fail_closed and inp.get("hook_event_name") == "PreToolUse" else 0
     if out is not None:
         stdout.write(json.dumps(out))

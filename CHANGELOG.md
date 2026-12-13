@@ -7,6 +7,10 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
+## Unreleased: shell checkpoint
+
+- `shell-check`, `shell-trust` and `claude-hook --shell-checkpoint`: allow, ask or deny each agent shell command (bash, zsh, PowerShell); destructive, download-and-run, secret-shipping and history-rewriting commands; hidden Unicode tags, zero-width, bidi and look-alike letters; owner rules and exact-command trust.
+
 ## [Unreleased]
 
 ### Added

@@ -15,7 +15,7 @@ OPEN_FILES = {"tallyward/__init__.py", "tests/test_kel.py", "tests/test_kel_v02.
               "tests/jsonschema_mini.py", "tests/test_openscan.py", "tests/test_export_recipes.py",
               "tests/test_kel_tlog.py", "tests/test_kel_receipts.py", "tests/test_fuzz_kel.py", "tests/test_openmcp.py",
               "tests/test_action.py", "tests/test_repo_scan.py", "tests/test_recorder.py",
-              "tests/test_recorder_integrations.py", "tests/test_recorder_gateway.py", "tests/recorder_fakes.py",
+              "tests/test_recorder_integrations.py", "tests/test_recorder_gateway.py", "tests/test_shell_checkpoint.py", "tests/recorder_fakes.py",
               "examples/flight-recorder/demo.py"}
 ALLOWED = {"tallyward", "tallyward.kel", "tallyward.openscan", "tallyward.openmcp", "tallyward.recorder"}
 SPDX = re.compile(r"SPDX-License-Identifier: (\S+)")
