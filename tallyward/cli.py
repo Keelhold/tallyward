@@ -254,6 +254,15 @@ def build_parser():
     dm.set_defaults(func=cmd_demo)
 
     sub.add_parser("mcp", help="run the open read-only MCP server on stdio (same as tallyward-mcp)", add_help=False)
+    sub.add_parser("recorder", help="flight recorder for any non-human actor (same as tallyward-recorder)",
+                   add_help=False)
+    sub.add_parser("replay", help="verified incident timeline from a flight bundle, custody package or store",
+                   add_help=False)
+    sub.add_parser("custody-export", help="signed chain-of-custody package of selected flight-recorder receipts",
+                   add_help=False)
+    sub.add_parser("custody-verify", help="verify a chain-of-custody package offline", add_help=False)
+    sub.add_parser("record", help="run a command and record it as a signed receipt: tallyward record ... -- cmd",
+                   add_help=False)
 
     from .tenx.cli10x import add_parsers
     add_parsers(sub)
@@ -267,6 +276,12 @@ def main(argv=None):
     if args[:1] == ["mcp"]:  # the open stdio MCP server (Apache-2.0); its own options follow
         from .openmcp.server import main as mcp_main
         return mcp_main(args[1:])
+    if args[:1] in (["recorder"], ["record"]):  # the open flight recorder (Apache-2.0)
+        from .recorder.cli import main as recorder_main
+        return recorder_main(args[1:] if args[0] == "recorder" else args)
+    if args[:1] in (["replay"], ["custody-export"], ["custody-verify"]):
+        from .flightops.cli import main as flightops_main
+        return flightops_main(args)
     a = build_parser().parse_args(argv)
     try:
         return a.func(a)

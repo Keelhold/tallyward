@@ -7,7 +7,14 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
+## Unreleased: shell checkpoint
+
+- `shell-check`, `shell-trust` and `claude-hook --shell-checkpoint`: allow, ask or deny each agent shell command (bash, zsh, PowerShell); destructive, download-and-run, secret-shipping and history-rewriting commands; hidden Unicode tags, zero-width, bidi and look-alike letters; owner rules and exact-command trust.
+
 ## [Unreleased]
+
+### Added
+- Browser gateway (`tallyward-recorder browser-gateway`): a local proxy that signs a receipt for every request from any browser or agent and enforces host and path policy; HTTPS tunnelled, private addresses refused, fails closed.
 
 ### Added (KEL standards work)
 - **KEL profile for ISO/IEC 24970 (AI system logging), for every actor** (`tallyward/kel/PROFILE-ISO24970.md`,
@@ -45,7 +52,19 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   2027 for Annex III and 2 August 2028 for Annex I). `docs/MAPPING_PACKS.md` lists the regulatory dates
   referenced, each checked at the primary source (EU Digital Omnibus, Colorado SB 26-189, Federal Reserve
   SR 26-2, OCC Bulletin 2026-13).
-
+- **Flight recorder v0.1** (`tallyward/recorder/`, Apache-2.0; [docs/FLIGHT_RECORDER.md](docs/FLIGHT_RECORDER.md)):
+  signed, tamper-evident KEL 0.2 `action_receipt` records for any non-human actor (AI agents, bots, service
+  accounts, API keys, scripts, CI jobs) with the seven WIMSE AIMS section 11 audit items, salted digests
+  instead of raw content, per-entry Ed25519 signatures, hybrid-signed (Ed25519 + ML-DSA-65) RFC 6962
+  checkpoints, a crash-safe append-only store, a separate signer process, an optional RFC 3161 hook and an
+  offline bundle that `tallyward kel verify` checks (checkpoints, tail truncation, sealed runs). Front-ends:
+  MCP stdio proxy with allow/deny policy, Claude Code and Agent SDK hooks, LangChain callback, OpenTelemetry
+  span processor, decorator, `tallyward-record -- <command>` and JSON event ingest. Commands
+  `tallyward-recorder`, `tallyward-record`, `tallyward recorder`.
+- **Incident replay and chain-of-custody package** (`tallyward/flightops/`, PolyForm Small Business):
+  `tallyward replay` (verified timeline per actor, Markdown and single-file HTML) and
+  `tallyward custody-export` / `custody-verify` (selected receipts with Merkle inclusion and consistency
+  proofs, checkpoints, time-stamps and a signed custody log).
 - **Repository scan and AI Agent Governance Index** (`tallyward/openscan/repo.py`, Apache-2.0):
   `tallyward-scan --github owner/repo` downloads a public repository's tarball without credentials and reads
   matching files from the archive without extracting it (symlinks, large and secret-looking files skipped);
