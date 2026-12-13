@@ -182,6 +182,22 @@ def cmd_ingest_server(a) -> int:
     return 0
 
 
+def cmd_browser_gateway(a) -> int:
+    from .integrations.browser_gateway import BrowserGateway
+    rec = _recorder(a, "ai_agent", "intercepted")
+    gw = BrowserGateway(rec, policy=_policy(a), port=a.port).start()
+    print(f"proxy http://127.0.0.1:{gw.port} (point any browser or agent at it); Ctrl+C stops", file=sys.stderr, flush=True)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        gw.stop()
+        rec.close(seal=not a.connect, reason="browser gateway stopped")
+    return 0
+
+
 def cmd_mcp_proxy(a) -> int:
     from .integrations.mcp_proxy import McpProxy
     cmd = list(a.command)
@@ -309,6 +325,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=7342)
     p.add_argument("--ingest-token-file", required=True, help="where to write the bearer token (0600)")
     p.set_defaults(func=cmd_ingest_server)
+
+    p = sub.add_parser("browser-gateway", help="local proxy for any browser or agent: a signed receipt per request, policy blocks")
+    _add_sink(p)
+    p.add_argument("--policy")
+    p.add_argument("--port", type=int, default=8899)
+    p.set_defaults(func=cmd_browser_gateway)
 
     p = sub.add_parser("mcp-proxy", help="MCP stdio proxy that records every tools/call: ... -- server cmd")
     _add_sink(p)

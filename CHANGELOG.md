@@ -9,6 +9,9 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Added
+- Browser gateway (`tallyward-recorder browser-gateway`): a local proxy that signs a receipt for every request from any browser or agent and enforces host and path policy; HTTPS tunnelled, private addresses refused, fails closed.
+
 ### Security
 - **KEL library 0.2.1** (`tallyward/kel/core.py`): `verify_blob` checks the detached signature's shape and
   `format_version` before any cryptography and refuses unknown major versions, missing or unknown fields,

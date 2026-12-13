@@ -123,6 +123,21 @@ The policy file is JSON: `{"format": "tallyward-recorder-policy", "version": 1, 
 [{"id": "no-deletes", "tool": "delete_*", "decision": "deny", "reason": "deletes need a human"}]}`. First match
 wins; a deny is a signed receipt with `decision: deny`, `outcome: blocked`, and the call does not run.
 
+### Any browser or web agent (browser gateway)
+
+A local proxy: whatever drives the browser (Chrome, Playwright, Selenium, a cloud browser that accepts a custom
+proxy, curl), every request gets a signed receipt and the policy can block it.
+
+```bash
+tallyward-recorder browser-gateway --store runs/browser-1 --keys keys --producer acme-ops --policy web-policy.json
+chrome --proxy-server=http://127.0.0.1:8899          # or Playwright: launch(proxy={"server": "http://127.0.0.1:8899"})
+```
+
+Rules match `tool` against `"GET host/path"` or `"CONNECT host:port"` and `server` against the host, e.g.
+`{"id": "no-banking", "server": "*.bank.com", "decision": "deny"}`. URLs are stored only as HMAC digests.
+HTTPS is tunnelled, not decrypted, so for HTTPS the gateway controls the host, not the path. Private and local
+addresses are refused (an agent cannot reach the internal network through it). It fails closed.
+
 ## Evidence classes
 
 | Class | Meaning | Front-ends |
