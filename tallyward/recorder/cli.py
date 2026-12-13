@@ -27,6 +27,21 @@ def _add_sink(p: argparse.ArgumentParser, actor_default: str | None = None) -> N
     p.add_argument("--actor-type", choices=sorted(c.ACTOR_KINDS), help="kind of actor (default depends on command)")
     p.add_argument("--on-behalf-of", help="the delegated subject (AIMS item 2)")
     p.add_argument("--include-content", action="store_true", help="also store raw arguments/results (off by default)")
+    _add_anchor(p)
+
+
+def _add_anchor(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--no-anchor", action="store_true", help="offline: do not time-stamp checkpoints (the run is "
+                   "then unanchored: the key holder could rewrite it)")
+    p.add_argument("--tsa-url", action="append", help="RFC 3161 time-stamp authority, tried in order "
+                   "(default: DigiCert, then Sectigo)")
+
+
+def _timestamper(a):
+    from . import tsa
+    if a.no_anchor:
+        return None
+    return tsa.FallbackTimestamper(a.tsa_url) if a.tsa_url else tsa.default_timestamper()
 
 
 def _recorder(a, actor_type: str, evidence_class: str = "reported", checkpoint_seconds=5.0):
@@ -37,7 +52,7 @@ def _recorder(a, actor_type: str, evidence_class: str = "reported", checkpoint_s
         return Recorder.connect(a.connect, token_file=a.token_file, **kw)
     if a.store and a.keys:
         return Recorder.in_process(a.store, keys=a.keys, producer=a.producer, checkpoint_seconds=checkpoint_seconds,
-                                   **kw)
+                                   timestamper=_timestamper(a), **kw)
     raise c.RecorderError("give --connect ADDRESS (with --token-file) or --store DIR with --keys DIR")
 
 
@@ -61,6 +76,8 @@ def print_report(rep: dict, as_json: bool, label: str) -> int:
         print(f"{verdict} {label}: run {rep.get('run_id')} from {rep.get('producer')}: {rep['entries']} entries, "
               f"{rep['covered']} under {rep['checkpoints']} hybrid-signed checkpoint(s), sealed={rep['sealed']}, "
               f"KEL bundles {rep['kel_bundles']}, time-stamps {rep['anchors']}")
+        if rep.get("anchor_status"):
+            print(f"     {rep['anchor_status']}")
         for p in rep["problems"][:30]:
             print(f"     - {p}")
         for w in rep["warnings"][:10]:
@@ -78,10 +95,7 @@ def cmd_keygen(a) -> int:
 def cmd_serve(a) -> int:
     from .signer import SignerServer, serve_stream, write_token
     from .store import RecorderCore
-    ts = None
-    if a.tsa_url:
-        from .tsa import RFC3161Timestamper
-        ts = RFC3161Timestamper(a.tsa_url)
+    ts = _timestamper(a)
     core = RecorderCore(a.store, kel.load_signers(a.keys), a.producer, checkpoint_every=a.checkpoint_every,
                         checkpoint_seconds=a.checkpoint_seconds, fsync=a.fsync, timestamper=ts, validate=True)
     if a.stdio:
@@ -109,7 +123,7 @@ def cmd_serve(a) -> int:
 
 def cmd_seal(a) -> int:
     from .store import RecorderCore
-    core = RecorderCore(a.store, kel.load_signers(a.keys), a.producer, timer=False)
+    core = RecorderCore(a.store, kel.load_signers(a.keys), a.producer, timer=False, timestamper=_timestamper(a))
     if core.sealed:
         core.close()
         print(f"run {core.run_id} was already sealed")
@@ -131,7 +145,7 @@ def cmd_verify(a) -> int:
     now = kel.parse_ts(a.at) if a.at else None
     trust = _trust(a.trust)
     return print_report(verify_bundle_dir(a.bundle, trust, producer=a.producer, allow_unsealed=a.allow_unsealed,
-                                           now=now), a.json, a.bundle)
+                                           now=now, tsa_roots=a.tsa_ca), a.json, a.bundle)
 
 
 def cmd_record(a) -> int:
@@ -250,6 +264,7 @@ def bench(n: int = 2000, fsync: str = "checkpoint", remote: bool = False) -> dic
             rec = Recorder.connect(srv.address, token="t", actor="bench-bot", actor_type="bot")
         else:
             rec = Recorder.in_process(os.path.join(d, "run"), signers=signers, producer="bench", fsync=fsync,
+                                      timestamper=None,
                                       actor="bench-bot", actor_type="bot")
         for i in range(50):
             rec.record(tool="warmup", args={"i": i})
@@ -297,7 +312,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--checkpoint-every", type=int, default=256)
     p.add_argument("--checkpoint-seconds", type=float, default=5.0)
     p.add_argument("--fsync", choices=("checkpoint", "always", "never"), default="checkpoint")
-    p.add_argument("--tsa-url", help="RFC 3161 time-stamp authority for every checkpoint (optional)")
+    _add_anchor(p)
     p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("seal", help="end a run: run-end receipt and final checkpoint")
@@ -305,6 +320,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--keys", required=True)
     p.add_argument("--producer", required=True)
     p.add_argument("--reason", default="run finished")
+    _add_anchor(p)
     p.set_defaults(func=cmd_seal)
 
     p = sub.add_parser("export", help="write an offline flight bundle from a run store")
@@ -323,6 +339,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--producer")
     p.add_argument("--allow-unsealed", action="store_true")
     p.add_argument("--at", help="verify as of this UTC time (YYYY-MM-DDTHH:MM:SSZ)")
+    p.add_argument("--tsa-ca", action="append", help="extra PEM root(s) to trust for time-stamp tokens")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_verify)
 

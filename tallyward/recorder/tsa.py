@@ -1,21 +1,22 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Saivignesh-1177 (Keelhold)
-"""Optional RFC 3161 time-stamp anchor for checkpoints (pluggable).
+"""RFC 3161 time-stamp anchor for checkpoints: the outside witness the producer does not control.
 
 A timestamper is any callable `digest(32 bytes) -> token bytes`. The recorder calls it on a
-background thread for every checkpoint, with digest = SHA-256 of the canonical JSON of the signed
-tree head, and writes the token to anchors.jsonl. Failures are recorded there, never raised.
+background thread, with digest = SHA-256 of the canonical JSON of the signed tree head, and writes
+the token to anchors.jsonl. Failures are recorded there, never raised.
 
 `RFC3161Timestamper(url)` sends a DER TimeStampReq (RFC 3161 section 2.4.1, SHA-256, certReq) over
 HTTP POST (`application/timestamp-query`) and returns the TimeStampToken from the response.
+`default_timestamper()` asks DigiCert, then Sectigo: public services, no account.
 
-Offline checking here is deliberately limited and says so: `token_imprint` walks the DER and
-confirms the token's TSTInfo messageImprint equals the checkpoint digest and reads genTime. It does
-NOT verify the TSA's CMS signature or certificate chain; do that with the TSA's CA certificate, e.g.
-`openssl ts -verify -digest <hex> -in token.tsr -token_in -CAfile tsa-ca.pem`.
+`verify_token` checks a token offline: the TSTInfo imprint, the CMS signature over the signed
+attributes, the time-stamping EKU and the chain to a trusted root (tsa-roots.pem plus any extra).
+`check_token` / `token_imprint` only compare the imprint.
 """
 from __future__ import annotations
 
+import os
 import secrets
 import urllib.request
 from typing import Iterator
@@ -160,6 +161,184 @@ def check_token(token: bytes, digest: bytes) -> list[str]:
     if imp != digest:
         return ["time-stamp token is for a different checkpoint (message imprint differs)"]
     return []
+
+
+# ------------------------------------------------------------------ full token check (CMS signature + chain)
+_OID = {bytes.fromhex(k): v for k, v in {
+    "608648016503040201": "sha256", "608648016503040202": "sha384", "608648016503040203": "sha512"}.items()}
+OID_SIGNED_DATA = bytes.fromhex("2a864886f70d010702")
+OID_TSTINFO = bytes.fromhex("2a864886f70d0109100104")
+OID_MESSAGE_DIGEST = bytes.fromhex("2a864886f70d010904")
+OID_CONTENT_TYPE = bytes.fromhex("2a864886f70d010903")
+OID_RSA_PSS = bytes.fromhex("2a864886f70d01010a")
+ROOTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tsa-roots.pem")
+
+
+class TSAUntrusted(TSAError):
+    """The token is well formed and signed, but not by a TSA that chains to a trusted root."""
+
+
+def _kids(buf: bytes, tag: int | None = None) -> list[tuple[int, bytes, bytes]]:
+    """(tag, content, whole TLV) of each child of the TLV at the start of buf."""
+    t, s, e = _read(buf, 0)
+    if tag is not None and t != tag:
+        raise TSAError(f"expected DER tag {tag:#x}, got {t:#x}")
+    out = []
+    for whole in _tlvs(buf, s, e):
+        ct, cs, ce = _read(whole, 0)
+        out.append((ct, whole[cs:ce], whole))
+    return out
+
+
+def load_roots(extra: list[str] | None = None) -> list:
+    """Default roots (DigiCert Trusted Root G4, USERTrust RSA) plus any PEM files given."""
+    from cryptography import x509
+    out = []
+    for p in [ROOTS_FILE] + list(extra or []):
+        with open(p, "rb") as fh:
+            out += x509.load_pem_x509_certificates(fh.read())
+    return out
+
+
+def _gen_time(text: str):
+    """GeneralizedTime (YYYYMMDDHHMMSS[.fff]Z) -> aware datetime."""
+    import datetime as dt
+    if not text.endswith("Z") or len(text) < 15:
+        raise TSAError(f"bad genTime {text!r}")
+    return dt.datetime.strptime(text[:14], "%Y%m%d%H%M%S").replace(tzinfo=dt.timezone.utc)
+
+
+def verify_token(token: bytes, digest: bytes, roots: list) -> dict:
+    """Check an RFC 3161 TimeStampToken fully: its TSTInfo is over `digest`, the CMS signature
+    (RFC 5652 signed attributes) verifies with the signer certificate, that certificate has the
+    timeStamping EKU, and it chains through the token's certificates to one of `roots`, every
+    certificate valid at genTime. Returns {gen_time (ISO 8601), tsa (signer subject)}; raises
+    TSAUntrusted for an unknown root and TSAError for anything else.
+    shortcut: the ESS signing-certificate attribute and revocation are not checked; add them if a
+    verifier must reject a token from a TSA key that was later revoked."""
+    from cryptography import x509
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
+    ci = _kids(token, 0x30)
+    if len(ci) != 2 or ci[0][1] != OID_SIGNED_DATA:
+        raise TSAError("not a CMS SignedData token")
+    sd = _kids(ci[1][1], 0x30)
+    encap = _kids(sd[2][2], 0x30)
+    if encap[0][1] != OID_TSTINFO:
+        raise TSAError("token does not hold a TSTInfo")
+    tst_der = _kids(encap[1][2])[0][1]                       # [0] EXPLICIT OCTET STRING
+    tst = _kids(tst_der, 0x30)
+    imprint = _kids(tst[2][2], 0x30)
+    if _kids(imprint[0][2], 0x30)[0][1] != SHA256_OID[2:] or imprint[1][1] != digest:
+        raise TSAError("time-stamp token is for a different checkpoint (message imprint differs)")
+    if tst[4][0] != 0x18:
+        raise TSAError("TSTInfo has no genTime")
+    gen = _gen_time(tst[4][1].decode("ascii", "replace"))
+    certs = [x509.load_der_x509_certificate(t[2]) for t in _kids(sd[3][2])] if sd[3][0] == 0xA0 else []
+    infos = _kids(sd[-1][2], 0x31)
+    if len(infos) != 1:
+        raise TSAError("token must have exactly one signer")
+    si = _kids(infos[0][2], 0x30)
+    sid, alg = si[1], _OID.get(_kids(si[2][2], 0x30)[0][1])
+    if alg is None:
+        raise TSAError("unsupported digest algorithm in signer info")
+    h = {"sha256": hashes.SHA256, "sha384": hashes.SHA384, "sha512": hashes.SHA512}[alg]
+    if si[3][0] != 0xA0:
+        raise TSAError("signer info has no signed attributes")
+    attrs = {}
+    for _, _, a in _kids(si[3][2]):
+        k = _kids(a, 0x30)
+        attrs[k[0][1]] = _kids(k[1][2], 0x31)[0][1]
+    if attrs.get(OID_CONTENT_TYPE) != OID_TSTINFO:
+        raise TSAError("signed content type is not TSTInfo")
+    hh = hashes.Hash(h())
+    hh.update(tst_der)
+    if attrs.get(OID_MESSAGE_DIGEST) != hh.finalize():
+        raise TSAError("signed message digest does not match the TSTInfo (token altered)")
+    if _kids(si[4][2], 0x30)[0][1] == OID_RSA_PSS:
+        raise TSAError("RSASSA-PSS signer info is not supported")
+    if sid[0] == 0x30:                                       # issuerAndSerialNumber
+        serial = int.from_bytes(_kids(sid[2])[1][1], "big", signed=True)
+        signer = next((x for x in certs if x.serial_number == serial), None)
+    else:                                                    # [0] subjectKeyIdentifier
+        signer = next((x for x in certs if _ski(x) == sid[1]), None)
+    if signer is None:
+        raise TSAError("token does not carry its signer certificate")
+    signed = b"\x31" + si[3][2][1:]                          # signature is over the attributes as a SET
+    pub = signer.public_key()
+    try:
+        if isinstance(pub, rsa.RSAPublicKey):
+            pub.verify(si[5][1], signed, padding.PKCS1v15(), h())
+        elif isinstance(pub, ec.EllipticCurvePublicKey):
+            pub.verify(si[5][1], signed, ec.ECDSA(h()))
+        else:
+            raise TSAError("unsupported TSA key type")
+    except InvalidSignature:
+        raise TSAError("TSA signature does not verify (token altered or forged)") from None
+    try:
+        eku = signer.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
+    except x509.ExtensionNotFound:
+        eku = []
+    if x509.oid.ExtendedKeyUsageOID.TIME_STAMPING not in eku:
+        raise TSAError("signer certificate is not a time-stamping certificate")
+    _chain(signer, certs, roots, gen)
+    return {"gen_time": gen.strftime("%Y-%m-%dT%H:%M:%SZ"), "tsa": signer.subject.rfc4514_string()}
+
+
+def _ski(cert) -> bytes | None:
+    from cryptography import x509
+    try:
+        return cert.extensions.get_extension_for_class(x509.SubjectKeyIdentifier).value.digest
+    except x509.ExtensionNotFound:
+        return None
+
+
+def _chain(cert, certs: list, roots: list, at) -> None:
+    from cryptography.hazmat.primitives import serialization as ser
+    spki = lambda x: x.public_key().public_bytes(ser.Encoding.DER, ser.PublicFormat.SubjectPublicKeyInfo)  # noqa: E731
+    root_keys = {spki(r) for r in roots}
+    for _ in range(8):
+        if spki(cert) in root_keys:                          # a root, or a cross-signed copy of one
+            return
+        if not cert.not_valid_before_utc <= at <= cert.not_valid_after_utc:
+            raise TSAError(f"certificate {cert.subject.rfc4514_string()[:80]} was not valid at genTime")
+        for parent in roots + certs:
+            if parent is cert or parent.subject != cert.issuer:
+                continue
+            try:
+                cert.verify_directly_issued_by(parent)
+            except Exception:  # noqa: BLE001 - InvalidSignature, or an algorithm we cannot check
+                continue
+            cert = parent
+            break
+        else:
+            raise TSAUntrusted(f"TSA {cert.subject.rfc4514_string()[:80]} does not chain to a trusted root")
+    raise TSAUntrusted("certificate chain too long")
+
+
+DEFAULT_TSAS = ("http://timestamp.digicert.com", "http://timestamp.sectigo.com")
+
+
+class FallbackTimestamper:
+    """Ask each TSA in turn; the first token wins. Tokens are signed, so plain http is fine."""
+
+    def __init__(self, urls=DEFAULT_TSAS, timeout: float = 10.0):
+        self.tsas = [RFC3161Timestamper(u, timeout) for u in urls]
+
+    def __call__(self, digest: bytes) -> bytes:
+        errors = []
+        for t in self.tsas:
+            try:
+                return t(digest)
+            except Exception as exc:  # noqa: BLE001 - try the next witness
+                errors.append(f"{t.url}: {type(exc).__name__}: {str(exc)[:80]}")
+        raise TSAError("; ".join(errors))
+
+
+def default_timestamper() -> FallbackTimestamper:
+    """DigiCert, then Sectigo: public RFC 3161 services, no account, only a SHA-256 digest is sent."""
+    return FallbackTimestamper()
 
 
 class RFC3161Timestamper:

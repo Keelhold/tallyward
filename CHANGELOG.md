@@ -7,6 +7,20 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
+## [Unreleased]
+
+### Changed
+
+- The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then
+  Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
+  `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the
+  option more than once.
+- `verify` checks each time-stamp token fully (imprint, CMS signature, time-stamping certificate, chain to
+  `tallyward/recorder/tsa-roots.pem` or `--tsa-ca`) and reports `anchored at <time> by <TSA>` or `not anchored:
+  history could have been rewritten by the key holder`. Reports gain `anchor` and `anchor_status`.
+- The README covers the recorder only; the AI governance features and the Governance Index moved to
+  [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
+
 ## [0.3.0] - 2026-12-13
 
 Flight recorder, browser gateway, live read-only connectors, KEL ISO/IEC 24970 profile, ML-DSA-65 mode, shell checkpoint.

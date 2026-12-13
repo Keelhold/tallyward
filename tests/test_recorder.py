@@ -38,6 +38,7 @@ def _signers():
 
 
 def _run(path, n=5, **kw):
+    kw.setdefault("timestamper", None)
     rec = Recorder.in_process(path, signers=_signers(), producer=P, actor="billing-bot", actor_type="bot",
                               checkpoint_every=kw.pop("checkpoint_every", 4), checkpoint_seconds=None, **kw)
     for i in range(n):
@@ -94,7 +95,7 @@ class CoreTest(unittest.TestCase):
     def test_content_opt_in_and_ai_agent_frameworks(self):
         with TempDir() as d:
             rec = Recorder.in_process(os.path.join(d, "r"), signers=_signers(), producer=P, agent="support-bot",
-                                      include_content=True, checkpoint_seconds=None)
+                                      include_content=True, checkpoint_seconds=None, timestamper=None)
             rec.record(tool="search", args={"q": "refund"})
             rec.close()
             _, items = verify_store_dir(os.path.join(d, "r"), trust(P))
@@ -350,6 +351,132 @@ class TSATest(unittest.TestCase):
             self.assertTrue(any("different checkpoint" in p for p in rep["problems"]), rep["problems"])
 
 
+FIX_TSA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "tsa")
+
+
+class AnchorTest(unittest.TestCase):
+    def test_real_tsa_tokens_verify_offline_with_default_roots(self):
+        # tokens fetched once from the two default TSAs over SHA-256("hello"); no network here
+        dg, roots = hashlib.sha256(b"hello").digest(), tsa.load_roots()
+        for name, who in (("digicert", "DigiCert"), ("sectigo", "Sectigo")):
+            tok = _read(os.path.join(FIX_TSA, name + ".tst"), "rb")
+            got = tsa.verify_token(tok, dg, roots)
+            self.assertIn(who, got["tsa"])
+            self.assertTrue(got["gen_time"].startswith("2026-12-13T"))
+            with self.assertRaisesRegex(tsa.TSAError, "different checkpoint"):
+                tsa.verify_token(tok, b"\x00" * 32, roots)
+            with self.assertRaises(tsa.TSAUntrusted):
+                tsa.verify_token(tok, dg, [])
+            bad = bytearray(tok)
+            i = bad.find(b"\x18\x0f2026")
+            bad[i + 5] ^= 1                                   # one bit of genTime
+            with self.assertRaisesRegex(tsa.TSAError, "token altered"):
+                tsa.verify_token(bytes(bad), dg, roots)
+
+    def test_fake_token_signature_and_eku_are_checked(self):
+        dg = b"\x07" * 32
+        tok = bytearray(FakeTSA()(dg))
+        tok[-10] ^= 1                                         # inside the ECDSA signature
+        with self.assertRaises(tsa.TSAError):
+            tsa.verify_token(bytes(tok), dg, tsa.load_roots())
+        with self.assertRaisesRegex(tsa.TSAError, "CMS SignedData"):
+            tsa.verify_token(fake_token(dg), dg, tsa.load_roots())
+
+    def _verify(self, d, timestamper, n=6, **kw):
+        rec = _run(os.path.join(d, "r"), n=n, timestamper=timestamper, **kw)
+        rec.close()
+        return export_bundle(os.path.join(d, "r"), os.path.join(d, "b"), _signers(), org="Acme")
+
+    def test_anchored_report(self):
+        with TempDir() as d:
+            rep = self._verify(d, FakeTSA())
+            self.assertTrue(rep["ok"], rep["problems"])
+            self.assertEqual(rep["anchor"]["tsa"], "Fake Witness TSA")
+            self.assertEqual(rep["anchor"]["tree_size"], rep["entries"])
+            self.assertRegex(rep["anchor_status"], r"^anchored at 20\d\d-\d\d-\d\dT.*Z by Fake Witness TSA \(RFC 3161\)")
+            self.assertNotIn("after the last anchor", rep["anchor_status"])
+            tf = os.path.join(d, "trust.json")
+            _write(tf, kel.dumps(trust(P).to_doc()), "wb")
+            from tallyward.recorder.cli import main
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(["verify", os.path.join(d, "b"), "--trust", tf]), 0)
+            self.assertIn("anchored at", out.getvalue())
+
+    def test_offline_failed_and_untrusted_are_unanchored(self):
+        for ts in (None, FakeTSA(fail=True), FakeTSA(ca="Someone Else")):
+            with TempDir() as d:
+                rep = self._verify(d, ts)
+                self.assertTrue(rep["ok"], rep["problems"])          # unanchored is labelled, not a failure
+                self.assertIsNone(rep["anchor"])
+                self.assertEqual(rep["anchor_status"],
+                                 "not anchored: history could have been rewritten by the key holder")
+        with TempDir() as d:                                          # --tsa-ca makes the other root trusted
+            self._verify(d, FakeTSA(ca="Someone Else"))
+            rep = verify_bundle_dir(os.path.join(d, "b"), trust(P), tsa_roots=[FakeTSA(ca="Someone Else").ca.root_pem])
+            self.assertEqual(rep["anchor"]["tsa"], "Someone Else TSA")
+
+    def test_rewritten_history_does_not_keep_its_anchor(self):
+        with TempDir() as d:
+            self._verify(d, FakeTSA())
+            ap = os.path.join(d, "r", "anchors.jsonl")
+            # the key holder re-signs a new history; old tokens no longer match, new ones carry the later time
+            late = FakeTSA(gen_time="20300101000000Z")
+            lines = []
+            for raw in _read(ap, "rb").splitlines():
+                a = json.loads(raw)
+                a["token"] = kel.b64u(late(bytes.fromhex(a["imprint_sha256"])))
+                lines.append(kel.canonical_json(a))
+            _write(ap, b"\n".join(lines) + b"\n", "wb")
+            rep, _ = verify_store_dir(os.path.join(d, "r"), trust(P))
+            self.assertTrue(rep["anchor_status"].startswith("anchored at 2030-01-01T00:00:00Z"))
+            self.assertTrue(any("only fixed from 2030" in w for w in rep["warnings"]), rep["warnings"])
+
+    def test_anchor_rate_limit_and_last_checkpoint(self):
+        with TempDir() as d:
+            fake = FakeTSA()
+            from tallyward.recorder.api import LocalSink
+            core = RecorderCore(os.path.join(d, "r"), _signers(), P, checkpoint_seconds=None, timer=False,
+                                timestamper=fake, anchor_seconds=3600)
+            rec = Recorder(LocalSink(core), actor="bot", actor_type="bot")
+            rec.record(tool="a")
+            rec.checkpoint()                # first checkpoint: anchored
+            rec.record(tool="b")
+            rec.checkpoint()                # within anchor_seconds: not anchored
+            self.assertEqual(len(fake.calls), 1)
+            core.close()                    # the last checkpoint is anchored on close
+            self.assertEqual(len(fake.calls), 2)
+            rep, _ = verify_store_dir(os.path.join(d, "r"), trust(P))
+            self.assertEqual(rep["anchor"]["tree_size"], rep["entries"])
+
+    def test_fallback_tries_the_next_witness(self):
+        good, bad = FakeTSA(), FakeTSA(fail=True)
+        good.url, bad.url = "http://good", "http://bad"
+        fb = tsa.FallbackTimestamper(("http://a", "http://b"))
+        fb.tsas = [bad, good]
+        self.assertTrue(fb(b"\x01" * 32))
+        self.assertEqual((len(bad.calls), len(good.calls)), (1, 1))
+        fb.tsas = [bad, bad]
+        with self.assertRaisesRegex(tsa.TSAError, "http://bad"):
+            fb(b"\x01" * 32)
+        self.assertEqual([t.url for t in tsa.default_timestamper().tsas], list(tsa.DEFAULT_TSAS))
+
+    def test_cli_anchors_by_default(self):
+        from unittest import mock
+        from tallyward.recorder.cli import main
+        with TempDir() as d:
+            k = os.path.join(d, "k")
+            main(["keygen", "--keys", k, "--producer", "cli-co"])
+            with mock.patch.object(tsa, "default_timestamper", FakeTSA):
+                for name, extra in (("on", []), ("off", ["--no-anchor"])):
+                    store, out = os.path.join(d, "r-" + name), os.path.join(d, "b-" + name)
+                    self.assertEqual(main(["record", "--store", store, "--keys", k, "--producer", "cli-co", "--seal",
+                                           *extra, "--", "python", "-c", "print(1)"]), 0)
+                    self.assertEqual(main(["export", "--store", store, "--keys", k, "--out", out]), 0)
+                    with contextlib.redirect_stdout(io.StringIO()) as o:
+                        main(["verify", out, "--trust", os.path.join(k, "kel-public-keys.json")])
+                    self.assertIn("anchored at" if name == "on" else "not anchored", o.getvalue())
+
+
 class BundleTest(unittest.TestCase):
     def _bundle(self, d, n=12):
         rec = _run(os.path.join(d, "r"), n=n)
@@ -447,9 +574,9 @@ class BundleTest(unittest.TestCase):
             self.assertEqual(main(["keygen", "--keys", k, "--producer", "cli-co"]), 0)
             store = os.path.join(d, "r")
             self.assertEqual(main(["record", "--store", store, "--keys", k, "--producer", "cli-co", "--actor",
-                                   "cron-backup", "--", "python", "-c", "print(1)"]), 0)
-            self.assertEqual(main(["seal", "--store", store, "--keys", k, "--producer", "cli-co"]), 0)
-            self.assertEqual(main(["seal", "--store", store, "--keys", k, "--producer", "cli-co"]), 0)
+                                   "cron-backup", "--no-anchor", "--", "python", "-c", "print(1)"]), 0)
+            self.assertEqual(main(["seal", "--store", store, "--keys", k, "--producer", "cli-co", "--no-anchor"]), 0)
+            self.assertEqual(main(["seal", "--store", store, "--keys", k, "--producer", "cli-co", "--no-anchor"]), 0)
             out = os.path.join(d, "b")
             self.assertEqual(main(["export", "--store", store, "--keys", k, "--out", out]), 0)
             self.assertEqual(main(["verify", out, "--trust", os.path.join(k, "kel-public-keys.json")]), 0)

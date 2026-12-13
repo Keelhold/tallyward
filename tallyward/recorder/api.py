@@ -151,9 +151,13 @@ class Recorder:
     def in_process(cls, store: str, *, keys: str | None = None, signers: list | None = None,
                    producer: str = "tallyward-recorder", passphrase: str | None = None,
                    checkpoint_every: int = 256, checkpoint_seconds: float | None = 5.0, fsync: str = "checkpoint",
-                   timestamper=None, **kw) -> "Recorder":
-        """Dev mode: the keys are loaded into this process."""
+                   timestamper="default", **kw) -> "Recorder":
+        """Dev mode: the keys are loaded into this process. Checkpoints are time-stamped by a public
+        RFC 3161 authority (tsa.default_timestamper) unless timestamper=None (offline, unanchored)."""
         from .store import RecorderCore
+        if timestamper == "default":
+            from .tsa import default_timestamper
+            timestamper = default_timestamper()
         if signers is None:
             if keys is None:
                 raise c.RecorderError("pass keys= (a KEL key folder) or signers=")

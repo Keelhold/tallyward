@@ -30,7 +30,8 @@ def main(argv=None) -> int:
     keys = os.path.join(a.out, "keys")
     kel.keygen(keys, "acme-ops")
     rec = Recorder.in_process(os.path.join(a.out, "run"), keys=keys, producer="acme-ops", actor="svc-payroll",
-                              actor_type="service_account", on_behalf_of="finance-team")
+                              actor_type="service_account", on_behalf_of="finance-team",
+                              timestamper=None)  # synthetic and offline, so the verifier reports it unanchored
 
     @recorded(rec, tool="payroll.calculate")
     def calculate(month):
@@ -53,6 +54,7 @@ def main(argv=None) -> int:
     rep = verify_bundle_dir(bundle, trust)
     print(f"bundle: ok={rep['ok']} entries={rep['entries']} checkpoints={rep['checkpoints']} sealed={rep['sealed']}"
           f" actor types={rep['actor_types']}")
+    print(rep["anchor_status"])
 
     tampered = os.path.join(a.out, "bundle-tampered")
     shutil.copytree(bundle, tampered)
