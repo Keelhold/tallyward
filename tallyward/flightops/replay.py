@@ -140,13 +140,24 @@ def render_markdown(t: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-_CSS = ("body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#1b1f24;background:#fff}"
-        "h1{font-size:20px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%}"
-        "th,td{border:1px solid #d0d7de;padding:4px 6px;text-align:left;vertical-align:top}"
-        "th{background:#f3f4f6}.bad{color:#b42318;font-weight:600}.ok{color:#05603a;font-weight:600}"
-        "tr.deny td{background:#fff4ed}tr.fail td{background:#fef3f2}code{font-size:12px}"
-        "@media (prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}th{background:#161b22}"
-        "th,td{border-color:#30363d}tr.deny td{background:#2b1d10}tr.fail td{background:#2d1214}}")
+# Keelhold system: Hull White, Deepwater text, Keel Verdigris for verified, Signal Red only for failures.
+_CSS = (":root{--bg:#f7f8f6;--ink:#0f2a2e;--dim:#5b6f71;--line:#dde5e2;--keel:#2f7d6d;--red:#d23b2a;--deny:#fbefec}"
+        "body{font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;margin:0;"
+        "padding:48px clamp(20px,5vw,64px);color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}"
+        "h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0 0 10px}"
+        "h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:44px 0 10px}"
+        "p{margin:0 0 6px;max-width:72em}small{color:var(--dim)}"
+        "table{border-collapse:collapse;width:100%}"
+        "th,td{border-bottom:1px solid var(--line);padding:10px 14px 10px 0;text-align:left;vertical-align:top}"
+        "th{font-size:11.5px;font-weight:600;color:var(--dim);border-bottom-color:var(--ink)}"
+        "td:nth-child(6){overflow-wrap:anywhere}"
+        "td:nth-child(2),td:nth-child(4),td:nth-child(n+7):not(:nth-child(9)){white-space:nowrap}"
+        ".ok{color:var(--keel);font-weight:600}.bad{color:var(--red);font-weight:600}"
+        "tr.deny td{background:var(--deny)}tr.deny td:first-child{box-shadow:inset 3px 0 var(--red);padding-left:10px}"
+        "tr.fail td{background:var(--deny)}"
+        "code{font:12.5px ui-monospace,SFMono-Regular,Consolas,monospace}"
+        "@media (prefers-color-scheme:dark){:root{--bg:#0b1d20;--ink:#e6efed;--dim:#8fa5a6;--line:#1d3438;"
+        "--keel:#5fb3a1;--red:#ef6b5c;--deny:#2a1a17}}")
 
 
 def render_html(t: dict) -> str:

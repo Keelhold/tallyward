@@ -4,76 +4,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tallyward Flight Recorder: proof of what your AI agents did</title>
-<meta name="description" content="Free, open flight recorder for AI agents, bots and scripts. Every action becomes a signed receipt anyone can verify offline. Install in five minutes.">
+<title>Tallyward Flight Recorder · Keelhold</title>
+<meta name="description" content="Know exactly what your AI agents did. Every action signed the moment it happens, verifiable by anyone, offline. Free and open source.">
+<meta name="theme-color" content="#f7f8f6">
 <style>
-  :root { --ink:#f2efe8; --dim:#8d8a83; --bg:#0b0b0c; --hit:#ffb347; --bad:#ff5a4e; --ok:#7ee08a; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 Georgia, "Times New Roman", serif; }
-  main { max-width:760px; margin:0 auto; padding:12vh 24px 10vh; }
-  h1 { font-size:clamp(40px,7vw,72px); line-height:1.02; letter-spacing:-0.02em; margin:0 0 28px; font-weight:400; }
-  h1 em { color:var(--hit); font-style:italic; }
-  h2 { font-size:28px; font-weight:400; margin:72px 0 12px; }
-  p { color:var(--dim); max-width:620px; }
-  p strong { color:var(--ink); font-weight:400; }
-  ol { padding:0; list-style:none; counter-reset:s; }
-  li { counter-increment:s; margin:0 0 26px; }
-  li::before { content:counter(s); font-size:14px; color:var(--hit); display:block; letter-spacing:.1em; }
-  pre { margin:6px 0 0; padding:14px 16px; background:#141416; border-left:2px solid #2a2a2e; overflow-x:auto;
-        font:14px/1.55 ui-monospace, Consolas, monospace; color:var(--ink); white-space:pre; }
-  .ok { color:var(--ok); } .bad { color:var(--bad); }
-  .copy { font:12px ui-monospace, monospace; background:none; color:var(--dim); border:1px solid #2a2a2e;
-          padding:4px 10px; margin-top:6px; cursor:pointer; }
-  .copy:focus-visible, a:focus-visible { outline:2px solid var(--hit); outline-offset:2px; }
-  a { color:var(--ink); }
-  footer { margin-top:96px; font-size:14px; color:var(--dim); }
+/* Keelhold system. Hull White, Deepwater, Keel Verdigris; Signal Red is reserved for failures. */
+:root {
+  --hull:#f7f8f6; --mist:#dde5e2; --deep:#0f2a2e; --dim:#5b6f71; --keel:#2f7d6d; --keel-dark:#246357;
+  --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --mono:ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--hull); color:var(--deep); font:400 17px/1.6 var(--sans);
+       -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--keel); outline-offset:3px; border-radius:4px; }
+.wrap { max-width:1160px; margin:0 auto; padding:0 clamp(20px, 4vw, 40px); }
+
+header { border-bottom:1px solid var(--mist); }
+header .wrap { display:flex; align-items:center; justify-content:space-between; height:60px; }
+.brand { display:flex; align-items:baseline; gap:12px; text-decoration:none; }
+.brand b { font-weight:650; letter-spacing:-.01em; font-size:17px; }
+.brand span { color:var(--dim); font-size:15px; }
+nav { display:flex; align-items:center; gap:28px; font-size:15px; }
+nav a { text-decoration:none; color:var(--dim); }
+nav a:hover { color:var(--deep); }
+
+.btn { display:inline-block; text-decoration:none; font-weight:550; font-size:15px; border-radius:999px; padding:11px 22px; }
+.btn.solid { background:var(--keel); color:#fff; }
+.btn.solid:hover { background:var(--keel-dark); }
+.btn.small { padding:7px 16px; font-size:14px; }
+nav .btn.solid { color:#fff; }
+.link { font-weight:550; font-size:15px; text-decoration:none; color:var(--keel); }
+.link:hover { text-decoration:underline; text-underline-offset:4px; }
+
+.hero { padding-top:clamp(64px, 11vh, 128px); padding-bottom:56px; }
+.eyebrow { font-size:14px; font-weight:600; color:var(--keel); margin:0 0 16px; }
+h1 { font-size:clamp(40px, 6vw, 72px); line-height:1.04; font-weight:650; letter-spacing:-.032em; margin:0; max-width:14ch; }
+.lead { font-size:clamp(19px, 1.7vw, 22px); line-height:1.5; color:var(--dim); max-width:30em; margin:24px 0 36px; }
+.actions { display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
+
+.product { background:var(--mist); padding:clamp(28px, 5vw, 64px) 0; }
+.product figure { margin:0; }
+.product img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid #c9d4d0;
+               box-shadow:0 1px 2px #0f2a2e14, 0 24px 60px -28px #0f2a2e59; }
+.product figcaption { font-size:14px; color:var(--dim); margin-top:16px; }
+
+.facts { display:grid; grid-template-columns:repeat(3, 1fr); gap:40px; padding-top:88px; padding-bottom:24px; }
+.facts strong { display:block; font-size:clamp(34px, 4vw, 48px); font-weight:650; letter-spacing:-.03em; line-height:1.1; }
+.facts p { margin:8px 0 0; color:var(--dim); max-width:22em; }
+
+h2 { font-size:clamp(28px, 3.4vw, 40px); font-weight:650; letter-spacing:-.025em; line-height:1.1; margin:0 0 12px; }
+.start { padding-top:96px; padding-bottom:32px; display:grid; grid-template-columns:5fr 7fr; gap:56px; align-items:start; }
+.start p { color:var(--dim); margin:0 0 20px; }
+.term { background:var(--deep); color:#e6efed; border-radius:12px; padding:24px 26px; font:14px/1.75 var(--mono);
+        overflow-x:auto; position:relative; }
+.term pre { margin:0; white-space:pre; }
+.term .c { color:#8fa5a6; }
+.copy { position:absolute; top:14px; right:14px; font:500 12.5px var(--sans); color:#e6efed; background:#ffffff14;
+        border:1px solid #ffffff26; border-radius:999px; padding:5px 12px; cursor:pointer; }
+.copy:hover { background:#ffffff26; }
+
+.works { padding-top:72px; padding-bottom:96px; border-bottom:1px solid var(--mist); }
+.works ul { list-style:none; padding:0; margin:20px 0 0; display:grid; grid-template-columns:repeat(3, 1fr); gap:0 40px; }
+.works li { padding:14px 0; border-top:1px solid var(--mist); }
+
+footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; padding-top:28px; padding-bottom:48px;
+               font-size:13.5px; color:var(--dim); }
+
+@media (max-width: 820px) {
+  nav a:not(.btn) { display:none; }
+  .facts, .start, .works ul { grid-template-columns:1fr; }
+  .facts { gap:28px; padding-top:64px; }
+  .start { gap:24px; padding-top:72px; }
+}
 </style>
 </head>
 <body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><b>Keelhold</b><span>Tallyward</span></a>
+    <nav aria-label="Main">
+      <a href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Docs</a>
+      <a href="https://github.com/Keelhold/tallyward">GitHub</a>
+      <a class="btn solid small" href="#start">Get started</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <h1>Your AI agents act.<br><em>Can you prove what they did?</em></h1>
-  <p><strong>Tallyward Flight Recorder</strong> turns every action of an AI agent, bot, script or CI job into a signed
-     receipt. Anyone can check those receipts offline, with no account and no server. If one line is changed, the check fails.</p>
-  <p>Free and open source. Five minutes from now you will have your first proof.</p>
+  <section class="hero wrap">
+    <p class="eyebrow">Tallyward Flight Recorder</p>
+    <h1>Know exactly what your AI agents did.</h1>
+    <p class="lead">Every action is signed the moment it happens. Anyone can verify the record, offline, years later. If a single line is changed, it shows.</p>
+    <div class="actions">
+      <a class="btn solid" href="#start">Get started, free</a>
+      <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Read the docs →</a>
+    </div>
+  </section>
 
-  <h2>Five minutes</h2>
-  <ol>
-    <li>Install
-      <pre>pip install "tallyward[kel]"</pre><button class="copy">copy</button></li>
-    <li>Make your signing keys (once)
-      <pre>tallyward-recorder keygen --keys keys --producer me</pre><button class="copy">copy</button></li>
-    <li>Run anything through the recorder: an agent, a script, a cron job
-      <pre>tallyward-record --store runs/demo --keys keys --producer me \
-  --actor my-agent --actor-type ai_agent --seal -- python my_agent.py</pre><button class="copy">copy</button></li>
-    <li>Export the proof
-      <pre>tallyward-recorder export --store runs/demo --keys keys --producer me --out proof</pre><button class="copy">copy</button></li>
-    <li>Anyone verifies it, offline
-      <pre>tallyward-recorder verify --trust keys/kel-public-keys.json proof
-<span class="ok">OK   proof: 4 entries under 2 hybrid-signed checkpoints, sealed=True</span></pre><button class="copy">copy</button></li>
-  </ol>
+  <section class="product" aria-label="Product">
+    <div class="wrap">
+      <figure>
+        <img src="replay.png" width="2560" height="1858"
+             alt="Tallyward incident replay: a verified timeline of a billing agent's actions, with one database command blocked by policy.">
+        <figcaption>Incident replay from a real run. A billing agent's actions, each one verified, with a destructive database command blocked by policy.</figcaption>
+      </figure>
+    </div>
+  </section>
 
-  <h2>Now try to cheat</h2>
-  <p>Open <code>proof/entries.jsonl</code>, change one word, and verify again.</p>
-  <pre><span class="bad">FAIL proof
-     - entries.jsonl differs from the signed manifest
-     - entry 1: Ed25519 signature does not verify (entry changed or forged)</span></pre>
-  <p>That is the whole point. An agent's history can't be quietly rewritten, not by the agent, not by an
-     insider, not later.</p>
+  <section class="facts wrap" aria-label="Facts">
+    <div><strong>0 servers</strong><p>needed to verify. The proof travels with the record.</p></div>
+    <div><strong>2 signatures</strong><p>on every checkpoint: Ed25519 and post-quantum ML-DSA-65.</p></div>
+    <div><strong>5 minutes</strong><p>from install to your first verified record.</p></div>
+  </section>
 
-  <h2>Works with what you run</h2>
-  <p>Claude Code hooks, MCP servers, any browser or agent through a local proxy, Python decorators, any command,
-     and JSON events from any system. Signed with Ed25519 plus post-quantum ML-DSA-65. Receipts follow the open KEL format
-     and its ISO/IEC 24970 logging profile.</p>
-  <p><a href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All quickstarts</a> ·
-     <a href="https://github.com/Keelhold/tallyward">Source on GitHub</a></p>
+  <section class="start wrap" id="start">
+    <div>
+      <h2>Get started</h2>
+      <p>Runs on your laptop, in CI or on a server. Nothing leaves your machine.</p>
+      <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All integrations →</a>
+    </div>
+    <div class="term">
+      <button class="copy" type="button" aria-label="Copy commands">Copy</button>
+<pre id="cmds"><span class="c"># install</span>
+pip install "tallyward[kel]"
 
-  <footer>Tallyward by Keelhold. Recorder code Apache-2.0.</footer>
+<span class="c"># create signing keys, once</span>
+tallyward-recorder keygen --keys keys --producer me
+
+<span class="c"># run your agent through the recorder</span>
+tallyward-record --store runs/demo --keys keys --producer me \
+  --actor my-agent --actor-type ai_agent --seal -- python my_agent.py
+
+<span class="c"># export and verify</span>
+tallyward-recorder export --store runs/demo --keys keys \
+  --producer me --out proof
+tallyward-recorder verify --trust keys/kel-public-keys.json proof</pre>
+    </div>
+  </section>
+
+  <section class="works wrap" aria-labelledby="works">
+    <h2 id="works">Works with what you run</h2>
+    <ul>
+      <li>Claude Code</li><li>MCP servers</li><li>Any browser or agent, via a local proxy</li>
+      <li>Python functions</li><li>Shell commands and cron jobs</li><li>Webhooks and JSON events</li>
+    </ul>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Keelhold</span><span>Recorder code is Apache-2.0 · Receipts in the open KEL format</span></div>
+</footer>
+
 <script>
-  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
-    const t = b.previousElementSibling.innerText.split("\n").filter(l => !/^(OK|FAIL) /.test(l)).join("\n");
-    navigator.clipboard.writeText(t).then(() => { b.textContent = "copied"; setTimeout(() => b.textContent = "copy", 1500); });
-  }));
+document.querySelector(".copy").addEventListener("click", e => {
+  const text = document.getElementById("cmds").innerText.split("\n").filter(l => l && !l.startsWith("#")).join("\n");
+  navigator.clipboard.writeText(text).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy", 1400); });
+});
 </script>
 </body>
 </html>
