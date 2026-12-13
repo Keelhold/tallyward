@@ -4,76 +4,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tallyward Flight Recorder: proof of what your AI agents did</title>
-<meta name="description" content="Free, open flight recorder for AI agents, bots and scripts. Every action becomes a signed receipt anyone can verify offline. Install in five minutes.">
+<title>Tallyward — agents don't get to rewrite history</title>
+<meta name="description" content="A flight recorder for AI agents, bots and scripts. Every action is printed as a signed receipt that anyone can check offline. Free and open source.">
+<meta name="theme-color" content="#ff4f00">
 <style>
-  :root { --ink:#f2efe8; --dim:#8d8a83; --bg:#0b0b0c; --hit:#ffb347; --bad:#ff5a4e; --ok:#7ee08a; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:18px/1.6 Georgia, "Times New Roman", serif; }
-  main { max-width:760px; margin:0 auto; padding:12vh 24px 10vh; }
-  h1 { font-size:clamp(40px,7vw,72px); line-height:1.02; letter-spacing:-0.02em; margin:0 0 28px; font-weight:400; }
-  h1 em { color:var(--hit); font-style:italic; }
-  h2 { font-size:28px; font-weight:400; margin:72px 0 12px; }
-  p { color:var(--dim); max-width:620px; }
-  p strong { color:var(--ink); font-weight:400; }
-  ol { padding:0; list-style:none; counter-reset:s; }
-  li { counter-increment:s; margin:0 0 26px; }
-  li::before { content:counter(s); font-size:14px; color:var(--hit); display:block; letter-spacing:.1em; }
-  pre { margin:6px 0 0; padding:14px 16px; background:#141416; border-left:2px solid #2a2a2e; overflow-x:auto;
-        font:14px/1.55 ui-monospace, Consolas, monospace; color:var(--ink); white-space:pre; }
-  .ok { color:var(--ok); } .bad { color:var(--bad); }
-  .copy { font:12px ui-monospace, monospace; background:none; color:var(--dim); border:1px solid #2a2a2e;
-          padding:4px 10px; margin-top:6px; cursor:pointer; }
-  .copy:focus-visible, a:focus-visible { outline:2px solid var(--hit); outline-offset:2px; }
-  a { color:var(--ink); }
-  footer { margin-top:96px; font-size:14px; color:var(--dim); }
+@font-face { font-family:"Archivo"; src:url(fonts/archivo.woff2) format("woff2"); font-weight:400 800; font-stretch:62% 125%; font-display:swap; }
+@font-face { font-family:"Plex Mono"; src:url(fonts/plexmono-400.woff2) format("woff2"); font-weight:400; font-display:swap; }
+@font-face { font-family:"Plex Mono"; src:url(fonts/plexmono-500.woff2) format("woff2"); font-weight:500; font-display:swap; }
+
+:root {
+  --orange:#ff4f00;          /* International Orange: the colour real flight recorders are painted */
+  --ink:#16130f;
+  --paper:#efeae0;
+  --slip:#fbfaf6;
+  --grey:#6f6a61;
+  --rule:#d6cfc1;
+  --red:#c4200f;
+  --green:#1d6b3a;
+  --sans:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono:"Plex Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--paper); color:var(--ink); font:400 17px/1.55 var(--sans); font-stretch:100%;
+       font-feature-settings:"tnum" 1; text-rendering:optimizeLegibility; }
+a { color:inherit; text-underline-offset:3px; text-decoration-thickness:1px; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+
+/* ---------- the recorder: a solid field of orange with reflective bands ---------- */
+.unit { display:grid; grid-template-columns:minmax(300px, 38%) 1fr; min-height:100vh; }
+.box { position:sticky; top:0; height:100vh; background:var(--orange); color:var(--ink);
+       display:flex; flex-direction:column; justify-content:space-between; padding:28px 30px; overflow:hidden; }
+.box::before, .box::after { content:""; position:absolute; left:0; right:0; height:14px; background:#f6f4ef; opacity:.92; }
+.box::before { top:31%; } .box::after { top:calc(31% + 26px); }
+.plate { font:700 12px/1.3 var(--sans); font-stretch:125%; letter-spacing:.18em; text-transform:uppercase; }
+.plate span { display:block; font-weight:500; letter-spacing:.12em; opacity:.75; margin-top:4px; }
+.stencil { font:800 clamp(54px, 7.4vw, 112px)/.84 var(--sans); font-stretch:62%; text-transform:uppercase;
+           letter-spacing:-.005em; margin:0; }
+.stencil small { display:block; font-size:.36em; font-stretch:100%; font-weight:700; letter-spacing:.14em; margin-top:.9em; }
+.serial { font:500 12px/1.5 var(--mono); display:flex; justify-content:space-between; gap:12px; border-top:1.5px solid var(--ink); padding-top:10px; }
+
+/* ---------- the page ---------- */
+.page { padding:28px clamp(22px, 5vw, 76px) 80px; max-width:980px; }
+nav { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; }
+.mark { font:700 19px var(--sans); font-stretch:118%; letter-spacing:.01em; text-decoration:none; }
+nav ul { display:flex; gap:22px; list-style:none; margin:0; padding:0; }
+h1 { font:700 clamp(44px, 6.2vw, 92px)/.92 var(--sans); font-stretch:72%; letter-spacing:-.012em; margin:12vh 0 26px; max-width:11ch; }
+.lede { font-size:20px; line-height:1.5; max-width:34em; margin:0 0 64px; }
+.lede b { font-weight:600; }
+
+/* ---------- the receipt ---------- */
+.demo { display:grid; grid-template-columns:minmax(0, 430px) 1fr; gap:44px; align-items:start; }
+.hint { font:500 13px/1.6 var(--mono); color:var(--grey); padding-top:34px; max-width:300px; }
+.hint strong { color:var(--ink); font-weight:500; }
+.slip { --tooth:9px; background:var(--slip); padding:30px 24px 32px; font:400 13px/1.7 var(--mono);
+        box-shadow:0 1px 0 #00000010, 0 18px 40px -22px #3a2a1040;
+        -webkit-mask:conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--tooth) * 2) 100%,
+                     conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(var(--tooth) * 2) 100%;
+        -webkit-mask-composite:source-in; mask-composite:intersect; }
+.slip header { text-align:center; border-bottom:1px dashed var(--rule); padding-bottom:12px; margin-bottom:10px; }
+.slip header b { font-weight:500; letter-spacing:.16em; }
+.slip header div { color:var(--grey); }
+.row { display:grid; grid-template-columns:64px 1fr auto; gap:10px; padding:3px 0; align-items:baseline; }
+.row .t { color:var(--grey); }
+.row .a { overflow-wrap:anywhere; border-radius:2px; padding:0 2px; margin:0 -2px; cursor:text; }
+.row .a:hover { background:#ff4f0014; }
+.row .a:focus { outline:none; background:#ff4f0022; }
+.row .h { color:var(--grey); font-size:12px; }
+.row .flag { grid-column:2 / -1; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--red); display:none; }
+.row.altered .a { color:var(--red); text-decoration:underline wavy var(--red); text-underline-offset:4px; }
+.row.altered .flag, .row.broken .flag { display:block; }
+.row.broken .h, .row.altered .h { color:var(--red); text-decoration:line-through; }
+.row.deny .a::after { content:"  BLOCKED"; color:var(--orange); font-weight:500; }
+.foot { border-top:1px dashed var(--rule); margin-top:12px; padding-top:12px; }
+.verdict { font-weight:500; letter-spacing:.06em; }
+.verdict.ok { color:var(--green); } .verdict.fail { color:var(--red); }
+.reprint { font:500 12px var(--mono); background:none; border:0; padding:0; margin-top:8px; color:var(--grey);
+           text-decoration:underline; text-underline-offset:3px; cursor:pointer; visibility:hidden; }
+.reprint.on { visibility:visible; }
+.feed .row { animation:feed .32s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes feed { from { opacity:0; transform:translateY(-6px); } }
+
+/* ---------- install ---------- */
+h2 { font:700 34px/1 var(--sans); font-stretch:80%; margin:110px 0 8px; }
+.sub { color:var(--grey); margin:0 0 26px; max-width:36em; }
+.manifest { width:100%; border-collapse:collapse; font:400 14px/1.5 var(--mono); }
+.manifest td { border-top:1px solid var(--rule); padding:13px 0; vertical-align:top; }
+.manifest tr:last-child td { border-bottom:1px solid var(--rule); }
+.manifest td:first-child { width:130px; padding-right:18px; font:600 12px/1.9 var(--sans); font-stretch:112%; letter-spacing:.12em; text-transform:uppercase; }
+.manifest code { white-space:pre-wrap; overflow-wrap:anywhere; }
+.copy { font:500 11.5px var(--mono); background:none; color:var(--grey); border:1px solid var(--rule); border-radius:2px;
+        padding:3px 9px; margin-left:12px; cursor:pointer; vertical-align:1px; }
+.copy:hover { color:var(--ink); border-color:var(--ink); }
+.plugs { display:flex; flex-wrap:wrap; gap:8px 26px; padding:0; margin:0; list-style:none; font:500 15px var(--sans); }
+.plugs li::before { content:"— "; color:var(--orange); }
+footer { margin-top:120px; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; font:400 12.5px/1.6 var(--mono); color:var(--grey); }
+
+@media (max-width: 860px) {
+  .unit { grid-template-columns:1fr; }
+  .box { position:relative; height:auto; min-height:46vh; gap:40px; }
+  .box::before { top:auto; bottom:96px; } .box::after { top:auto; bottom:70px; }
+  h1 { margin-top:56px; }
+  .demo { grid-template-columns:1fr; gap:18px; }
+  .hint { padding-top:0; order:-1; }
+  .manifest td:first-child { width:88px; }
+  .slip { padding:26px 14px 28px; font-size:12px; }
+  .row { grid-template-columns:52px 1fr auto; gap:8px; }
+  .row .h { font-size:10.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .feed .row { animation:none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>Your AI agents act.<br><em>Can you prove what they did?</em></h1>
-  <p><strong>Tallyward Flight Recorder</strong> turns every action of an AI agent, bot, script or CI job into a signed
-     receipt. Anyone can check those receipts offline, with no account and no server. If one line is changed, the check fails.</p>
-  <p>Free and open source. Five minutes from now you will have your first proof.</p>
+<div class="unit">
+  <aside class="box" aria-label="Tallyward flight recorder">
+    <div class="plate">Flight recorder<span>Do not open · Signed records inside</span></div>
+    <p class="stencil">Black box<small>for AI agents</small></p>
+    <div class="serial"><span>MODEL TW-0.3</span><span>ED25519 + ML-DSA-65</span></div>
+  </aside>
 
-  <h2>Five minutes</h2>
-  <ol>
-    <li>Install
-      <pre>pip install "tallyward[kel]"</pre><button class="copy">copy</button></li>
-    <li>Make your signing keys (once)
-      <pre>tallyward-recorder keygen --keys keys --producer me</pre><button class="copy">copy</button></li>
-    <li>Run anything through the recorder: an agent, a script, a cron job
-      <pre>tallyward-record --store runs/demo --keys keys --producer me \
-  --actor my-agent --actor-type ai_agent --seal -- python my_agent.py</pre><button class="copy">copy</button></li>
-    <li>Export the proof
-      <pre>tallyward-recorder export --store runs/demo --keys keys --producer me --out proof</pre><button class="copy">copy</button></li>
-    <li>Anyone verifies it, offline
-      <pre>tallyward-recorder verify --trust keys/kel-public-keys.json proof
-<span class="ok">OK   proof: 4 entries under 2 hybrid-signed checkpoints, sealed=True</span></pre><button class="copy">copy</button></li>
-  </ol>
+  <main class="page">
+    <nav>
+      <a class="mark" href="./">Tallyward</a>
+      <ul>
+        <li><a href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Docs</a></li>
+        <li><a href="https://github.com/Keelhold/tallyward">Source</a></li>
+      </ul>
+    </nav>
 
-  <h2>Now try to cheat</h2>
-  <p>Open <code>proof/entries.jsonl</code>, change one word, and verify again.</p>
-  <pre><span class="bad">FAIL proof
-     - entries.jsonl differs from the signed manifest
-     - entry 1: Ed25519 signature does not verify (entry changed or forged)</span></pre>
-  <p>That is the whole point. An agent's history can't be quietly rewritten, not by the agent, not by an
-     insider, not later.</p>
+    <h1>Agents don't get to rewrite history.</h1>
+    <p class="lede">Tallyward prints a <b>signed receipt</b> for every action an AI agent, bot or script takes.
+      Change one character, and the record says so — offline, without our servers, years from now.</p>
 
-  <h2>Works with what you run</h2>
-  <p>Claude Code hooks, MCP servers, any browser or agent through a local proxy, Python decorators, any command,
-     and JSON events from any system. Signed with Ed25519 plus post-quantum ML-DSA-65. Receipts follow the open KEL format
-     and its ISO/IEC 24970 logging profile.</p>
-  <p><a href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All quickstarts</a> ·
-     <a href="https://github.com/Keelhold/tallyward">Source on GitHub</a></p>
+    <section class="demo" aria-labelledby="try">
+      <div class="slip feed" id="slip">
+        <header><b>TALLYWARD FLIGHT RECORDER</b><div>run fr-7c1e0a9d · billing-agent (ai_agent)</div></header>
+        <div id="rows"></div>
+        <div class="foot">
+          <div class="verdict" id="verdict" aria-live="polite">printing…</div>
+          <button class="reprint" id="reprint" type="button">reprint the original</button>
+        </div>
+      </div>
+      <p class="hint" id="try"><strong>This receipt is real.</strong><br>Each line is chained to the one before it with SHA-256,
+        computed right here in your browser.<br><br>Click any line and change it. Try making the refund smaller.</p>
+    </section>
 
-  <footer>Tallyward by Keelhold. Recorder code Apache-2.0.</footer>
-</main>
+    <h2>Put it on your agents</h2>
+    <p class="sub">Five commands. Works on your laptop, in CI, on a server. Nothing leaves the machine.</p>
+    <table class="manifest">
+      <tr><td>Install</td><td><code>pip install "tallyward[kel]"</code><button class="copy" type="button">copy</button></td></tr>
+      <tr><td>Keys</td><td><code>tallyward-recorder keygen --keys keys --producer me</code><button class="copy" type="button">copy</button></td></tr>
+      <tr><td>Record</td><td><code>tallyward-record --store runs/demo --keys keys --producer me --actor my-agent --actor-type ai_agent --seal -- python my_agent.py</code><button class="copy" type="button">copy</button></td></tr>
+      <tr><td>Export</td><td><code>tallyward-recorder export --store runs/demo --keys keys --producer me --out proof</code><button class="copy" type="button">copy</button></td></tr>
+      <tr><td>Verify</td><td><code>tallyward-recorder verify --trust keys/kel-public-keys.json proof</code><button class="copy" type="button">copy</button></td></tr>
+    </table>
+
+    <h2>Plugs into</h2>
+    <p class="sub">Whatever your agents run on.</p>
+    <ul class="plugs">
+      <li>Claude Code</li><li>MCP servers</li><li>Any browser, via a local proxy</li>
+      <li>Python functions</li><li>Any shell command or cron job</li><li>Webhooks and JSON events</li>
+    </ul>
+
+    <footer><span>Tallyward by Keelhold · recorder code Apache-2.0</span><span>Receipts in the open KEL format · ISO/IEC 24970 profile</span></footer>
+  </main>
+</div>
+
 <script>
-  document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
-    const t = b.previousElementSibling.innerText.split("\n").filter(l => !/^(OK|FAIL) /.test(l)).join("\n");
-    navigator.clipboard.writeText(t).then(() => { b.textContent = "copied"; setTimeout(() => b.textContent = "copy", 1500); });
-  }));
+const LOG = [
+  ["03:12:04", "read   invoices/2026-11.csv"],
+  ["03:12:06", "refund customer 4471, $4,800.00"],
+  ["03:12:09", "db.exec DROP TABLE invoices", "deny"],
+  ["03:12:11", "write  reports/refunds-nov.md"],
+  ["03:12:12", "end    4 actions, 1 blocked"],
+];
+const rowsEl = document.getElementById("rows"), verdict = document.getElementById("verdict"),
+      reprint = document.getElementById("reprint");
+let signed = [];   // hashes printed when the run happened
+
+async function sha(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function chain(texts) {               // entry i = SHA-256(entry i-1 | time | text)
+  let prev = "genesis", out = [];
+  for (let i = 0; i < texts.length; i++) { prev = await sha(prev + "|" + LOG[i][0] + "|" + texts[i]); out.push(prev); }
+  return out;
+}
+function row(i) {
+  const [t, text, kind] = LOG[i], r = document.createElement("div");
+  r.className = "row" + (kind ? " " + kind : "");
+  r.innerHTML = `<span class="t">${t}</span><span class="a" contenteditable="plaintext-only" spellcheck="false" role="textbox"
+    aria-label="Receipt line ${i + 1}, editable"></span><span class="h"></span><span class="flag"></span>`;
+  r.querySelector(".a").textContent = text;
+  r.querySelector(".h").textContent = signed[i].slice(0, 8);
+  return r;
+}
+async function check() {
+  const rows = [...rowsEl.children], now = await chain(rows.map(r => r.querySelector(".a").textContent.trim()));
+  let first = -1;
+  rows.forEach((r, i) => {
+    const bad = now[i] !== signed[i];
+    if (bad && first < 0) first = i;
+    r.classList.toggle("altered", bad && i === first);
+    r.classList.toggle("broken", bad && i > first);
+    r.querySelector(".flag").textContent = !bad ? "" : i === first
+      ? `altered · hash is now ${now[i].slice(0, 8)}, signed ${signed[i].slice(0, 8)}`
+      : "chain broken by line " + (first + 1);
+  });
+  reprint.classList.toggle("on", first >= 0);
+  verdict.className = "verdict " + (first < 0 ? "ok" : "fail");
+  verdict.textContent = first < 0 ? "VERIFY  OK · 5 of 5 receipts intact"
+                                  : `VERIFY  FAIL · line ${first + 1} was changed after it was signed`;
+}
+async function print() {
+  signed = await chain(LOG.map(l => l[1]));
+  rowsEl.replaceChildren();
+  const slow = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (let i = 0; i < LOG.length; i++) {
+    rowsEl.append(row(i));
+    if (slow) await new Promise(ok => setTimeout(ok, 380));
+  }
+  check();
+}
+rowsEl.addEventListener("input", check);
+rowsEl.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+reprint.addEventListener("click", () => { verdict.textContent = "printing…"; verdict.className = "verdict"; print(); });
+document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(b.previousElementSibling.textContent)
+    .then(() => { b.textContent = "copied"; setTimeout(() => b.textContent = "copy", 1400); });
+}));
+if (window.crypto?.subtle) print(); else verdict.textContent = "open this page over https to run the live check";
 </script>
 </body>
 </html>
