@@ -4,7 +4,7 @@
   "description": "DRAFT, not served anywhere yet. Read-only AI governance evidence agent: scans AI platform exports for agent inventory and control gaps, verifies signed KEL evidence bundles and transparency-log proofs, and explains controls.",
   "url": "https://tallyward.invalid/a2a",
   "preferredTransport": "JSONRPC",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "provider": {
     "organization": "Keelhold",
     "url": "https://github.com/Keelhold/tallyward"
