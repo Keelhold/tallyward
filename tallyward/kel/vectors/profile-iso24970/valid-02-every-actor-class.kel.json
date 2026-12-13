@@ -1,0 +1,314 @@
+{
+  "kel": "keelhold-evidence-link",
+  "kel_version": "0.2",
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "kid": "ed25519:399622d635303a672446ad75d4a24352",
+      "sig": "KeM_zHO3mQtu5rV9hRPOuOBRTpPg4_mY3NEvyxbJNzgIu3L3fVS0_TKe0byGXvaApcixWzZhy10HXq3FNr1OBg"
+    },
+    {
+      "alg": "ML-DSA-65",
+      "kid": "mldsa65:2b5c278757517768ac221af393260f11",
+      "sig": "4TIvpNffAc6F9vKETPf3oGHL0iPCCSLLpkEFSUhDUSmlWqbTCjXJMOE6XhH9XqfHAX93w4-sYMZZ7LSLqJSxF5PVK1PIc3UDrSm-Iu4gntuZgxO_5JZOJyzeTT3qtT6qFqs6M088zW1cyAzsOUH0s1EY0W1MAK5AqOso_GcsyVGQ-mRUbZ1psu_XEwlh6bydD0PuwyhunptHxM-UHQ3G2lKV9wsTdw3dDItOnBWbMiv1ilvHZ6WC7wKGMtuFoa9KL5MTmlJKsWX2c1fDuvPQFmn-pAAntzMdTyefXixEo4I8FJ2YdFcxF1U79Gs9WESe5HFA7BfNaNLpv0qh4fXSm0tWusAAanFsdG9zt1qT5DfFFgT8AZ7GerCXe_kGj-b4kVFHIR_keQi-aSSG-Aw-KYaZ1bBAK1CSjiLwdpWrIQmOfB1d4GK_LPkJzf7KN3KANLL_hW92QerCmB_jTmZee4R74zxLeJ62xPPb30aehKQJcLPv5qlCe2iipLkLmULp-BqSYuy0dPEQBhc1gyACPreUKEyP0YelQGV6JBcbuphj0TJUk6qphPqX7HGIXG3J55t8YNH1vM266YP4pcM6tpGuWi3v-bsOVDHwZz9oTKWaTAeibwELScGgnbwICg9MhhcpJ3nmkp83QJHdSKJvAuy93KZnQ3mVnJmSgMuLa_uT9TuCztmPUVLW3DUxxH_D9iFAcDfkHj7vQdRDZTUu-oeLoJuE-4IGKchcD8wMuOj5pPnbghBVmWMt22l7tp53UcFGK6v-qISHkKh8yG-0itapY-HZ-l-uh-ifrWT-caWk51l-nbR764pJakaEZTKCwrXEjFDy60iZEi9YkXONLXfl5I0Q3Dnps3v1CAK0t6nAaMiqgbm6Mgm3tsFxGbnBbXzIxsSGFud_Rjn18oOs1UCWnQavJ0duF_1aapBQhP9DS6DKzuBB6GNLLzGWzVZGjW54eBZv9NtRIEfRHzIiRB66229rqPTnftlHnz5hJemXVrRvYUH_4ObLESvyli6-v5_t5R3V9ryZEKfhg4jIJi9OHFjbTmJCtZUogpD1ovWX-AcuxM8ZtaMEJQSQGFVJUgijF6hrIO9umvxvEDfK4109oRMU_7aWWX2y1N2HDreyeg5qkpS564RKxUj3lsBLSMoarETI8ExlwTYvQRgUo3IjidYW90aestr9lo8eyTpoPecknY-F8y-fhZ92pnwpIU3l-ZPGs_ouI7j_kuLRzybj6se8v5IAs-EAqbIBI0xWnWKGWVEGgTeoa_gD93qg7c671AocFAkhmk7WcMM7MrLyRSjoNrrO48KR3UGLdMyosbYXFsM524-7ohwmKT0T2oCi0ela19ukYvGNkPPb6GEbujYb5Ybjl7nO6PYfYIP753H0qxoxjjYHSk6LSruSxNZgTGR5HUOG5I9S-535mp5p-HvJ2tfsHsa9Pd5Dy6JdVF-xoXRCA_T7QCz-tpIKcOKyKDXLRE8q7n_GrOubmM0heAmIKKbWGFYvA7EMGNeUNIA0L7zpF-iP9-C5kbA9RZ2-pGQ22180BtCNqREDz16qNhXd_idI8sgvr5acAyShRp_3zNnyntkhchQ09il4aup3VBTbwlx42f97oRP_JbwVPokoA5k_9ttytp07IqXrF4MJapC0LMevam32Z1EsA1RElHVYEdAm86nJXIi9BQYmtS6DmtzJCSgYcXX4lXZ42_Avh_P6U6vKloyYzsWz3U69xTNMUb85VF6k1_uX44vWMMFHEU1neMY-QSIXXSwKLVWZcUtw34VDw853LDu1i9NiNualTndG91f_8FapHCNRZo0cJRyOMwOmxOoFntlScE98VPeSt5FdRGBmzG4ooE54YTBMpezn9nnIdCnHT77M-DuGYsLq6S0g_tR_IusmKkuae4XYvR_isVfH-JZ2xUmREIaNsQkm2-w-YZ7GgC8vj4exmEb87GlsAOfe3W_D-LN18yz8deI1eOzp434sb3w0AwVtNZnCdXXhD2KcD73TyfZ_XHGpBsM1bNVdhoXLs0CUcz_Wd-5NoP9CO4PpMcSFwkAQinVsxIHpN6lON59IRviodysg8Li34Kdp3kdNUJc3Lvwl1iIznKrkmZfocZiDuy-oi6BBJ78ap1Tc9GV3G2MlrB0dwYBXTDfCMH2JFyeYYeBziq3kdaZI6Tam3Q_p1YZqhbgbI01ZDEJ7MmMMk1yjfnF5_wZfG7CMlOHh8lrss4UCEQiYUHpx1yfT9I_mzKgyC2Yfu68c5SFlNMpDVEYO_uIhWl4ZCWos-ZpbAMZ2EF3RncbvEcyiQXV4j8xQ2LjCLM9P4zf1pZOPV6bl0Hs9uTMbZMY_nOFdtzUYagByE-GlEqloucIFyQPYnUC11S2L6M-u3Rv1Wt8ONYnoLbj98TCBEstp9KbT8EVAUfwShV3-9UvHTZwN_XJMVn86hHDp7oEC0-kwpeijVwbaLOwWdA53vI8k3zFktktBVlXH_WeriLuRbIpFvHUoyNch5K1OqQPQvnN8IlYjJLj9IjvPaOozzMhocgmt-G2bKnVrtPai6696Ce_t9CpTf4JlZDlu7zi4wVHwLzomEmqzD2JwNENR2o3OTJ2uE6kWCtMars_tGd_EIZFEOOg6SXxtRUBDiyW3QsYhRNu-CRwXMbFz7MgsgMSc0e-JMTHJtwHew_AkP1O6W-22Sg-be5C_VN8oc2UvdEevwbKh2TMcofFl7FFQ_0lGQutCIjcnsNbucgKSpbzeqDeSYlZA2xPAeIwDDCvTE16oOtW69oPW-ZqPulbULMnavCg8FNY3ESQ262l7DxSumqMjRHh5CR797pmgaDSpUrUEwwTeG2At92DeLGkNdwCI1mXn5FlHnJicEeZrKRyspUDQfmzs8wN5fyuWqGfmqlzrYHYH_v2Ia1aIu-e8dBWt2RDTmPKY9lu4WannQ28XglD_oYwz1qZuwwJYlXyY3y1R_riyxDbeEmAriPvtcTbY1jsUsWYvvbD_zDHaZOHcrNACRP3q7wadp-q6KusGcBKCXWUghJkclJd8iQgtX0dc7sYKdGcD0Ak8rDwlhIQSJjQ29uMyyePdyI2etkm_oOB2F1EvE9grHMWovBKfIR34Be7FYHk2gu7kzfsr4LlT5B_GemH5dMvDNhbgPb9JUMgAvkNC8gz_dn-vG6s14ycXjRB75ya6tI75JocB_SVAC8F7mRa8wlqk89buCwKZ8e6VkbR3abMlXQ26bSGteadZIW0K5ASmTe1fBInenG130TpQaYW3Eh2O5UiEHrqfFFh1R_O-9J8VVLv-DTYQZ5eVmjr3TSTbu8XPx82w6YVDWHNUnOd5YZXF25nvS8g5-DEuP6Hc0xTAopd_kPcrQoi7DZy8JhciVCr01wEABNuLPMptofqNgCvG9_tXeoUbns23oWFwyysTvfdu8CzpiqLXfk0TnSxVB31mby8vGmKKgpdOXmQKR0DUlwCSjEPBOBbhnBbSKR2zFrYtrVVfdCWigK5lpbQgIMmdRhID-SrZHPfblJ2dbfkjjUgVJH-RlJWNe2zNZn5Z6_lLONPcv02QiOp3cdBrRe89QhW66A8GmZDfOZkLE6OinxDs6jkjb6Wap5P5dpaygdJp6Jewc2fhHYdnOZHLpbi1117ilt0vydhnVuR9WDcL5BwxIQchTgclp7teKkxUCD-aaUYEeGNkxTseU6j_d5alT6-mxHcCIWOvjPbBSVwWkgl8SvbAnxnoGT-RpaZtbntkPh8sDUCowcWJBEjQQ5PBYDyhiFxb2nwHL96zmtg_lpv0nVBNf2HU4IB6rjiqXDzAksGqk3PIfnQE6I8sHDcdCzMdfUc1UndZ5Bln8Uw_N45nGDgrMNjshvXU2sHHU4TPzPTM4z3OsW6V887VDWj5QvJJYXhAwJ6egcoEzZteymORmingHfdIK-Ndb63oFtRa6oEpc9gX7_DlgJ-QS50SDgy7cgl2h_RonOe0Oiilk5x47aT5pzTdgIlABBBZYXW_UKabzFtJ35btazg1PPdJvQHnDaBNuRVoXsLE6mU9rsSMug5qr9sFN6791Ar-m_PixaP6mw-N2xyJxnynIdqVIZhGqs0m8cWMTz0MRuOpMdDAYVJ8PgrZz8uy8A9EIvISh_atbR3gqzIl_BkUe9GXt6FlNIN7N0r19IgaNk1cvBXTNX8T14b6nxji9NjmyecHgnyh3r8e5hyd06fM2ErDFGPqXmwnZ1n0CI9Tr2D4Li77zBABT-c4mB5FbW2iV6VVGCOJtOvXPPWNAL6IQiBMBhbBROSMPUHiTE8kGxFAZVK34m2Xgsz8PuXcFeYPjfOZlSc0gB8ddM1KaACX3Po5PWS9RkhOgr_IBh5tgamtJDRNuPj-CChTXoXzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwcNExkf"
+    }
+  ],
+  "statement": {
+    "bundle_id": "kel-4d458d64f4e83a2ce548d5e5d315b95c",
+    "expires_at": "2027-06-19T00:00:00Z",
+    "issued_at": "2026-12-01T00:00:00Z",
+    "kel_version": "0.2",
+    "previous": null,
+    "producer": {
+      "instance": "logger-eu-1",
+      "product": "vector-profile",
+      "version": "1.0"
+    },
+    "records": [
+      {
+        "action": "tools/call",
+        "actor": {
+          "id": "ai-agent:claims-triage",
+          "platform": "example-platform",
+          "type": "agent"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "risk_state": "low",
+            "trigger": "user_request"
+          }
+        },
+        "decision": "allow",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": {
+          "id": "person:u-123",
+          "type": "human"
+        },
+        "outcome": "success",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-1",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      },
+      {
+        "action": "tools/call",
+        "actor": {
+          "id": "api-key:sha256:9f86d081884c7d65",
+          "type": "service"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "risk_state": "high",
+            "trigger": "authorization_decision"
+          }
+        },
+        "decision": "deny",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": {
+          "id": "org:example-org",
+          "type": "organization"
+        },
+        "outcome": "blocked",
+        "policy_ref": "policy:deny-bulk-export",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-2",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      },
+      {
+        "action": "tools/call",
+        "actor": {
+          "id": "service-account:billing-sync",
+          "type": "service"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "output_sha256": "abababababababababababababababababababababababababababababababab",
+            "risk_state": "unknown",
+            "trigger": "user_request_result"
+          }
+        },
+        "decision": "allow",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": null,
+        "outcome": "success",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-3",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      },
+      {
+        "action": "session/end",
+        "actor": {
+          "id": "bot:invoice-rpa",
+          "platform": "example-rpa",
+          "type": "agent"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "period": {
+              "end": "2026-12-01T00:00:00.250Z",
+              "start": "2026-12-01T00:00:00Z"
+            },
+            "risk_state": "low",
+            "trigger": "session_end"
+          }
+        },
+        "decision": "allow",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": {
+          "id": "person:u-123",
+          "type": "human"
+        },
+        "outcome": "success",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-4",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      },
+      {
+        "action": "token/revoke",
+        "actor": {
+          "id": "ci-job:release-42",
+          "type": "tool"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "cause": "token seen in a public log",
+            "risk_state": "critical",
+            "trigger": "revocation"
+          }
+        },
+        "decision": "allow",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": null,
+        "outcome": "success",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-5",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      },
+      {
+        "action": "tools/call",
+        "actor": {
+          "id": "person:reviewer-9",
+          "type": "human"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "human": "person:reviewer-9",
+            "risk_state": "medium",
+            "trigger": "human_oversight"
+          }
+        },
+        "decision": "escalate",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": {
+          "id": "person:u-123",
+          "type": "human"
+        },
+        "outcome": "success",
+        "policy_ref": "policy:human-review",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-6",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      }
+    ],
+    "subject": {
+      "org": "example-org"
+    }
+  }
+}

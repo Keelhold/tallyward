@@ -1,0 +1,237 @@
+{
+  "format": "kel-profile-vectors",
+  "format_version": 1,
+  "profile": "iso-iec-24970/0.1",
+  "profile_file": "../../profiles/iso-iec-24970.profile.json",
+  "trust": "trust.json",
+  "vectors": [
+    {
+      "description": "AI agent acting for a person; every required rule holds",
+      "expect": {
+        "kel_ok": true,
+        "ok": true
+      },
+      "file": "valid-01-ai-agent-receipt.kel.json",
+      "id": "valid-01-ai-agent-receipt"
+    },
+    {
+      "description": "agent, API key, service account, bot session, CI job revocation and human oversight in one bundle",
+      "expect": {
+        "kel_ok": true,
+        "ok": true
+      },
+      "file": "valid-02-every-actor-class.kel.json",
+      "id": "valid-02-every-actor-class"
+    },
+    {
+      "description": "a non-AI script's failure logged as a control_check",
+      "expect": {
+        "kel_ok": true,
+        "ok": true
+      },
+      "file": "valid-03-script-control-check.kel.json",
+      "id": "valid-03-script-control-check"
+    },
+    {
+      "description": "receipt without risk_state: conforms, with a P17 warning",
+      "expect": {
+        "kel_ok": true,
+        "ok": true,
+        "warning": "P17"
+      },
+      "file": "valid-04-missing-risk-state-warns.kel.json",
+      "id": "valid-04-missing-risk-state-warns"
+    },
+    {
+      "description": "a KEL 0.1 bundle",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P01"
+      },
+      "file": "invalid-p01.kel.json",
+      "id": "invalid-p01"
+    },
+    {
+      "description": "record without the profile marker",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P02"
+      },
+      "file": "invalid-p02.kel.json",
+      "id": "invalid-p02"
+    },
+    {
+      "description": "producer.instance missing",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P03"
+      },
+      "file": "invalid-p03.kel.json",
+      "id": "invalid-p03"
+    },
+    {
+      "description": "bundle verifiable for only 90 days",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P04"
+      },
+      "file": "invalid-p04.kel.json",
+      "id": "invalid-p04"
+    },
+    {
+      "description": "control_check without correlation_id",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P05"
+      },
+      "file": "invalid-p05.kel.json",
+      "id": "invalid-p05"
+    },
+    {
+      "description": "rule_version 'unversioned'",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P06"
+      },
+      "file": "invalid-p06.kel.json",
+      "id": "invalid-p06"
+    },
+    {
+      "description": "actor id without an actor class",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P07"
+      },
+      "file": "invalid-p07.kel.json",
+      "id": "invalid-p07"
+    },
+    {
+      "description": "class person used with type service",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P07"
+      },
+      "file": "invalid-p07b.kel.json",
+      "id": "invalid-p07b"
+    },
+    {
+      "description": "API key named by a non-fingerprint id",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P08"
+      },
+      "file": "invalid-p08.kel.json",
+      "id": "invalid-p08"
+    },
+    {
+      "description": "an API key secret in the summary",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P09"
+      },
+      "file": "invalid-p09.kel.json",
+      "id": "invalid-p09"
+    },
+    {
+      "description": "AI agent without platform",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P10"
+      },
+      "file": "invalid-p10.kel.json",
+      "id": "invalid-p10"
+    },
+    {
+      "description": "unknown trigger",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P11"
+      },
+      "file": "invalid-p11.kel.json",
+      "id": "invalid-p11"
+    },
+    {
+      "description": "no log_event at all",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P11"
+      },
+      "file": "invalid-p11b.kel.json",
+      "id": "invalid-p11b"
+    },
+    {
+      "description": "deny without policy_ref",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P12"
+      },
+      "file": "invalid-p12.kel.json",
+      "id": "invalid-p12"
+    },
+    {
+      "description": "revocation without cause",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P13"
+      },
+      "file": "invalid-p13.kel.json",
+      "id": "invalid-p13"
+    },
+    {
+      "description": "raw prompt stored in data",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P14"
+      },
+      "file": "invalid-p14.kel.json",
+      "id": "invalid-p14"
+    },
+    {
+      "description": "human oversight without the person",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P15"
+      },
+      "file": "invalid-p15.kel.json",
+      "id": "invalid-p15"
+    },
+    {
+      "description": "session end before session start",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P16"
+      },
+      "file": "invalid-p16.kel.json",
+      "id": "invalid-p16"
+    },
+    {
+      "description": "unknown risk_state",
+      "expect": {
+        "kel_ok": true,
+        "ok": false,
+        "rule": "P18"
+      },
+      "file": "invalid-p18.kel.json",
+      "id": "invalid-p18"
+    }
+  ],
+  "verify_at": "2026-12-10T00:00:00Z"
+}

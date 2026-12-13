@@ -16,6 +16,19 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 ### Added
 - Browser gateway (`tallyward-recorder browser-gateway`): a local proxy that signs a receipt for every request from any browser or agent and enforces host and path policy; HTTPS tunnelled, private addresses refused, fails closed.
 
+### Added (KEL standards work)
+- **KEL profile for ISO/IEC 24970 (AI system logging), for every actor** (`tallyward/kel/PROFILE-ISO24970.md`,
+  `profiles/iso-iec-24970.profile.json`, checker `python -m tallyward.kel.profile`): 18 rules on top of KEL 0.2,
+  an actor-class vocabulary for AI agents, bots, scripts, CI jobs, workloads, service accounts, API keys and
+  people, and logging triggers. Maps the ISO/IEC 24970 draft table of contents (clause text not read: every ISO
+  row is marked not verified), EU AI Act Art. 12/19/26(6), AIUC-1 E015 and the seven IETF AIMS section 11 audit
+  items. Conformance vectors `vectors/profile-iso24970/` (4 valid, 19 invalid, one rule each). KEL format
+  unchanged.
+- **ML-DSA-65 parameters stated** (SPEC.md section 4.1): pure ML-DSA per FIPS 204 (not HashML-DSA), empty
+  context string, over the exact signing-message bytes; Ed25519 is pure RFC 8032. The reference code already did
+  this (no context argument to `cryptography`). New vectors `vectors/mldsa-mode/` (`mldsa-01`..`mldsa-04`) fail a
+  verifier that uses a non-empty context or signs a digest of the message. Format unchanged.
+
 ### Security
 - **KEL library 0.2.1** (`tallyward/kel/core.py`): `verify_blob` checks the detached signature's shape and
   `format_version` before any cryptography and refuses unknown major versions, missing or unknown fields,
@@ -24,6 +37,12 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   New conformance vectors `blob-01`..`blob-12`. KEL format unchanged (still 0.2).
 
 ### Added
+- **Live read-only connectors v0.1** (`tallyward/connectors/`, `tallyward connect`, PolyForm Small Business):
+  connector framework (discover, collect, normalise to `tallyward-export` 0.1; retry, backoff, rate-limit
+  respect, dry run), a signed access manifest and per-call log (`TW-CONN-ACCESS` KEL record), a pre-flight
+  check (`TW-CONN-PREFLIGHT`), and connectors for AWS, Microsoft, GitHub, Okta and Google, plus a generated
+  read-only CloudFormation role and Entra setup scripts. Tested only on synthetic fixtures; not yet tested
+  against a live tenant. See [docs/CONNECTORS.md](docs/CONNECTORS.md).
 - **AI Agent Governance Index, first edition** (`index/`): 200 popular public AI-agent, MCP and LLM-app
   repositories (selection criteria in `index/repos.txt` and `docs/INDEX_METHOD.md`), 197 scanned 2026-12-10 (3 skipped as archives over 300 MiB):
   `INDEX.md`, `index.json`, per-repository details and local shields.io endpoint badges. Automated heuristic
