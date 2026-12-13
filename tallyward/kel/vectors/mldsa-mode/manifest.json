@@ -1,0 +1,48 @@
+{
+  "format": "kel-conformance-vectors-mldsa-mode",
+  "format_version": 1,
+  "mldsa": {
+    "context": "",
+    "message": "signing message bytes",
+    "mode": "pure"
+  },
+  "trust": "trust.json",
+  "vectors": [
+    {
+      "description": "pure ML-DSA-65, empty context, exact message bytes",
+      "expect": {
+        "ok": true
+      },
+      "file": "mldsa-01-pure-empty-context.kel.json",
+      "id": "mldsa-01-pure-empty-context"
+    },
+    {
+      "description": "ML-DSA-65 signed with context 'keelhold-evidence-link'",
+      "expect": {
+        "ok": false,
+        "problem": "ML-DSA-65 signature does not verify"
+      },
+      "file": "mldsa-02-nonempty-context.kel.json",
+      "id": "mldsa-02-nonempty-context"
+    },
+    {
+      "description": "ML-DSA-65 signed with context 0x00",
+      "expect": {
+        "ok": false,
+        "problem": "ML-DSA-65 signature does not verify"
+      },
+      "file": "mldsa-03-one-byte-context.kel.json",
+      "id": "mldsa-03-one-byte-context"
+    },
+    {
+      "description": "ML-DSA-65 over SHA-512(message) instead of the message (pre-hash)",
+      "expect": {
+        "ok": false,
+        "problem": "ML-DSA-65 signature does not verify"
+      },
+      "file": "mldsa-04-signed-sha512-digest.kel.json",
+      "id": "mldsa-04-signed-sha512-digest"
+    }
+  ],
+  "verify_at": "2026-12-10T00:00:00Z"
+}

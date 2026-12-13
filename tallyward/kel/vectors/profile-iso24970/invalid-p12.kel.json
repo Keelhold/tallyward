@@ -1,0 +1,80 @@
+{
+  "kel": "keelhold-evidence-link",
+  "kel_version": "0.2",
+  "signatures": [
+    {
+      "alg": "Ed25519",
+      "kid": "ed25519:399622d635303a672446ad75d4a24352",
+      "sig": "F-aZGrnwl5kiJho1pzVDq1uzY6rJGYeqk992qG0785seF-SAgfwD61Oc3bYC0u3J-gEzFOwFf1MzvdcUGk1LBg"
+    },
+    {
+      "alg": "ML-DSA-65",
+      "kid": "mldsa65:2b5c278757517768ac221af393260f11",
+      "sig": "pjh1fLTwDO48KYN8zrehug5cFGMJqsJgm6keTQMD65ly_874D9VN8052LE4S3ESlI_LXBsbDIRwEdcZKKRdfIVb3wCItg1gaKHwY8ca4lV3Vfy_kNnX2ZS_7gepzcjtOjaVs00W-S5Zof0-ocb1icsNt098n2rsVzmldFHnTTl2jQS3X9qnaZEkPbbVirKZIN0W0eiQvd_pfYqlAJdrG-NKRm4LwE_s-bJTT3fXcTCpzhcsuCu-9QvMhg06FiyBJzBhsr3JH1wLxllqSPa6lMXx3t_zTzFKQmi2OX_rrbDtMVVvH3zCovzYv420rXtUb8BbsT5Bc9-GmMcPzlWJLfChTDt9cn3VkKZSGV4l-wPumhMJn5-k1VyDdOaLYGbNK4xQ1O-ZiChnS9JvmNIjF9jxV3q2umMUmicnWLHIZqRx3yXiDr2Xo06PlNs7hUVPPj5NvAZeO5NVJiBsnnQXEqPTcrX9gAwtKKyveE9PxtWqsLGAvcL6QL3hBYG6T6DvTQmun1AIJu54qz30y2dG6okwN_doTk2sXuZ1g3758TbICr2nv20NDGDSQmENUF7KfDgAjVajSgu4zeChhhez3ik9AyVrSZ3TdzGhkluDrd1t5eQPJcKTrcsW_rtLXuPuhHT1in0by-gex245sJ8Eonc-IZuUrbBJoMdoZAcdQAWEUdSTjggFT3RmCEoNLpO5uWN4EhbtNyBlpcEyy7Qopl8P7eYZ8dwn79g-k1otqRmnHWx6tapW4rgkm0w572kqLOThf3T1FzWGlm7h4cQ6AbuFhv1nC8m5zdObLux5gRBXTRMIl9w9tPeycHDTiMeM0NO5Ny3PxfuuIsbdVJpiXSDuRcDpvPfa91n0v_Q-Bhw4CmQpXtr-WlEgnBK1GjnPMzOtGdU7z1GAHyxrjfej6Nr0stlDcCmWrqmQyN4cfOJ5lh5uTMNghZUh3jggG0yfX_HrxS854EtPwRWwcp--6JeuHHaOIodljlmbljZ76nJqW3zH6jO0VhBbCYWQA03_6PM-yajXBsY_P5EnAXbDmuXMMBuUgVamMi1RZiu-TGIa0rcgHRsEba76WjHT0W5HqyvNScXSjH05xPOL8Tmz4oNG2GirJwU65Am5gFKyg4gELxUaiJh-wruazhKV1l1KX2CjfFjAbJlLrjCJOFY2Mf6v-odrDp0SxOfcJ_twkRdj9bneKxDDm1zLGPXmSLXTmulmTSWtKybDkWpxCIvajr6Pe-VdwXpZZcx1M7rsI0_Wr8y3z5_qddEqhke0cQ_BeyFNnCFp2cETxC4FssLDiDfCZBTF-y4nzJ0qCNfgsT-CDuWC5wiVbXx9RnLzBK8tT8vKDH-jdjBft8vwkds-RUqE8ARi-_UTJ4tZ8N_-2SVF5UC5RGt2CzQbiOPrUgHMu5E8794ujTrZ29qH4qZE0zRNtS5GYpTXQytC-7sFyOlyV6M1ec29NIbk_1OrK_z1T098D8ksSrCqpFY9puzn-_JQkYEbDQSGme-GkoDeWznUAzBykczv2h_JvlZz9opfjSBS_6dgpqdMebAdBYYh3X_vUWTXXpacubd5i-N2mE2wfXyOyxP5QFi2jg_ZNY4F_ShHycG-5j2X5Bceqg5sKg1VjGR4mz-B4C_XBweAdrReB_V_tWwX8FuKiAmkmdTKUqfq1fH8ORcYEEC58ky0Xhpl4PuGCndfA6qh4ZLxFsni1v1qq5JYd8UYoKqrbi1E_TqJMS26okbBFC26SZX6EUSj5AcbLPnzM2bJM96O1cczlcrjo_2tzpGsXtV0ZLGhicGpYvPNkEhW9eCzsbwKEyS3L_vEeVv6VukhhmywufLBXpKcmAWGdZuTMwnmL08tNO8vyqSavuf_rq5GL9CAL99wITh9dJmFEk7af9gKxMGK6o3GqsvpWprG2LrxXh0c2tWYmMKfq15mbkmdp5ywonFcS8weQHzvsb1XkvuJLQnNG-ll90QsRdxgg7uZvlDhJetdGZ5vukVauVWKKznIHb5q1i0KdQNK9Efo7pnUUpt2FU4SYefcwkeeAW1AeSf-dcWYwUUW6RIS86r0CYphqSD1jSMWo4yINHnacrH7t5W8Gbi_eiWgM749GhtrlbJYJztsX140SWq6QECxWDUhBwhOwZ9FB6u1ubu7ePZ81pbrA_8JPG-7kant01hnCJr6f2U_fQ3tgSaUZZxQ2TBjC8Vvc0ryV5Xmwsbo55GUWBDXDL_RPJhON8R2oY8vP79fBeK6lPXDxnWQ2bagxAxJ8QaN4cfQHwVwbAKtqOPZHqlwNDlput0oUh_BF4HPypaatOlGiONzyuUWcP4jHeEWp78Xv7_3gNfsKjktkbqo29xn7SVt1UXzwT3r64qLuKbPzE-jMGo7-bpqaGKaeGWcXo8P3kd5apwowddJ0IwIYxgla-dU78-ogOQ994k1_aP7QoDj-236gnHsMQLJLZ5UGJM8UV1QthGhbSTSWghMQ8kNRlGF6sp4b6QrAGxGFBY3vGOM56Nrrmb0GENYE1JIG7K4DNUNwyVHK2fWAQunhPA5FJHXMPYALicnxI4ZKUMXL0H2HhOEf1QO9IGkwS9JPC0ShK3w1M-pZknOPrTiRrKEcswffC92tyhvjgJTvesKMaF8GdMBk7ntTtc_xcdLX2Ej9VCRXSDQQiTQwKR5dM3DjF6xwUtuJ9nVQqSbYOqifXvTaJPZmc21YtDl5xU7jlk7ZbOjEP5fcIbDc8Z-TmQsRET3KA5fS6RHtcTJH_9NE0nBP0Sgn7UzhGSjYQRb1-_tY9qqxifJ7rOsgP6taRwZ6DcqtgtVkU4tzlfJrVgzjY3k05DNd2zREDLoAV_-OFxuHY4v2zo5DprqspLFTPTlda-TNjZcyT3Gcvy6_fhZDf-J3VUIGTgyJOOf5Q2i7jpOSPAqNhn9r4Oqmeg-ck6C5BI_wWJpVAVBCn2rfslljJZ8NnRLSu3ALvMSICeDzNE47KvO4OTw51h3_eXiHqwLBr8u6_5VVkzd-YF5pO9nTaCcdPB5tL8sxL2IfSc3NO9Aynb_ZJjg0_1i9g7vJxPIZHxky5kialtSAQK5etUVklwEXkxBem4jmJKB1rqEl24-6iCIVEfvt8ScEYmq5vcEzQmjOp7piv5kPKdH0hlOW_Zb1HMYXLxu165CK47pyWdmoOuygJtZHMc14ElZQA_bPh1ykFletRPQDsJW6Tn4yn_iX9StwQwpHxY8R24IIHiJ8ep2uFoYjc5DSGIU-ClO8iESLufw789kO-XVncvNr2tAWNHUC72EkyK97jLBucRhpDED-knHewBQXin4SOJhjhvK3PVKvAdwKabotSklmFVJLscuHOSdGRFyT9mxaPMO3yVJ4mp1uccix9aDlzQjIeOD2IAWwzsfHxPE-e0hjc9sxu6JS27I8ubzC3A1lFASDHbo17swBfgPxVkmeNn5EZVpwaPaRAOcetZgDhc7xm-Ugtd103k1CuUNSWs31xYpTd4f30C-3LhzaLWHWUrc_T_A95JexqEny8zQWctiwvxOlI4sPE7dgtZ8FTlWkCCvBsDsH0PttZcLWjunv81JXMoOJ-crF4YApehgMz1jnA-HhLkoIEg5XrNL-55JWIxMhsbjD7DgiqEwnbYehHRlJqrJvNzcjfaNCkDCEnCeIFK9pc_8yQoVvWQNos9W43jbbTBS-kuAL2uMI2MwQK62JkFZfWmK841DhZinb5FtreKDSUO6YMLZ4d_NCKLgfMhINYc_hkAAW3EV-2s3A_zisuWaBv_J6lmUDbxPLikM-Ru1U2bbwtB6mY0rmB4ZuVKHH6Stw0EcABzZBfe0r2EqVuPhLqIVPvjr2KeQA0VS8McDOjM0N-dRR4QOgqb56rVL9OjMTlEyEf3x1diZPdeHVVJ3tdj9wLF3m0Rp6be4Z-V7uu6fUHWSKG-Hg7hl1vCVBiXVQ-VAtv93s9r5PRJ2g7AhEzqmuhsMz5ghn7EOB9Y3Vd3pVmBC86oPEIhqatNUa3Ms-3LQNUdufeyFokJ2AlwyvkydJ8p6r-76Tbzp2_x1lWEh7HtYSgG3FTf6n1trTrG4B4l4iy4UWPx6xaeyy1HZtRGk1mYhgaT73Hz86BL_JtmmLtCjhsCSTT7Dr_sRN9o5c9VZaFOnDEH3Gi0pVjzSZl2Cbuf9X-_JSGjJzp9bLmBMLzP7PUKy_EYoijpmTkI6W1ZNKIDlK0x8EBsjP6sJOeANoPmcAvLoI0v90988bdhpE1CvM24ByLPACgz-UMDAuONxAiyB8JBbgryPFTEnndNvkTSp0ipE6VwmwETb0RraayjCc2l6b45O307fmJBZ7JqyC1n4uk-DnM_0_kZutsOPmFhwmPHzeQlhfhZGYu8UzOEJphq3p8Qs1QKezvuAGYIWsAAAAAAAAAAAAAAAAAAAABw0VHSQo"
+    }
+  ],
+  "statement": {
+    "bundle_id": "kel-d0659872b19f05c406685bef3251afe6",
+    "expires_at": "2027-06-19T00:00:00Z",
+    "issued_at": "2026-12-01T00:00:00Z",
+    "kel_version": "0.2",
+    "previous": null,
+    "producer": {
+      "instance": "logger-eu-1",
+      "product": "vector-profile",
+      "version": "1.0"
+    },
+    "records": [
+      {
+        "action": "tools/call",
+        "actor": {
+          "id": "ai-agent:claims-triage",
+          "platform": "example-platform",
+          "type": "agent"
+        },
+        "args_sha256": "77aff08926581e3f9e1c0ce984db482e4653ff06a0320496792c0611baba8384",
+        "correlation_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+        "data": {
+          "log_event": {
+            "risk_state": "low",
+            "trigger": "user_request"
+          }
+        },
+        "decision": "deny",
+        "enforcement_point": {
+          "id": "workload:gateway-1",
+          "type": "service"
+        },
+        "evidence": [],
+        "frameworks": {
+          "aiuc-1": [
+            "E015"
+          ],
+          "iso-iec-24970": [
+            "7.2.4"
+          ],
+          "kel-profile": [
+            "iso-iec-24970/0.1"
+          ]
+        },
+        "kind": "action_receipt",
+        "on_behalf_of": {
+          "id": "person:u-123",
+          "type": "human"
+        },
+        "outcome": "blocked",
+        "ran_at": "2026-12-01T00:00:00.250Z",
+        "record_id": "rcpt-1",
+        "resource": {
+          "id": "crm.update_record",
+          "kind": "mcp_tool"
+        },
+        "rule_version": "policy-set@7",
+        "summary": "agent updated a record"
+      }
+    ],
+    "subject": {
+      "org": "example-org"
+    }
+  }
+}
