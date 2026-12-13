@@ -16,6 +16,7 @@ Link (KEL) standard and the free offline scan are open. Every file that is not p
 | MCP server | `tallyward/openmcp/` (the `tallyward-mcp` command), `server.json`, `docs/MCP.md`, `tests/test_openmcp.py` | Apache-2.0 | [`tallyward/openmcp/LICENSE`](tallyward/openmcp/LICENSE) |
 | GitHub Action | `action.yml`, `.github/workflows/action-selftest.yml`, `examples/github-action/`, `docs/ACTION.md`, `tests/test_action.py`, and the open scan's SARIF writer `tallyward/openscan/sarif.py` | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
 | Package version file | `tallyward/__init__.py` (version string only, so the open parts import cleanly) | Apache-2.0 | [`tallyward/openscan/LICENSE`](tallyward/openscan/LICENSE) |
+| Live read-only connectors | `tallyward/connectors/` (framework, signed access manifest, pre-flight, AWS, Microsoft, GitHub, Anthropic, OpenAI and Okta connectors, setup templates in `tallyward/connectors/templates/`), `docs/CONNECTORS.md`, `tests/test_connectors_*.py`, `tests/connector_fakes.py`, synthetic fixtures in `tests/fixtures/connectors/` | PolyForm-Small-Business-1.0.0 | [`LICENSE`](LICENSE) |
 | Everything else | the `tallyward` CLI, discovery collectors, pin, probes, authcheck, reports, the toxic-combinations graph and its checks, findings lifecycle, mapping packs, Vanta integration, connector registry and live adapters, hub, auditor package, trust page, outputs, usage meter, demos, mappings, docs and other tests | PolyForm-Small-Business-1.0.0 | [`LICENSE`](LICENSE) |
 
 ## What the open scan includes

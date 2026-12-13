@@ -1,0 +1,50 @@
+{
+  "_comment": "SYNTHETIC responses shaped after the AWS API references read on 2026-12-10. Not recorded from a real account. Keys are service:Operation; a list is consumed one page per call.",
+  "sts:GetCallerIdentity": {"Account": "111122223333", "Arn": "arn:aws:sts::111122223333:assumed-role/tallyward-readonly/tallyward-connect", "UserId": "AROAEXAMPLE:tallyward-connect"},
+  "sts:AssumeRole": {"Credentials": {"AccessKeyId": "ASIAEXAMPLE", "SecretAccessKey": "synthetic", "SessionToken": "synthetic", "Expiration": "2026-12-10T13:00:00Z"}},
+  "bedrock-agent:ListAgents": [
+    {"agentSummaries": [{"agentId": "AGENT1", "agentName": "invoice-helper", "updatedAt": "2026-11-01T10:00:00Z"}], "nextToken": "page2"},
+    {"agentSummaries": [{"agentId": "AGENT2", "agentName": "orphan-bot", "updatedAt": "2025-01-01T10:00:00Z"}]}
+  ],
+  "bedrock-agent:GetAgent": {
+    "AGENT1": {"agent": {"agentId": "AGENT1", "agentName": "invoice-helper", "agentArn": "arn:aws:bedrock:us-east-1:111122223333:agent/AGENT1", "agentResourceRoleArn": "arn:aws:iam::111122223333:role/service-role/invoice-agent-role", "foundationModel": "anthropic.claude-sonnet-4-5", "agentStatus": "PREPARED", "updatedAt": "2026-11-01T10:00:00Z", "instruction": "SECRET SYSTEM PROMPT MUST NOT APPEAR"}},
+    "AGENT2": {"agent": {"agentId": "AGENT2", "agentName": "orphan-bot", "agentArn": "arn:aws:bedrock:us-east-1:111122223333:agent/AGENT2", "agentResourceRoleArn": "arn:aws:iam::111122223333:role/orphan-role", "foundationModel": "anthropic.claude-sonnet-4-5", "updatedAt": "2025-01-01T10:00:00Z"}}
+  },
+  "bedrock-agent:ListAgentActionGroups": {
+    "AGENT1": {"actionGroupSummaries": [{"actionGroupName": "pay-invoice", "actionGroupState": "ENABLED"}]},
+    "AGENT2": {"actionGroupSummaries": []}
+  },
+  "bedrock-agent:ListTagsForResource": {
+    "arn:aws:bedrock:us-east-1:111122223333:agent/AGENT1": {"tags": {"owner": "ana@example.org", "cost-center": "42"}},
+    "arn:aws:bedrock:us-east-1:111122223333:agent/AGENT2": {"tags": {}}
+  },
+  "bedrock:ListFoundationModels": {"modelSummaries": [{"modelId": "anthropic.claude-sonnet-4-5", "modelName": "Claude Sonnet 4.5", "providerName": "Anthropic"}]},
+  "bedrock:GetModelInvocationLoggingConfiguration": {},
+  "bedrock-agentcore-control:ListAgentRuntimes": {"agentRuntimes": [{"agentRuntimeId": "rt-1", "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:runtime/rt-1", "agentRuntimeName": "support-runtime", "status": "READY", "lastUpdatedAt": "2026-12-01T00:00:00Z"}]},
+  "bedrock-agentcore-control:GetAgentRuntime": {"agentRuntimeId": "rt-1", "agentRuntimeArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:runtime/rt-1", "agentRuntimeName": "support-runtime", "roleArn": "arn:aws:iam::111122223333:role/support-runtime-role", "status": "READY", "workloadIdentityDetails": {"workloadIdentityArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:workload-identity-directory/default/workload-identity/support"}, "lastUpdatedAt": "2026-12-01T00:00:00Z"},
+  "bedrock-agentcore-control:ListGateways": {"items": [{"gatewayId": "gw-1", "name": "tools-gateway", "status": "READY", "authorizerType": "NONE"}]},
+  "bedrock-agentcore-control:GetGateway": {"gatewayId": "gw-1", "gatewayArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:gateway/gw-1", "name": "tools-gateway", "status": "READY", "roleArn": "arn:aws:iam::111122223333:role/support-runtime-role", "authorizerType": "NONE"},
+  "bedrock-agentcore-control:ListGatewayTargets": {"items": [{"targetId": "t-1", "name": "crm-lookup", "status": "READY"}]},
+  "bedrock-agentcore-control:ListWorkloadIdentities": {"workloadIdentities": [{"name": "support", "workloadIdentityArn": "arn:aws:bedrock-agentcore:us-east-1:111122223333:workload-identity-directory/default/workload-identity/support"}]},
+  "bedrock-agentcore-control:ListPolicyEngines": {"policyEngines": [{"policyEngineId": "pe-1", "name": "default-deny", "status": "ACTIVE"}]},
+  "bedrock-agentcore-control:ListPolicies": {"policies": [{"policyId": "p-1", "name": "allow-crm-read", "status": "ACTIVE"}]},
+  "bedrock-agentcore-control:GetPolicy": {"policyId": "p-1", "definition": {"cedar": {"statement": "permit(principal, action == Action::\"crm-lookup\", resource);"}}},
+  "bedrock-agentcore-control:ListTagsForResource": {"tags": {"owner": "ben@example.org"}},
+  "agent-registry-control:ListRegistries": {"registries": [{"registryId": "reg-1", "name": "company-registry"}]},
+  "agent-registry-control:ListRegistryRecords": {"registryRecords": [{"recordId": "rec-1", "name": "travel-agent", "recordType": "AGENT", "status": "APPROVED", "updatedAt": "2026-10-01T00:00:00Z"}, {"recordId": "rec-2", "name": "search-mcp", "recordType": "MCP", "status": "APPROVED"}]},
+  "iam:GetRole": {
+    "invoice-agent-role": {"Role": {"RoleName": "invoice-agent-role", "Arn": "arn:aws:iam::111122223333:role/service-role/invoice-agent-role", "RoleLastUsed": {"LastUsedDate": "2026-12-05T08:00:00Z"}, "Tags": [{"Key": "team", "Value": "finance"}]}},
+    "orphan-role": {"Role": {"RoleName": "orphan-role", "Arn": "arn:aws:iam::111122223333:role/orphan-role"}},
+    "support-runtime-role": {"Role": {"RoleName": "support-runtime-role", "Arn": "arn:aws:iam::111122223333:role/support-runtime-role", "RoleLastUsed": {"LastUsedDate": "2026-12-09T08:00:00Z"}}},
+    "tallyward-readonly": {"Role": {"RoleName": "tallyward-readonly", "Arn": "arn:aws:iam::111122223333:role/tallyward-readonly"}}
+  },
+  "iam:ListAttachedRolePolicies": {"AttachedPolicies": [{"PolicyName": "AgentS3", "PolicyArn": "arn:aws:iam::111122223333:policy/AgentS3"}]},
+  "iam:GetPolicy": {"Policy": {"Arn": "arn:aws:iam::111122223333:policy/AgentS3", "DefaultVersionId": "v3"}},
+  "iam:GetPolicyVersion": {"PolicyVersion": {"VersionId": "v3", "Document": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%5B%22s3%3AGetObject%22%2C%22s3%3APutObject%22%5D%2C%22Resource%22%3A%22*%22%7D%5D%7D"}},
+  "iam:ListRolePolicies": {"PolicyNames": ["inline-1"]},
+  "iam:GetRolePolicy": {"PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "dynamodb:Query", "Resource": "*"}, {"Effect": "Deny", "Action": "dynamodb:DeleteTable", "Resource": "*"}]}},
+  "iam:SimulatePrincipalPolicy": {"EvaluationResults": []},
+  "cloudtrail:LookupEvents": {"Events": [{"EventName": "UpdateGateway", "EventTime": "2026-12-08T09:00:00Z", "EventSource": "bedrock-agentcore.amazonaws.com", "Username": "deployer", "Resources": [{"ResourceType": "AWS::BedrockAgentCore::Runtime", "ResourceName": "support-runtime"}], "CloudTrailEvent": "{\"requestParameters\": \"MUST NOT APPEAR\"}"}]},
+  "cloudtrail:DescribeTrails": {"trailList": [{"Name": "org-trail", "TrailARN": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail"}]},
+  "cloudtrail:GetEventSelectors": {"AdvancedEventSelectors": [{"Name": "agentcore", "FieldSelectors": [{"Field": "eventCategory", "Equals": ["Data"]}, {"Field": "resources.type", "Equals": ["AWS::BedrockAgentCore::Gateway"]}]}]}
+}
