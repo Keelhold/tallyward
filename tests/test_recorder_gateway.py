@@ -130,6 +130,19 @@ class Gateway(unittest.TestCase):
         finally:
             gw.stop()
 
+    def test_mapped_and_shared_addresses_refused(self):
+        from unittest import mock
+        from tallyward.recorder.integrations.browser_gateway import Refused
+        gw = BrowserGateway(self.rec, host="127.0.0.1", port=0)
+        try:
+            for addr in ("::ffff:10.0.0.1", "100.64.0.1", "::ffff:127.0.0.1"):
+                fam = socket.AF_INET6 if ":" in addr else socket.AF_INET
+                with mock.patch("socket.getaddrinfo", return_value=[(fam, socket.SOCK_STREAM, 6, "", (addr, 80))]):
+                    with self.assertRaises(Refused, msg=addr):
+                        gw.resolve("evil.test", 80)
+        finally:
+            gw.server.server_close()
+
     def test_recorder_failure_fails_closed(self):
         self.rec.close()   # a closed recorder cannot write receipts
         with self.assertRaises(urllib.error.HTTPError) as e:

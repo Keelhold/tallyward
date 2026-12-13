@@ -84,7 +84,8 @@ class BrowserGateway:
         if not self.allow_private:
             for a in addrs:
                 ip = ipaddress.ip_address(a.split("%")[0])
-                if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+                ip = getattr(ip, "ipv4_mapped", None) or ip  # ::ffff:10.0.0.1 must be judged as 10.0.0.1
+                if not ip.is_global or ip.is_multicast:  # is_global also excludes 100.64/10 shared and reserved ranges
                     raise Refused(403, f"{host} is on a private or local address; the gateway does not reach internal networks")
         return addrs[0]
 
@@ -207,7 +208,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return self._reply(502, f"cannot reach {host}:{port} ({type(e).__name__})")
         self.send_response(resp.status, resp.reason)
         for k, v in resp.getheaders():
-            if k.lower() not in HOP and k.lower() != "content-length":
+            if k.lower() not in HOP and k.lower() != "content-length" and not any(c in k + v for c in "\r\n"):
                 self.send_header(k, v)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Connection", "close")
