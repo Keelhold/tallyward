@@ -11,7 +11,7 @@ It does four things:
 3. **Prove** that controls hold, only when a signed-off engagement file allows it: small canary-based probes against chat endpoints (`prove`) and MCP authorization conformance checks (`authcheck`).
 4. **Report** findings mapped to NIST AI RMF, NIST AI 600-1, ISO/IEC 42001 Annex A, the EU AI Act, OWASP (LLM Top 10 2025 and Agentic Top 10 2026) and MITRE ATLAS, as Markdown, OSCAL assessment results, SARIF 2.1.0, a CycloneDX 1.6 ML-BOM and a SHA-256 manifest.
 
-Status: v0.2.0 (see [CHANGELOG.md](CHANGELOG.md)), pre-1.0. Python 3.10+, standard library only, no runtime dependencies; KEL signing and verifying need the optional `cryptography>=44` (`pip install "tallyward[kel]"`).
+Status: v0.3.0 (see [CHANGELOG.md](CHANGELOG.md)), pre-1.0. Python 3.10+, standard library only, no runtime dependencies; KEL signing and verifying need the optional `cryptography>=44` (`pip install "tallyward[kel]"`).
 
 ## Why
 

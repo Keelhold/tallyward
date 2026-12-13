@@ -7,11 +7,15 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
-## Unreleased: shell checkpoint
+## [0.3.0] - 2026-12-13
+
+Flight recorder, browser gateway, live read-only connectors, KEL ISO/IEC 24970 profile, ML-DSA-65 mode, shell checkpoint.
+
+### Shell checkpoint
 
 - `shell-check`, `shell-trust` and `claude-hook --shell-checkpoint`: allow, ask or deny each agent shell command (bash, zsh, PowerShell); destructive, download-and-run, secret-shipping and history-rewriting commands; hidden Unicode tags, zero-width, bidi and look-alike letters; owner rules and exact-command trust.
 
-## [Unreleased]
+### Flight recorder, connectors and KEL profile
 
 ### Added
 - Browser gateway (`tallyward-recorder browser-gateway`): a local proxy that signs a receipt for every request from any browser or agent and enforces host and path policy; HTTPS tunnelled, private addresses refused, fails closed.
@@ -114,7 +118,7 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   counted apart; `id-token: write` alone is not a repository write; batch runs are resumable.
 - Keydue, agent-ledger and ai-vendor-kit now vendor KEL library 0.2.0 and export KEL 0.2 bundles.
 
-## [0.2.0] - not yet released (prepared 2026-12-10)
+## [0.2.0] - 2026-12-11
 
 ### Added
 - **KEL 0.2** (`tallyward/kel/`): `action_receipt` record kind with the audit fields listed in the IETF WIMSE

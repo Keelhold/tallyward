@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tallyward"
-version = "0.2.0"
+version = "0.3.0"
 description = "Evidence-based AI asset discovery, consented guardrail probes and auditor-ready evidence bundles."
 readme = "README.md"
 # Which file is under which licence: LICENSING.md
