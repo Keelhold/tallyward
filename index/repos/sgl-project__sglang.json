@@ -1,0 +1,418 @@
+{
+  "analysis_version": 3,
+  "commit": "249df173eac15813476a679f7c784f8b64ab984d",
+  "counts": {
+    "agent_config_files": 2,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 498,
+    "jobs_with_job_level_permissions": 22,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 138,
+    "workflows_default_token_permissions": 54,
+    "workflows_job_level_permissions_only": 2,
+    "workflows_pull_request_target": 9,
+    "workflows_reusable_inheriting": 20,
+    "workflows_top_level_permissions": 62,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 76,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "docs/AGENTS.md",
+      "python/sglang/multimodal_gen/.claude/CLAUDE.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/_docker-cleanup-nightly.yml": [
+        "cleanup"
+      ],
+      ".github/workflows/amd-ci-job-monitor.yml": [
+        "fetch-actions-data",
+        "custom-report",
+        "parse-workflows",
+        "pr-ci-reports",
+        "nightly-reports",
+        "nightly-disagg-reports",
+        "runner-fleet-report"
+      ],
+      ".github/workflows/auto-tune.yml": [
+        "auto-tune-lint"
+      ],
+      ".github/workflows/ci-coverage-overview.yml": [
+        "summary",
+        "by-folder",
+        "by-suite",
+        "by-gpu-count",
+        "unit-test-coverage",
+        "json-export"
+      ],
+      ".github/workflows/ci-model-inventory.yml": [
+        "build-inventory"
+      ],
+      ".github/workflows/coverage-collection-npu.yml": [
+        "coverage"
+      ],
+      ".github/workflows/full-test-npu.yml": [
+        "set-image-config",
+        "nighly-test-npu",
+        "full-test-1-npu-a3",
+        "full-test-2-npu-a3",
+        "full-test-4-npu-a3",
+        "full-test-8-npu-a3",
+        "full-test-16-npu-a3",
+        "full-acc-test-2-npu-a3",
+        "full-acc-test-4-npu-a3",
+        "full-acc-test-8-npu-a3",
+        "full-acc-test-16-npu-a3",
+        "full-perf-test-2-npu-a3",
+        "full-perf-test-4-npu-a3",
+        "full-perf-test-8-npu-a3",
+        "full-perf-test-16-npu-a3",
+        "full-poc-multi-node-mix-tests",
+        "check-all-jobs"
+      ],
+      ".github/workflows/lint.yml": [
+        "lint"
+      ],
+      ".github/workflows/nightly-72-gpu-gb200.yml": [
+        "validate-inputs",
+        "setup",
+        "build-image",
+        "prepare-image",
+        "nightly-gb200-benchmark",
+        "collect-results",
+        "cleanup-image"
+      ],
+      ".github/workflows/nightly-amd-mi355x-disagg.yml": [
+        "setup",
+        "nightly-mi355x-2n",
+        "nightly-mi355x-4n",
+        "collect-results"
+      ],
+      ".github/workflows/nightly-benchmark-amd.yml": [
+        "dsv41-flash-agentx-mi35x",
+        "dsv41-flash-agentx-summary",
+        "qwen35-mxfp4-agentx-mi35x",
+        "qwen35-mxfp4-agentx-summary",
+        "glm52-mxfp4-agentx-mi35x",
+        "glm52-mxfp4-agentx-summary",
+        "minimax-m31-flash-agentx-mi35x",
+        "minimax-m31-flash-agentx-summary",
+        "muse-spark-agentx-mi35x",
+        "muse-spark-agentx-summary",
+        "kimi-k31-pro-agentx-mi35x",
+        "kimi-k31-pro-agentx-summary",
+        "fixed-length-bench-mi35x"
+      ],
+      ".github/workflows/nightly-link-check.yml": [
+        "lychee-online"
+      ],
+      ".github/workflows/nightly-pr-test-npu.yml": [
+        "pr-test-npu"
+      ],
+      ".github/workflows/nightly-sgl-router-docker.yml": [
+        "publish"
+      ],
+      ".github/workflows/nightly-test-amd-miles-rocm10-mi30x.yml": [
+        "test-miles-mi30x"
+      ],
+      ".github/workflows/nightly-test-amd-miles-rocm10.yml": [
+        "test-miles-mi35x"
+      ],
+      ".github/workflows/nightly-test-amd.yml": [
+        "nightly-test-1-gpu-unit",
+        "nightly-test-1-gpu-kernel",
+        "nightly-test-1-gpu-mi35x",
+        "nightly-2-gpu-mi30x-qwen38-flash-next-fp8",
+        "nightly-1-gpu-mi35x-qwen38-flash-next-fp8",
+        "nightly-accuracy-2-gpu",
+        "nightly-2-gpu-mi35x-deepseek-r1-mxfp4-tp2",
+        "nightly-accuracy-2-gpu-vlm",
+        "nightly-perf-2-gpu-text",
+        "nightly-perf-2-gpu-vlm",
+        "nightly-2-gpu",
+        "nightly-4-gpu",
+        "nightly-accuracy-8-gpu",
+        "nightly-accuracy-8-gpu-mi35x",
+        "nightly-8-gpu-grok1-int4",
+        "nightly-8-gpu-mi35x-grok1-int4",
+        "nightly-8-gpu-grok2",
+        "nightly-8-gpu-mi35x-grok2",
+        "nightly-8-gpu-mi35x-deepseek-r1-mxfp4",
+        "nightly-8-gpu-mi35x-deepseek-r1-mxfp4-tp4",
+        "nightly-8-gpu-mi35x-deepseek-r1-mxfp4-kv-fp8",
+        "nightly-8-gpu-mi35x-deepseek-r1-mxfp4-ar-fusion",
+        "nightly-8-gpu-mi35x-deepseek-r1-hicache",
+        "nightly-8-gpu-deepseek-v4-flash",
+        "nightly-8-gpu-mi35x-deepseek-v4-flash",
+        "nightly-8-gpu-mi35x-deepseek-v4-pro",
+        "nightly-8-gpu-mi35x-deepseek-v4-pro-mtp",
+        "nightly-8-gpu-mi35x-deepseek-v4-pro-dspark",
+        "nightly-4-gpu-mi35x-deepseek-v41-flash",
+        "nightly-8-gpu-kimi-k26",
+        "nightly-8-gpu",
+        "nightly-8-gpu-mi35x-kimi-k31-pro",
+        "nightly-8-gpu-mi35x-muse-spark",
+        "nightly-8-gpu-qwen35",
+        "nightly-8-gpu-mi35x-qwen35",
+        "nightly-8-gpu-mi35x-qwen35-triton-dcp",
+        "nightly-8-gpu-mi35x-qwen38-mxfp4",
+        "nightly-8-gpu-mi35x-glm53-flash",
+        "nightly-8-gpu-glm53",
+        "nightly-8-gpu-mi35x-glm53",
+        "nightly-4-gpu-mi35x-minimax-m3",
+        "nightly-4-gpu-mi35x-minimax-m31-flash-mxfp4",
+        "nightly-8-gpu-minimax-m27",
+        "nightly-1-gpu-zimage-turbo",
+        "check-all-jobs"
+      ],
+      ".github/workflows/nightly-test-musa.yml": [
+        "nightly-test-musa-general-kernel",
+        "nightly-test-musa-general-multimodal-layer",
+        "nightly-test-llm-server-1-gpu-musa",
+        "nightly-test-multimodal-server-1-gpu-musa",
+        "nightly-test-multimodal-server-2-gpu-musa",
+        "nightly-test-musa-finish"
+      ],
+      ".github/workflows/nightly-test-npu.yml": [
+        "set-image-config",
+        "nightly-test-1-npu-a3",
+        "nightly-test-2-npu-a3",
+        "nightly-test-4-npu-a3",
+        "nightly-test-8-npu-a3",
+        "nightly-test-16-npu-a3",
+        "nightly-perf-test-2-npu-a3",
+        "nightly-perf-test-4-npu-a3",
+        "nightly-perf-test-16-npu-a3",
+        "nightly-acc-test-2-npu-a3",
+        "nightly-acc-test-16-npu-a3",
+        "nightly-acc-test-4-npu-a5",
+        "sgl-router-build-aarch64",
+        "nightly-poc-multi-node-tests",
+        "nightly-poc-multi-node-accuracy-odd-day",
+        "nightly-poc-multi-node-accuracy-even-day",
+        "nightly-poc-multi-node-mix-tests",
+        "check-all-jobs"
+      ],
+      ".github/workflows/nightly-test-xeon.yml": [
+        "nightly-xeon",
+        "check-all-jobs"
+      ],
+      ".github/workflows/patch-docker-dev.yml": [
+        "patch"
+      ],
+      ".github/workflows/pr-test-arm64.yml": [
+        "check-changes",
+        "pr-gate",
+        "build-test"
+      ],
+      ".github/workflows/pr-test-mlx.yml": [
+        "check-changes",
+        "pr-gate",
+        "extra-unit-test-mlx",
+        "extra-e2e-test-mlx",
+        "extra-unit-test-mps",
+        "extra-e2e-test-mps",
+        "pr-test-mlx-finish"
+      ],
+      ".github/workflows/pr-test-musa.yml": [
+        "check-changes",
+        "pr-gate",
+        "multimodal-gen-test-1-gpu-musa",
+        "multimodal-gen-test-2-gpu-musa",
+        "multimodal-gen-layer-unit-test-musa",
+        "sgl-kernel-unit-test-musa",
+        "pr-test-musa-finish"
+      ],
+      ".github/workflows/pr-test-npu.yml": [
+        "check-changes",
+        "pr-gate",
+        "pr-gate-extra",
+        "set-image-config",
+        "extra-a-test-npu",
+        "extra-a-test-npu-cov",
+        "sgl-router-build-aarch64",
+        "extra-b-test-1-npu-a3",
+        "extra-b-test-2-npu-a3",
+        "extra-b-test-4-npu-a3",
+        "extra-b-test-8-npu-a3",
+        "extra-b-test-16-npu-a3",
+        "multimodal-gen-test-1-npu-a3",
+        "multimodal-gen-test-4-npu-a3",
+        "extra-c-acc-test-2-npu-a3",
+        "extra-c-acc-test-16-npu-a3",
+        "extra-c-perf-test-2-npu-a3",
+        "extra-c-perf-test-16-npu-a3",
+        "recommend-tests-from-coverage",
+        "analyze-failure-report",
+        "setup-covstub",
+        "pr-test-npu-finish"
+      ],
+      ".github/workflows/pr-test-ppu.yml": [
+        "pr-gate"
+      ],
+      ".github/workflows/pr-test-rust-exts.yml": [
+        "sglang-mm-unit"
+      ],
+      ".github/workflows/pr-test-rust-workspace.yml": [
+        "cargo-workspace",
+        "sglang-radix-tree"
+      ],
+      ".github/workflows/pr-test-xeon.yml": [
+        "check-changes",
+        "pr-gate",
+        "build-test"
+      ],
+      ".github/workflows/release-docker-amd-rocm10.yml": [
+        "publish",
+        "publish-gfx1250-rocm101",
+        "publish-gfx1250"
+      ],
+      ".github/workflows/release-docker-amd-rocm720-nightly.yml": [
+        "publish",
+        "push_local_registry"
+      ],
+      ".github/workflows/release-docker-amd.yml": [
+        "publish"
+      ],
+      ".github/workflows/release-docker-arm64.yml": [
+        "publish"
+      ],
+      ".github/workflows/release-docker-cu134-nightly.yml": [
+        "meta",
+        "build",
+        "merge"
+      ],
+      ".github/workflows/release-docker-dev.yml": [
+        "prepare",
+        "build-and-publish",
+        "build-only",
+        "cleanup-nightly",
+        "build-overlay"
+      ],
+      ".github/workflows/release-docker-npu-nightly.yml": [
+        "build",
+        "merge"
+      ],
+      ".github/workflows/release-docker-npu.yml": [
+        "version",
+        "build",
+        "merge"
+      ],
+      ".github/workflows/release-docker-runtime.yml": [
+        "resolve-version",
+        "build-and-publish"
+      ],
+      ".github/workflows/release-docker-xeon.yml": [
+        "publish"
+      ],
+      ".github/workflows/release-docker.yml": [
+        "resolve-version",
+        "build-and-publish"
+      ],
+      ".github/workflows/release-pypi-nightly.yml": [
+        "build-nightly-wheel",
+        "release-nightly"
+      ],
+      ".github/workflows/release-pypi-pr.yml": [
+        "build-pr-wheel",
+        "release-pr-wheel"
+      ],
+      ".github/workflows/release-pypi.yml": [
+        "build",
+        "publish"
+      ],
+      ".github/workflows/release-whl-deepep-v25.yml": [
+        "build-cu134-matrix",
+        "release-whl",
+        "release-pypi"
+      ],
+      ".github/workflows/release-whl-deepep.yml": [
+        "build-cu134-matrix",
+        "release-whl",
+        "release-pypi"
+      ],
+      ".github/workflows/release-whl-deepgemm.yml": [
+        "build-cu134-matrix",
+        "test-cu134",
+        "release-cu134"
+      ],
+      ".github/workflows/release-whl-fa3.yml": [
+        "build",
+        "test",
+        "release"
+      ],
+      ".github/workflows/release-whl-flashmla.yml": [
+        "build",
+        "test",
+        "release"
+      ],
+      ".github/workflows/release-whl-kernel-xpu.yml": [
+        "build-xpu",
+        "release-xpu"
+      ],
+      ".github/workflows/release-whl-kernel.yml": [
+        "build-cu134-matrix",
+        "release-cu134",
+        "build-rocm-matrix",
+        "release-rocm720",
+        "release-rocm1000",
+        "build-musa43",
+        "release-musa43"
+      ],
+      ".github/workflows/retag-docker.yml": [
+        "retag"
+      ],
+      ".github/workflows/runner-utilization.yml": [
+        "report"
+      ],
+      ".github/workflows/stress-test.yml": [
+        "stress-test"
+      ],
+      ".github/workflows/test-amd-mi35x-spur.yml": [
+        "base-a-test-1-gpu-small-amd-mi35x-spur",
+        "base-b-test-1-gpu-small-amd-mi35x-spur"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/_diffusion-pr-test-stage.yml",
+      ".github/workflows/_docker-build-and-publish.yml",
+      ".github/workflows/_npu-pr-test-stage.yml",
+      ".github/workflows/_npu-single-node-test-stage.yml",
+      ".github/workflows/_pr-test-check-changes.yml",
+      ".github/workflows/_pr-test-detect-changes.yml",
+      ".github/workflows/_pr-test-rust-ext-build.yml",
+      ".github/workflows/_pr-test-sgl-kernel-build.yml",
+      ".github/workflows/_pr-test-sgl-router-build.yml",
+      ".github/workflows/_pr-test-simulator-cpu.yml",
+      ".github/workflows/_pr-test-simulator-gpu.yml",
+      ".github/workflows/_pr-test-stage-cpu.yml",
+      ".github/workflows/_pr-test-stage.yml",
+      ".github/workflows/_sgl-router-docker.yml",
+      ".github/workflows/ci-failure-monitor-diffusion-npu.yml",
+      ".github/workflows/nightly-test-npu-e2e-multi-node.yml",
+      ".github/workflows/pr-gate.yml",
+      ".github/workflows/pr-test-jit-kernel.yml",
+      ".github/workflows/pr-test-multimodal-gen.yml",
+      ".github/workflows/pr-test-sgl-kernel.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 54,
+  "repo": "sgl-project/sglang",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

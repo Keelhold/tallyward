@@ -1,0 +1,50 @@
+{
+  "analysis_version": 3,
+  "commit": "1b75a9a486b1b3526d7691c285967073cf4e8e54",
+  "counts": {
+    "agent_config_files": 6,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 93,
+    "jobs_with_job_level_permissions": 27,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 34,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 3,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 34,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 0,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "crates/localization/locales/AGENTS.md",
+      "crates/tui/AGENTS.md",
+      "web/AGENT.md",
+      "web/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 0,
+  "repo": "codewhale-hq/Codewhale",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

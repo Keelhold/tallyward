@@ -1,0 +1,105 @@
+{
+  "analysis_version": 3,
+  "commit": "5522c6f44ca0ac3528b37244818fbfa39b5af470",
+  "counts": {
+    "agent_config_files": 2,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 63,
+    "jobs_with_job_level_permissions": 13,
+    "mcp_config_files": 1,
+    "mcp_servers": 1,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 1,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 31,
+    "workflows_default_token_permissions": 9,
+    "workflows_job_level_permissions_only": 5,
+    "workflows_pull_request_target": 1,
+    "workflows_reusable_inheriting": 1,
+    "workflows_top_level_permissions": 16,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 15,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/skills/docs-style/SKILL.md",
+      "extensions/cli/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [
+      {
+        "command": "npx",
+        "file": "manual-testing-sandbox/claude_desktop_config.json",
+        "has_env": false,
+        "name": "linear",
+        "own_package": false,
+        "pinned": false,
+        "remote": false
+      }
+    ],
+    "workflows_default_token_permissions": {
+      ".github/workflows/jetbrains-release.yaml": [
+        "check_release_name",
+        "test-binaries",
+        "test",
+        "verify",
+        "upload-release"
+      ],
+      ".github/workflows/main-build.yaml": [
+        "republish-pr-artifacts"
+      ],
+      ".github/workflows/main.yaml": [
+        "check_release_name",
+        "check-version",
+        "build"
+      ],
+      ".github/workflows/pr-build-upload-vsix.yaml": [
+        "build-and-upload-vsix"
+      ],
+      ".github/workflows/pr-checks.yaml": [
+        "track-rerun",
+        "prettier-check",
+        "core-checks",
+        "gui-checks",
+        "binary-checks",
+        "vscode-checks",
+        "get-packages-matrix",
+        "packages-checks",
+        "vscode-get-test-file-matrix",
+        "vscode-package-extension-linux",
+        "vscode-e2e-tests",
+        "jetbrains-tests",
+        "require-all-checks-to-pass"
+      ],
+      ".github/workflows/preview.yaml": [
+        "check_release_name",
+        "build"
+      ],
+      ".github/workflows/snyk-agent.yaml": [
+        "run-cn-task"
+      ],
+      ".github/workflows/tidy-up-codebase.yml": [
+        "run-cn-task"
+      ],
+      ".github/workflows/vscode-version-bump.yml": [
+        "version-bump"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/run-continue-agent.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 10,
+  "repo": "continuedev/continue",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

@@ -1,0 +1,195 @@
+{
+  "analysis_version": 3,
+  "commit": "b547d48221ebe61dd0bb5f1a94b14ba2d40d7a05",
+  "counts": {
+    "agent_config_files": 1,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 1,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 190,
+    "jobs_with_job_level_permissions": 50,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 58,
+    "workflows_default_token_permissions": 19,
+    "workflows_job_level_permissions_only": 6,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 6,
+    "workflows_top_level_permissions": 27,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 31,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      "AGENTS.md"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/backend.yml": [
+        "generate-matrix",
+        "backend-jobs-multiarch",
+        "backend-jobs-singlearch-1",
+        "backend-jobs-singlearch-2",
+        "backend-jobs-singlearch-3",
+        "backend-jobs-singlearch-4",
+        "backend-merge-jobs-multiarch",
+        "backend-merge-jobs-singlearch-1",
+        "backend-merge-jobs-singlearch-2",
+        "backend-merge-jobs-singlearch-3",
+        "backend-merge-jobs-singlearch-4",
+        "backend-jobs-darwin",
+        "backend-jobs-windows"
+      ],
+      ".github/workflows/backend_pr.yml": [
+        "generate-matrix",
+        "backend-jobs-multiarch",
+        "backend-jobs-singlearch-1",
+        "backend-jobs-singlearch-2",
+        "backend-jobs-singlearch-3",
+        "backend-jobs-singlearch-4",
+        "backend-merge-jobs-multiarch",
+        "backend-merge-jobs-singlearch-1",
+        "backend-merge-jobs-singlearch-2",
+        "backend-merge-jobs-singlearch-3",
+        "backend-merge-jobs-singlearch-4",
+        "backend-jobs-darwin",
+        "backend-jobs-windows"
+      ],
+      ".github/workflows/base-images.yml": [
+        "build"
+      ],
+      ".github/workflows/build-test.yaml": [
+        "build-test",
+        "vet-windows",
+        "build-test-windows"
+      ],
+      ".github/workflows/ci-tools-tests.yaml": [
+        "ci-tools"
+      ],
+      ".github/workflows/image-pr.yml": [
+        "image-build"
+      ],
+      ".github/workflows/image.yml": [
+        "changes",
+        "hipblas-jobs",
+        "core-image-build",
+        "core-image-merge",
+        "gpu-vulkan-image-merge",
+        "gpu-nvidia-cuda-12-image-merge",
+        "gpu-nvidia-cuda-13-image-merge",
+        "gpu-intel-image-merge",
+        "gpu-hipblas-image-merge",
+        "nvidia-l4t-arm64-image-merge",
+        "nvidia-l4t-arm64-cuda-13-image-merge",
+        "gh-runner"
+      ],
+      ".github/workflows/lint.yml": [
+        "golangci-lint",
+        "build-scripts"
+      ],
+      ".github/workflows/notify-releases.yaml": [
+        "notify-discord"
+      ],
+      ".github/workflows/realtime-conformance.yml": [
+        "conformance"
+      ],
+      ".github/workflows/release.yaml": [
+        "goreleaser"
+      ],
+      ".github/workflows/secscan.yaml": [
+        "tests"
+      ],
+      ".github/workflows/test-extra.yml": [
+        "detect-changes",
+        "tests-transformers",
+        "tests-rerankers",
+        "tests-diffusers",
+        "tests-coqui",
+        "tests-moonshine",
+        "tests-pocket-tts",
+        "tests-qwen-tts",
+        "tests-qwen-asr",
+        "tests-nemo",
+        "tests-voxcpm",
+        "tests-llama-cpp-quantization",
+        "tests-llama-cpp-grpc",
+        "tests-llama-cpp-llg-templates",
+        "tests-llama-cpp-grpc-transcription",
+        "tests-llama-cpp-smoke",
+        "tests-sherpa-onnx-realtime",
+        "tests-sherpa-onnx-grpc-transcription",
+        "tests-whisper-grpc-transcription",
+        "tests-parakeet-cpp-grpc-transcription",
+        "tests-sherpa-onnx-grpc-tts",
+        "tests-ik-llama-cpp-grpc",
+        "tests-turboquant-grpc",
+        "tests-acestep-cpp",
+        "tests-qwen3-tts-cpp",
+        "tests-magpie-tts-cpp",
+        "tests-strata-grpc",
+        "tests-colibri",
+        "tests-nemo-speech-cpp",
+        "tests-rfdetr-cpp",
+        "tests-kimodocpp",
+        "tests-trellis2cpp",
+        "tests-locate-anything-cpp",
+        "tests-vibevoice-cpp",
+        "tests-vibevoice-cpp-grpc-tts",
+        "tests-vibevoice-cpp-grpc-transcription",
+        "tests-localvqe-grpc-transform",
+        "tests-voxtral",
+        "tests-kokoros",
+        "tests-insightface-grpc",
+        "tests-speaker-recognition-grpc"
+      ],
+      ".github/workflows/test.yml": [
+        "tests-linux",
+        "tests-apple",
+        "tests-windows",
+        "tests-backend-cpp"
+      ],
+      ".github/workflows/tests-aio.yml": [
+        "tests-aio"
+      ],
+      ".github/workflows/tests-e2e.yml": [
+        "tests-e2e-backend",
+        "tests-windows-smoke"
+      ],
+      ".github/workflows/tests-pii-ner-e2e.yml": [
+        "tests-pii-ner-e2e"
+      ],
+      ".github/workflows/tests-ui-e2e.yml": [
+        "tests-ui-e2e"
+      ],
+      ".github/workflows/yaml-check.yml": [
+        "yamllint",
+        "compose"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/backend_build.yml",
+      ".github/workflows/backend_build_darwin.yml",
+      ".github/workflows/backend_build_windows.yml",
+      ".github/workflows/backend_merge.yml",
+      ".github/workflows/image_build.yml",
+      ".github/workflows/image_merge.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 20,
+  "repo": "mudler/LocalAI",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

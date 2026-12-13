@@ -1,0 +1,180 @@
+{
+  "analysis_version": 3,
+  "commit": "50d6f4435b39a94fcc410fc25b45e237849d3bc5",
+  "counts": {
+    "agent_config_files": 11,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 16,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 70,
+    "jobs_with_job_level_permissions": 11,
+    "mcp_config_files": 5,
+    "mcp_servers": 5,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 34,
+    "workflows_default_token_permissions": 14,
+    "workflows_job_level_permissions_only": 11,
+    "workflows_pull_request_target": 3,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 9,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 25,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".github/AGENTS.md",
+      "AGENTS.md",
+      "cli/node/AGENTS.md",
+      "cli/python/AGENTS.md",
+      "docs/AGENTS.md",
+      "integrations/AGENTS.md",
+      "mem0-ts/AGENTS.md",
+      "mem0/AGENTS.md",
+      "server/AGENTS.md",
+      "skills/AGENTS.md",
+      "tests/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      ".github/AGENTS.md",
+      "AGENTS.md",
+      "cli/node/AGENTS.md",
+      "cli/python/AGENTS.md",
+      "docs/AGENTS.md",
+      "integrations/AGENTS.md",
+      "mem0-ts/AGENTS.md",
+      "mem0/AGENTS.md",
+      "server/AGENTS.md",
+      "skills/AGENTS.md",
+      "tests/AGENTS.md",
+      "integrations/antigravity-plugin/mcp_config.json",
+      "integrations/claude-code-plugin/.mcp.json",
+      "integrations/codex-plugin/.mcp.json",
+      "integrations/cursor-plugin/mcp.json",
+      "integrations/mem0-agent-plugin/mcp.json"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [
+      {
+        "command": "python3",
+        "file": "integrations/antigravity-plugin/mcp_config.json",
+        "has_env": false,
+        "name": "mem0",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "python3",
+        "file": "integrations/claude-code-plugin/.mcp.json",
+        "has_env": true,
+        "name": "mem0",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "python3",
+        "file": "integrations/codex-plugin/.mcp.json",
+        "has_env": false,
+        "name": "mem0",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "python3",
+        "file": "integrations/cursor-plugin/mcp.json",
+        "has_env": true,
+        "name": "mem0",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      },
+      {
+        "command": "python3",
+        "file": "integrations/mem0-agent-plugin/mcp.json",
+        "has_env": false,
+        "name": "mem0",
+        "own_package": false,
+        "pinned": null,
+        "remote": false
+      }
+    ],
+    "workflows_default_token_permissions": {
+      ".github/workflows/agent-plugins-python-checks.yml": [
+        "test"
+      ],
+      ".github/workflows/agent-plugins-typescript-checks.yml": [
+        "test"
+      ],
+      ".github/workflows/ci.yml": [
+        "changelog_check",
+        "check_changes",
+        "build_mem0"
+      ],
+      ".github/workflows/cli-node-ci.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/cli-python-ci.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/deepseek-plugin-checks.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/mem0-strands-checks.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/n8n-nodes-mem0-checks.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/openclaw-checks.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/opencode-plugin-checks.yml": [
+        "build"
+      ],
+      ".github/workflows/pi-agent-plugin-checks.yml": [
+        "lint",
+        "test",
+        "build"
+      ],
+      ".github/workflows/ts-sdk-ci.yml": [
+        "check_changes",
+        "changelog_check",
+        "build_ts_sdk",
+        "integration_ts_sdk"
+      ],
+      ".github/workflows/zapier-mem0-cd.yml": [
+        "push"
+      ],
+      ".github/workflows/zapier-mem0-checks.yml": [
+        "validate"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 30,
+  "repo": "mem0ai/mem0",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

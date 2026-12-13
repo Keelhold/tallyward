@@ -1,0 +1,70 @@
+{
+  "analysis_version": 3,
+  "commit": "a00a06e7b3a0e308fd4219f245cb295ad4669617",
+  "counts": {
+    "agent_config_files": 2,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 2,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 20,
+    "jobs_with_job_level_permissions": 3,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 13,
+    "workflows_default_token_permissions": 5,
+    "workflows_job_level_permissions_only": 3,
+    "workflows_pull_request_target": 3,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 5,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 8,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".github/copilot-instructions.md",
+      "AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      ".github/copilot-instructions.md",
+      "AGENTS.md"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/build-docs.yml": [
+        "build"
+      ],
+      ".github/workflows/dashboard-ci.yml": [
+        "changes",
+        "build"
+      ],
+      ".github/workflows/docker-image.yml": [
+        "build-nightly-image",
+        "build-release-image"
+      ],
+      ".github/workflows/install_script_test.yml": [
+        "test",
+        "shell"
+      ],
+      ".github/workflows/tests.yml": [
+        "changes",
+        "smoke-test",
+        "unit-tests"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 7,
+  "repo": "AstrBotDevs/AstrBot",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

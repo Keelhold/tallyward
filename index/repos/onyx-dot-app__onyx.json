@@ -1,0 +1,137 @@
+{
+  "analysis_version": 3,
+  "commit": "62b18b7e417caebf4f7e3df4530eb0cfda5a0bc8",
+  "counts": {
+    "agent_config_files": 7,
+    "agent_config_files_in_examples": 1,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 217,
+    "jobs_with_job_level_permissions": 136,
+    "mcp_config_files": 4,
+    "mcp_servers": 9,
+    "mcp_servers_in_examples": 1,
+    "mcp_servers_unpinned": 1,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 71,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 4,
+    "workflows_pull_request_target": 2,
+    "workflows_reusable_inheriting": 1,
+    "workflows_top_level_permissions": 66,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 5,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/settings.json",
+      ".devcontainer/claude-code/CLAUDE.md",
+      "AGENTS.md",
+      "backend/AGENTS.md",
+      "documentation/AGENTS.md",
+      "mobile/AGENTS.md",
+      "web/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [
+      "backend/onyx/server/features/sandbox/image/templates/outputs/web/AGENTS.md"
+    ],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [
+      {
+        "command": "",
+        "file": ".agents/skills/greptile/plugins/greptile/.mcp.json",
+        "has_env": false,
+        "name": "greptile",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "npx",
+        "file": ".cursor/mcp.json",
+        "has_env": false,
+        "name": "Playwright",
+        "own_package": false,
+        "pinned": false,
+        "remote": false
+      },
+      {
+        "command": "",
+        "file": ".cursor/mcp.json",
+        "has_env": false,
+        "name": "Linear",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": ".cursor/mcp.json",
+        "has_env": false,
+        "name": "Figma",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "npx",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "playwright",
+        "own_package": false,
+        "pinned": true,
+        "remote": false
+      },
+      {
+        "command": "",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "agent-wiki",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "linear",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": ".mcp.json",
+        "has_env": false,
+        "name": "sentry",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      },
+      {
+        "command": "",
+        "file": "extensions/agent-plugin/.mcp.json",
+        "has_env": false,
+        "name": "onyx",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      }
+    ],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [
+      ".github/workflows/reusable-agent-task-pr.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 1,
+  "repo": "onyx-dot-app/onyx",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

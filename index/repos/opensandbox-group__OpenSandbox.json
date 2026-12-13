@@ -1,0 +1,52 @@
+{
+  "analysis_version": 3,
+  "commit": "8a43aa391c3e4bf1633ecce141dd31a2b8372a93",
+  "counts": {
+    "agent_config_files": 8,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 1,
+    "jobs": 88,
+    "jobs_with_job_level_permissions": 9,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 25,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 2,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 25,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 0,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "benchmark/AGENTS.md",
+      "cli/AGENTS.md",
+      "kubernetes/AGENTS.md",
+      "sdks/AGENTS.md",
+      "server/AGENTS.md",
+      "specs/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 0,
+  "repo": "opensandbox-group/OpenSandbox",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

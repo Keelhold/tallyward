@@ -1,0 +1,76 @@
+{
+  "analysis_version": 3,
+  "commit": "6d74497a7e53b67cb37d8af043e3bb5de70e5c9f",
+  "counts": {
+    "agent_config_files": 10,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 11,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 92,
+    "jobs_with_job_level_permissions": 20,
+    "mcp_config_files": 1,
+    "mcp_servers": 1,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 35,
+    "workflows_default_token_permissions": 0,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 1,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 35,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 0,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/skills/develop-screenpipe-windows/SKILL.md",
+      ".claude/skills/release/SKILL.md",
+      ".claude/skills/screenpipe-api/SKILL.md",
+      ".claude/skills/screenpipe-cli/SKILL.md",
+      ".claude/skills/screenpipe-health/SKILL.md",
+      ".claude/skills/screenpipe-logs/SKILL.md",
+      ".claude/skills/screenpipe-tauri/SKILL.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "crates/screenpipe-redact/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      ".claude/skills/develop-screenpipe-windows/SKILL.md",
+      ".claude/skills/release/SKILL.md",
+      ".claude/skills/screenpipe-api/SKILL.md",
+      ".claude/skills/screenpipe-cli/SKILL.md",
+      ".claude/skills/screenpipe-health/SKILL.md",
+      ".claude/skills/screenpipe-logs/SKILL.md",
+      ".claude/skills/screenpipe-tauri/SKILL.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "crates/screenpipe-redact/AGENTS.md",
+      "packages/screenpipe-mcp/plugins/screenpipe-cloud/mcp.json"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [
+      {
+        "command": "",
+        "file": "packages/screenpipe-mcp/plugins/screenpipe-cloud/mcp.json",
+        "has_env": false,
+        "name": "screenpipe-cloud",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      }
+    ],
+    "workflows_default_token_permissions": {},
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 11,
+  "repo": "screenpipe/screenpipe",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

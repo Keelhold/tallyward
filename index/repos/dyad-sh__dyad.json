@@ -1,0 +1,121 @@
+{
+  "analysis_version": 3,
+  "commit": "35500f6c53e1d658e318c4360706e69bd7566c50",
+  "counts": {
+    "agent_config_files": 27,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 27,
+    "ai_agent_workflows": 7,
+    "ai_agent_workflows_with_write": 2,
+    "codeowners": 0,
+    "jobs": 43,
+    "jobs_with_job_level_permissions": 29,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 22,
+    "workflows_default_token_permissions": 2,
+    "workflows_job_level_permissions_only": 5,
+    "workflows_pull_request_target": 4,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 15,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 7,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".claude/settings.json",
+      ".claude/skills/add-models/SKILL.md",
+      ".claude/skills/check-workflows/SKILL.md",
+      ".claude/skills/debug-minified-error/SKILL.md",
+      ".claude/skills/debug-with-playwright/SKILL.md",
+      ".claude/skills/deep-review/SKILL.md",
+      ".claude/skills/deflake-e2e-from-run/SKILL.md",
+      ".claude/skills/deflake-e2e-recent-commits/SKILL.md",
+      ".claude/skills/deflake-e2e/SKILL.md",
+      ".claude/skills/e2e-rebase/SKILL.md",
+      ".claude/skills/feedback-to-issues/SKILL.md",
+      ".claude/skills/fix-issue/SKILL.md",
+      ".claude/skills/multi-pr-review/SKILL.md",
+      ".claude/skills/plan-to-issue/SKILL.md",
+      ".claude/skills/pr-fix-ci/SKILL.md",
+      ".claude/skills/pr-fix-comments/SKILL.md",
+      ".claude/skills/pr-fix/SKILL.md",
+      ".claude/skills/pr-push/SKILL.md",
+      ".claude/skills/pr-rebase/SKILL.md",
+      ".claude/skills/pr-screencast/SKILL.md",
+      ".claude/skills/promote-beta-to-stable/SKILL.md",
+      ".claude/skills/remember-learnings/SKILL.md",
+      ".claude/skills/run-benchmark/SKILL.md",
+      ".claude/skills/swarm-pr-review/SKILL.md",
+      ".claude/skills/swarm-to-plan/SKILL.md",
+      ".cursor/rules/ipc.mdc",
+      "AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      ".claude/settings.json",
+      ".claude/skills/add-models/SKILL.md",
+      ".claude/skills/check-workflows/SKILL.md",
+      ".claude/skills/debug-minified-error/SKILL.md",
+      ".claude/skills/debug-with-playwright/SKILL.md",
+      ".claude/skills/deep-review/SKILL.md",
+      ".claude/skills/deflake-e2e-from-run/SKILL.md",
+      ".claude/skills/deflake-e2e-recent-commits/SKILL.md",
+      ".claude/skills/deflake-e2e/SKILL.md",
+      ".claude/skills/e2e-rebase/SKILL.md",
+      ".claude/skills/feedback-to-issues/SKILL.md",
+      ".claude/skills/fix-issue/SKILL.md",
+      ".claude/skills/multi-pr-review/SKILL.md",
+      ".claude/skills/plan-to-issue/SKILL.md",
+      ".claude/skills/pr-fix-ci/SKILL.md",
+      ".claude/skills/pr-fix-comments/SKILL.md",
+      ".claude/skills/pr-fix/SKILL.md",
+      ".claude/skills/pr-push/SKILL.md",
+      ".claude/skills/pr-rebase/SKILL.md",
+      ".claude/skills/pr-screencast/SKILL.md",
+      ".claude/skills/promote-beta-to-stable/SKILL.md",
+      ".claude/skills/remember-learnings/SKILL.md",
+      ".claude/skills/run-benchmark/SKILL.md",
+      ".claude/skills/swarm-pr-review/SKILL.md",
+      ".claude/skills/swarm-to-plan/SKILL.md",
+      ".cursor/rules/ipc.mdc",
+      "AGENTS.md"
+    ],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/claude-check-workflows.yml": [
+        "check-workflows"
+      ],
+      ".github/workflows/claude-rules-review.yml": [
+        "review-rules"
+      ]
+    },
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/ci.yml": [
+        "check-changes",
+        "ts-pg-schema-diff-tests",
+        "pg-schema-classifier-tests",
+        "build-e2e-artifacts",
+        "unit-tests-macos",
+        "unit-tests-windows",
+        "safe-storage-e2e"
+      ],
+      ".github/workflows/nightly-runner-cleanup.yml": [
+        "cleanup",
+        "wait-for-reboot",
+        "verify"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 31,
+  "repo": "dyad-sh/dyad",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

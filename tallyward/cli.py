@@ -257,6 +257,8 @@ def build_parser():
 
     from .tenx.cli10x import add_parsers
     add_parsers(sub)
+    from .connectors.cli import add_parser as add_connect
+    add_connect(sub)
     return p
 
 

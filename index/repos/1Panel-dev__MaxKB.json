@@ -1,0 +1,79 @@
+{
+  "analysis_version": 3,
+  "commit": "fa70c30e8ae4aca6d403348375b2b3d5b1fd0c0f",
+  "counts": {
+    "agent_config_files": 4,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 4,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 10,
+    "jobs_with_job_level_permissions": 0,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 9,
+    "workflows_default_token_permissions": 8,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 1,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 8,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "ui/AGENTS.md",
+      "ui/CLAUDE.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "ui/AGENTS.md",
+      "ui/CLAUDE.md"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/build-and-push-python-pg.yml": [
+        "build-and-push-python-pg-to-ghcr"
+      ],
+      ".github/workflows/build-and-push-vector-model.yml": [
+        "build-and-push-vector-model-to-ghcr"
+      ],
+      ".github/workflows/build-and-push.yml": [
+        "build-and-push-to-fit2cloud-registry",
+        "build-and-push-to-dockerhub"
+      ],
+      ".github/workflows/create-pr-from-push.yml": [
+        "generic_handler"
+      ],
+      ".github/workflows/issue-translator.yml": [
+        "build"
+      ],
+      ".github/workflows/python-format-check.yml": [
+        "pre-commit"
+      ],
+      ".github/workflows/sync2gitee.yml": [
+        "repo-sync"
+      ],
+      ".github/workflows/typos_check.yml": [
+        "run"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 12,
+  "repo": "1Panel-dev/MaxKB",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

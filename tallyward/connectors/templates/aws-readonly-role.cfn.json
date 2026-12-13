@@ -1,0 +1,138 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Tallyward read-only connector role (generated from the AWS access manifest; do not edit by hand). Deploy per account, or with a StackSet from the management or delegated-admin account.",
+  "Parameters": {
+    "CollectorPrincipalArn": {
+      "Type": "String",
+      "Description": "ARN of the principal that runs the collector (your own collector role for customer-hosted mode)."
+    },
+    "ExternalId": {
+      "Type": "String",
+      "MinLength": 2,
+      "MaxLength": 1224,
+      "AllowedPattern": "[\\w+=,.@:/-]*",
+      "Description": "Unique random value per customer."
+    },
+    "RoleName": {
+      "Type": "String",
+      "Default": "tallyward-readonly"
+    }
+  },
+  "Resources": {
+    "TallywardReadOnlyRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": {
+          "Ref": "RoleName"
+        },
+        "MaxSessionDuration": 3600,
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "CollectorPrincipalArn"
+                }
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "sts:ExternalId": {
+                    "Ref": "ExternalId"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "tallyward-readonly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "ManifestReadOnly",
+                  "Effect": "Allow",
+                  "Action": [
+                    "agent-registry:ListRegistries",
+                    "agent-registry:ListRegistryRecords",
+                    "bedrock-agentcore:GetAgentRuntime",
+                    "bedrock-agentcore:GetGateway",
+                    "bedrock-agentcore:GetPolicy",
+                    "bedrock-agentcore:ListAgentRuntimes",
+                    "bedrock-agentcore:ListGatewayTargets",
+                    "bedrock-agentcore:ListGateways",
+                    "bedrock-agentcore:ListPolicies",
+                    "bedrock-agentcore:ListPolicyEngines",
+                    "bedrock-agentcore:ListTagsForResource",
+                    "bedrock-agentcore:ListWorkloadIdentities",
+                    "bedrock:GetAgent",
+                    "bedrock:GetModelInvocationLoggingConfiguration",
+                    "bedrock:ListAgentActionGroups",
+                    "bedrock:ListAgents",
+                    "bedrock:ListFoundationModels",
+                    "bedrock:ListTagsForResource",
+                    "cloudtrail:DescribeTrails",
+                    "cloudtrail:GetEventSelectors",
+                    "cloudtrail:LookupEvents",
+                    "iam:GetPolicy",
+                    "iam:GetPolicyVersion",
+                    "iam:GetRole",
+                    "iam:GetRolePolicy",
+                    "iam:ListAttachedRolePolicies",
+                    "iam:ListRolePolicies",
+                    "iam:SimulatePrincipalPolicy"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Sid": "DenyTokenMintingInvokeAndPassRole",
+                  "Effect": "Deny",
+                  "Action": [
+                    "bedrock-agentcore:GetWorkloadAccessToken",
+                    "bedrock-agentcore:GetWorkloadAccessTokenForJWT",
+                    "bedrock-agentcore:GetWorkloadAccessTokenForUserId",
+                    "bedrock-agentcore:GetResourceOauth2Token",
+                    "bedrock-agentcore:GetResourceApiKey",
+                    "bedrock-agentcore:CompleteResourceTokenAuth",
+                    "bedrock-agentcore:InvokeAgentRuntime",
+                    "bedrock-agentcore:InvokeGateway",
+                    "bedrock:InvokeAgent",
+                    "bedrock:InvokeModel",
+                    "bedrock:InvokeModelWithResponseStream",
+                    "agent-registry:InvokeRegistryMcp",
+                    "iam:PassRole"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "purpose",
+            "Value": "tallyward-readonly-connector"
+          },
+          {
+            "Key": "manifest-sha256",
+            "Value": "86fb371cbb6f5313ff147ba72f5bc82b5b34b88e5eb2470707ab639d398d4f4f"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "RoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "TallywardReadOnlyRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

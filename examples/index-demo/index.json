@@ -1,5 +1,5 @@
 {
-  "analysis_version": 2,
+  "analysis_version": 3,
   "errors": [],
   "finding_counts": [
     "mcp_servers_unpinned",
@@ -18,7 +18,7 @@
       "count": "agent_configs_without_owner",
       "fix": "Add CODEOWNERS rules for agent instruction files (AGENTS.md, CLAUDE.md, .claude/, .cursor/rules/, .github/copilot-instructions.md) and MCP configs, so changes to what an agent is told and can reach get a named reviewer.",
       "repos": 4,
-      "total": 29
+      "total": 28
     },
     {
       "count": "workflows_default_token_permissions",
@@ -35,7 +35,7 @@
   ],
   "repos": [
     {
-      "commit": "7c7d5cb3ea9da0a83685cc9be6e73799470afe1c",
+      "commit": "2415150f2b935e861461739e33d052966ac84563",
       "counts": {
         "agent_config_files": 1,
         "agent_config_files_in_examples": 0,
@@ -49,6 +49,7 @@
         "mcp_servers": 0,
         "mcp_servers_in_examples": 0,
         "mcp_servers_unpinned": 0,
+        "mcp_servers_unpinned_own_package": 0,
         "workflows": 17,
         "workflows_default_token_permissions": 0,
         "workflows_job_level_permissions_only": 0,
@@ -78,6 +79,7 @@
         "mcp_servers": 0,
         "mcp_servers_in_examples": 0,
         "mcp_servers_unpinned": 0,
+        "mcp_servers_unpinned_own_package": 0,
         "workflows": 20,
         "workflows_default_token_permissions": 0,
         "workflows_job_level_permissions_only": 4,
@@ -107,6 +109,7 @@
         "mcp_servers": 0,
         "mcp_servers_in_examples": 0,
         "mcp_servers_unpinned": 0,
+        "mcp_servers_unpinned_own_package": 0,
         "workflows": 10,
         "workflows_default_token_permissions": 0,
         "workflows_job_level_permissions_only": 1,
@@ -122,11 +125,11 @@
       "yaml_parser": "pyyaml 6.0.2 safe_load"
     },
     {
-      "commit": "46696bba2e10253bce9415bb338062788466ef9d",
+      "commit": "98b1d744592bced13891e24c160832faa8117239",
       "counts": {
-        "agent_config_files": 28,
+        "agent_config_files": 27,
         "agent_config_files_in_examples": 0,
-        "agent_configs_without_owner": 26,
+        "agent_configs_without_owner": 25,
         "ai_agent_workflows": 2,
         "ai_agent_workflows_with_write": 1,
         "codeowners": 1,
@@ -136,6 +139,7 @@
         "mcp_servers": 0,
         "mcp_servers_in_examples": 0,
         "mcp_servers_unpinned": 0,
+        "mcp_servers_unpinned_own_package": 0,
         "workflows": 46,
         "workflows_default_token_permissions": 0,
         "workflows_job_level_permissions_only": 0,
@@ -146,7 +150,7 @@
         "workflows_without_top_level_permissions": 0,
         "workflows_write_all": 0
       },
-      "issues": 27,
+      "issues": 26,
       "repo": "pydantic/pydantic-ai",
       "yaml_parser": "pyyaml 6.0.2 safe_load"
     },
@@ -165,6 +169,7 @@
         "mcp_servers": 0,
         "mcp_servers_in_examples": 0,
         "mcp_servers_unpinned": 0,
+        "mcp_servers_unpinned_own_package": 0,
         "workflows": 12,
         "workflows_default_token_permissions": 4,
         "workflows_job_level_permissions_only": 3,
@@ -194,6 +199,7 @@
     "mcp_servers": 0,
     "mcp_servers_in_examples": 0,
     "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
     "workflows": 5,
     "workflows_default_token_permissions": 1,
     "workflows_job_level_permissions_only": 3,
@@ -205,9 +211,9 @@
   },
   "results_reused_from_earlier_run": 0,
   "totals": {
-    "agent_config_files": 32,
+    "agent_config_files": 31,
     "agent_config_files_in_examples": 4,
-    "agent_configs_without_owner": 29,
+    "agent_configs_without_owner": 28,
     "ai_agent_workflows": 2,
     "ai_agent_workflows_with_write": 1,
     "codeowners": 2,
@@ -216,6 +222,7 @@
     "mcp_servers": 0,
     "mcp_servers_in_examples": 0,
     "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
     "workflows": 105,
     "workflows_default_token_permissions": 4,
     "workflows_job_level_permissions_only": 8,

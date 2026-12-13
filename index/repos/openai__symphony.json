@@ -1,0 +1,51 @@
+{
+  "analysis_version": 3,
+  "commit": "be10a1b79df723d6d7612b5651c8522704dafb2e",
+  "counts": {
+    "agent_config_files": 1,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 1,
+    "ai_agent_workflows": 0,
+    "ai_agent_workflows_with_write": 0,
+    "codeowners": 0,
+    "jobs": 6,
+    "jobs_with_job_level_permissions": 1,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 4,
+    "workflows_default_token_permissions": 1,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 3,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 1,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "elixir/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      "elixir/AGENTS.md"
+    ],
+    "ai_agent_workflows_with_write": {},
+    "codeowners_file": null,
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/make-all.yml": [
+        "make-all"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 2,
+  "repo": "openai/symphony",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

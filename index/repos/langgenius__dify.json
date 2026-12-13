@@ -1,0 +1,91 @@
+{
+  "analysis_version": 3,
+  "commit": "a281f3aef71b5b93e048b142183a73f128054d63",
+  "counts": {
+    "agent_config_files": 12,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 0,
+    "ai_agent_workflows": 1,
+    "ai_agent_workflows_with_write": 1,
+    "codeowners": 1,
+    "jobs": 103,
+    "jobs_with_job_level_permissions": 21,
+    "mcp_config_files": 1,
+    "mcp_servers": 1,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 46,
+    "workflows_default_token_permissions": 5,
+    "workflows_job_level_permissions_only": 5,
+    "workflows_pull_request_target": 2,
+    "workflows_reusable_inheriting": 2,
+    "workflows_top_level_permissions": 34,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 12,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      ".github/instructions/code-review.instructions.md",
+      "AGENTS.md",
+      "api/AGENTS.md",
+      "cli/AGENTS.md",
+      "cli/src/commands/AGENTS.md",
+      "dify-agent/AGENTS.md",
+      "e2e/AGENTS.md",
+      "e2e/features/agent-v2/AGENTS.md",
+      "packages/dify-ui-docs/AGENTS.md",
+      "packages/dify-ui/AGENTS.md",
+      "web/AGENTS.md",
+      "web/features/agent-v2/AGENTS.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/translate-i18n-claude.yml": [
+        "translate"
+      ]
+    },
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [
+      {
+        "command": "",
+        "file": "connectors/workbuddy/dify-mcp/mcp.json",
+        "has_env": false,
+        "name": "dify-mcp",
+        "own_package": false,
+        "pinned": null,
+        "remote": true
+      }
+    ],
+    "workflows_default_token_permissions": {
+      ".github/workflows/build-push.yml": [
+        "fork-build-validate",
+        "create-manifest",
+        "sync-e2b-template"
+      ],
+      ".github/workflows/cli-edge.yml": [
+        "publish"
+      ],
+      ".github/workflows/deploy-dev.yml": [
+        "deploy"
+      ],
+      ".github/workflows/deploy-hitl-im-dev.yml": [
+        "deploy"
+      ],
+      ".github/workflows/tool-test-sdks.yaml": [
+        "build"
+      ]
+    },
+    "workflows_reusable_inheriting": [
+      ".github/workflows/db-migration-test.yml",
+      ".github/workflows/mysql-transaction-tests.yml"
+    ],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 6,
+  "repo": "langgenius/dify",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}

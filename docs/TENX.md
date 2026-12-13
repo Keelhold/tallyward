@@ -26,7 +26,7 @@ bundle and a tampered package are all refused; the usage meter counts 40 monitor
 | `tallyward connectors [-v]` | Connector build order, read-only scopes, what each must never be granted |
 | `tallyward kel keygen [--passphrase-env VAR] [--valid-days N]` / `verify [--chain] [--min-version V]` | Ed25519 + ML-DSA-65 keys (optionally passphrase-encrypted, with an expiry); offline bundle and chain verification |
 | `tallyward hub trust-add / ingest / view` | Trust a producer's keys; ingest KEL bundles from any producer; combined view (HTML/JSON) with the connected-products panel |
-| `tallyward package` / `package-verify` | One-click auditor zip (EU AI Act 2 Dec 2027) and its offline check |
+| `tallyward package` / `package-verify` | One-click auditor zip (EU AI Act high-risk dates: 2 Dec 2027 Annex III, 2 Aug 2028 Annex I, per Regulation (EU) 2026/1744) and its offline check |
 | `tallyward trust-page` | Static public AI trust page (aggregate counts only) |
 | `tallyward export --format cyclonedx/ocsf/vanta/sentinel/jira/slack/teams` | Output payloads carrying KEL record references |
 | `tallyward meter --usage F --month YYYY-MM` | Monitored AI asset-months per tenant for partner billing in arrears |

@@ -1,0 +1,76 @@
+{
+  "analysis_version": 3,
+  "commit": "2703706f6b8faf6ec742f47748058b8704440507",
+  "counts": {
+    "agent_config_files": 2,
+    "agent_config_files_in_examples": 0,
+    "agent_configs_without_owner": 2,
+    "ai_agent_workflows": 1,
+    "ai_agent_workflows_with_write": 1,
+    "codeowners": 1,
+    "jobs": 75,
+    "jobs_with_job_level_permissions": 47,
+    "mcp_config_files": 0,
+    "mcp_servers": 0,
+    "mcp_servers_in_examples": 0,
+    "mcp_servers_unpinned": 0,
+    "mcp_servers_unpinned_own_package": 0,
+    "workflows": 38,
+    "workflows_default_token_permissions": 7,
+    "workflows_job_level_permissions_only": 0,
+    "workflows_pull_request_target": 0,
+    "workflows_reusable_inheriting": 0,
+    "workflows_top_level_permissions": 31,
+    "workflows_unparsed": 0,
+    "workflows_without_top_level_permissions": 7,
+    "workflows_write_all": 0
+  },
+  "details": {
+    "agent_config_files": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "agent_config_files_in_examples": [],
+    "agent_configs_without_owner": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "ai_agent_workflows_with_write": {
+      ".github/workflows/npm-audit-claude-remediation.yml": [
+        "remediate"
+      ]
+    },
+    "codeowners_file": ".github/CODEOWNERS",
+    "mcp_servers": [],
+    "workflows_default_token_permissions": {
+      ".github/workflows/eval-prod.yml": [
+        "run-eval-benchmark-prod"
+      ],
+      ".github/workflows/npm-audit.yml": [
+        "audit"
+      ],
+      ".github/workflows/test-dotnet-sdk.yml": [
+        "build-and-test"
+      ],
+      ".github/workflows/test-go-html-to-md-service.yml": [
+        "build-vet-test"
+      ],
+      ".github/workflows/test-php-sdk.yml": [
+        "build-and-test"
+      ],
+      ".github/workflows/test-ruby-sdk.yml": [
+        "build-and-test"
+      ],
+      ".github/workflows/test-server.yml": [
+        "self-host",
+        "nuq-fdb-core"
+      ]
+    },
+    "workflows_reusable_inheriting": [],
+    "workflows_unparsed": [],
+    "workflows_write_all": []
+  },
+  "issues": 10,
+  "repo": "firecrawl/firecrawl",
+  "yaml_parser": "pyyaml 6.0.2 safe_load"
+}
