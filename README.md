@@ -4,7 +4,19 @@
 
 Tallyward is a self-hosted, source-available tool (free for companies under 100 people and USD 1M revenue) that builds an AI inventory from evidence instead of trusting the one you declared, pins agent tools and skills so changes are caught, checks with consented probes whether guardrails and MCP authorization hold, and writes the results as an evidence bundle with SHA-256 checksums over every file, ready for you to sign with cosign or your own PKI ([docs/SIGNING.md](docs/SIGNING.md)). Its newer `scan` path signs its own evidence with the open Keelhold Evidence Link (KEL) format (Ed25519 + ML-DSA-65; see below).
 
-It does four things:
+**Flight recorder** (`tallyward-recorder`, Apache-2.0): signed, hash-chained receipts of what an agent, bot or script did, with Ed25519 per entry and Ed25519 + ML-DSA-65 on Merkle checkpoints, verified offline with the public key. It shows when a signed record was edited, reordered or cut short. It does not show that the record is complete or true: whoever holds the signing key can write a different history, so run the signer apart from the agent and time-stamp or publish checkpoints. Quickstart, integrations and threat model: [docs/FLIGHT_RECORDER.md](docs/FLIGHT_RECORDER.md).
+
+```sh
+pip install "tallyward[kel]"
+tallyward-recorder keygen --keys keys --producer me
+tallyward-record --store runs/demo --keys keys --producer me --actor my-agent --actor-type ai_agent --seal -- python my_agent.py
+tallyward-recorder export --store runs/demo --keys keys --producer me --out proof
+tallyward-recorder verify --trust keys/kel-public-keys.json proof
+```
+
+Wrapping a command records when it started and its result, not each tool call inside it; per-call receipts come from the Claude Code hook, the MCP proxy, the browser gateway or the Python API. The KEL bundles in an export are valid for 365 days; to check an older export, verify with `--at <time>`.
+
+The rest of Tallyward does four things:
 
 1. **Discover** AI usage from evidence: SDK imports and lockfiles, model files, MCP client configs, agent instruction files, and exported AWS CloudTrail and Bedrock logging configuration.
 2. **Pin** MCP server identities, tool descriptions and skill or rules files in a lockfile (`tallyward pin`), fail CI when they change (`--check`), and flag hidden instructions in them.
@@ -41,7 +53,7 @@ Everything in this table is covered by the unit tests in `tests/` (including the
 | MCP authorization checks | `authcheck` against MCP authorization spec revision 2026-07-28: protected resource metadata (RFC 9728), 401 with a Bearer `WWW-Authenticate` challenge for missing and malformed tokens, wrong-audience and wrong-issuer tokens rejected (with a valid-token control so a server that rejects everything is `inconclusive`, not `pass`), no token passthrough (seen by a loopback capture upstream), HTTPS for non-localhost endpoints and authorization servers; mock MCP endpoint with weak and hardened modes |
 | Report | Markdown, OSCAL 1.1.2 assessment-results JSON (hand-built, structure-checked in tests), SARIF 2.1.0 (structure-checked in tests), CycloneDX 1.6 JSON, `SHA256SUMS` and `manifest.json` |
 
-## 10x prototype (on `main`)
+## Prototype features (on `main`)
 
 Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs/TENX.md) for exactly what is real and what is not.
 
@@ -54,7 +66,7 @@ Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](docs
 - Auditor package (zip, offline verify), public trust page, CycloneDX/OCSF/Vanta/Sentinel/Jira/Slack/Teams payloads, usage meter for partner billing.
 - `python -m tallyward demo-10x` runs all of it on a fake organisation with 40 AI assets.
 
-Added in the P1 round (open parts are Apache-2.0):
+Also on `main` (open parts are Apache-2.0):
 
 - **GitHub Action** ([action.yml](action.yml), [docs/ACTION.md](docs/ACTION.md)): runs `tallyward-scan` with `fail-on` and SARIF 2.1.0 for code scanning. Not yet listed on GitHub Marketplace.
 - **Local MCP server** (`tallyward-mcp`, [docs/MCP.md](docs/MCP.md)): read-only tools to scan exports, verify KEL bundles and transparency-log proofs, and explain controls. [server.json](server.json) holds MCP Registry metadata; nothing is published.
