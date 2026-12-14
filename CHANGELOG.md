@@ -7,6 +7,33 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
+## [Unreleased]
+
+### Added
+- Proof deck (`tallyward deck <scan-dir> [--html] [--md] [--audience general|bank|insurer|health] [--claims]
+  [--trust] [--at] [--title]`, `tallyward/tenx/deck.py`, [docs/DECK.md](docs/DECK.md)): a slide deck for a
+  customer security review from a signed scan. Every figure is sealed to `aibom.json`, `graph.json` or the KEL
+  bundle (relative path, SHA-256, bundle SHA-256) and listed in a seal index; `--claims` statements are shown as
+  "claim, not proved" and never sealed. The build stops, writing nothing, if the bundle does not verify (signatures,
+  expiry, evidence files), if `aibom.json` or `graph.json` no longer hash to what the bundle covers, or if
+  `controls.json` disagrees with the signed records. Single-file HTML with inline CSS, no scripts, CSP
+  `default-src 'none'`, print CSS with one slide per page, and a Markdown twin. Sample in `examples/proof-deck/`.
+  The deck file itself is not signed: each seal also names where in the source file the value is, so a reviewer
+  can recount it and run the verifier; it is proof only once they do. Hardening before release:
+  - The bundle must be `bundles/kel-<32 hex>.kel.json` inside the scan folder and named after its own bundle id
+    (also when `evidence-chain.json` names it); paths in the printed verify command are shell-quoted.
+  - The printed command uses `--trust <keys-you-got-from-the-company-separately>`; the last slide lists the producer
+    and signer key ids; a deck checked against keys inside the scan folder (including the default) says "checked
+    only against keys shipped in the scan folder, not independent proof" on the cover, the last slide and the CLI.
+  - "Assets affected" uses the signed `failing_count` (the scan signs at most 50 ids); `controls.json` must agree
+    with it. Every signed record must reference both `aibom.json` and `graph.json`.
+  - Each source file is read once (hashed bytes are the parsed bytes); missing values show as "absent" with no
+    seal; ghost-agent rows are sealed to `graph.json`; severity buckets gain "other or no severity" when needed.
+  - `--title` is ringed as "title chosen by the presenter" and may hold no digits or assurance words.
+  - Markdown twin escapes inline syntax and fences code longer than any backtick run; control characters are
+    refused; malformed input is a clean error (exit 2); both outputs are written via temporary files and replaced
+    only once both are written. Bank preset headings: "Control check results", "Statements by management".
+
 ## [0.3.0] - 2026-12-13
 
 Flight recorder, browser gateway, live read-only connectors, KEL ISO/IEC 24970 profile, ML-DSA-65 mode, shell checkpoint.

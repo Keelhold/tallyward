@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
 # Copyright (c) 2026 Saivignesh-1177 (Keelhold)
 """CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
-trust-page, export, meter, connectors, demo-10x."""
+trust-page, export, meter, connectors, readiness-report, deck, demo-10x."""
 from __future__ import annotations
 
 import json
@@ -212,6 +212,23 @@ def cmd_readiness(a) -> int:
     return 0
 
 
+def cmd_deck(a) -> int:
+    from . import deck
+    from ..kel import core as kel
+    if not (a.html or a.md):
+        a.html = os.path.join(a.scan_dir, "proof-deck.html")
+    try:
+        claims = deck.load_claims(a.claims)
+        d = deck.write(a.scan_dir, a.html, a.md, trust_path=a.trust, at=a.at, audience=a.audience, claims=claims,
+                       title=a.title)
+    except (OSError, ValueError, kel.KELError) as exc:
+        return _err(str(exc))
+    print(f"{len(d['slides'])} slides, {len(d['seals'])} sealed facts, {len(d['claims'])} claim(s) (not proved); "
+          + deck.trust_note(d))
+    print("wrote " + ", ".join(p for p in (a.html, a.md) if p))
+    return 0
+
+
 def cmd_demo10x(a) -> int:
     from . import demo10x
     return demo10x.run(a.out, a.with_products)
@@ -312,6 +329,23 @@ def add_parsers(sub) -> None:
     r.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: verify the bundle while generating")
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
+
+    dk = sub.add_parser("deck", help="Proof deck: slides for a customer security review where every figure is "
+                                      "sealed to the signed scan evidence (single-file HTML and Markdown)")
+    dk.add_argument("scan_dir", help="the --out folder of a signed `tallyward scan`")
+    dk.add_argument("--html", help="HTML file to write (default: <scan_dir>/proof-deck.html)")
+    dk.add_argument("--md", help="Markdown file to write")
+    dk.add_argument("--audience", default="general", choices=("general", "bank", "insurer", "health"),
+                    help="headings and wording only; facts and figures are the same for every audience")
+    dk.add_argument("--claims", help='JSON list of {"text", "by", "date"} the company declares (shown as '
+                                     '"claim, not proved", never sealed)')
+    dk.add_argument("--trust", help="kel-public-keys.json or kel-trust.json to verify the bundle (default: "
+                                    "<scan_dir>/kel-public-keys.json; keys inside the scan folder are marked as "
+                                    "not independent proof)")
+    dk.add_argument("--at", help="verify the bundle as of this UTC time (YYYY-MM-DDTHH:MM:SSZ)")
+    dk.add_argument("--title", help="your own title, shown with a ring as chosen by the presenter (no digits, no "
+                                    "assurance words such as certified, compliant, SOC, ISO, audited, guaranteed)")
+    dk.set_defaults(func=cmd_deck)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
     d.add_argument("--out", default="tallyward-demo-10x-out")
