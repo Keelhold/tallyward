@@ -7,6 +7,11 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
+## [Unreleased]
+
+### Added
+- **Answer cards** `tallyward answers <scan-dir>` (`tallyward/tenx/answers.py`, PolyForm; [docs/ANSWERS.md](docs/ANSWERS.md)): answers the AI-governance part of a security questionnaire, one card per question, from a bank of 26 questions (`tallyward/tenx/answer_bank.json`) mapped to Tallyward controls and to requirement ids already in the mapping packs. Statuses: proved (only from a scan file covered by a bundle signed by Tallyward's own producer that verifies against `--trust`, with source and bundle SHA-256, producer, signer key ids, `issued_at` and `expires_at`), declared (`--declared`, who, when and which key, not proved) and unknown (needs an owner). Of the bundles in `bundles/` that verify, the one with the newest signed `issued_at` is used; its file name must be `<bundle_id>.kel.json`. A tampered source file, `controls.json` or bundle, or another producer's bundle, turns proof off and the command exits 1 when `--trust` was given. Answer wording is no broader than each control and says "at the scan date"; process questions never say "no gap found". `--questions` maps a buyer's CSV (comma or semicolon, column names in any case, optional `bank_id` column to confirm a mapping; 5 MB and 2000 rows at most) by whole-word keyword rules with a stop list, keeps its ids, order and columns, and marks keyword-matched proved answers "proved for matched question, confirm mapping" next to the bank question answered; bank-id declarations apply only to exact or confirmed mappings. CSV (formula injection defused, UTF-8), escaped Markdown and script-free single-file HTML; output paths that are symbolic links are refused; a `--trust` file inside the scan folder is flagged. Indicative, not an audit opinion.
+
 ## [0.3.0] - 2026-12-13
 
 Flight recorder, browser gateway, live read-only connectors, KEL ISO/IEC 24970 profile, ML-DSA-65 mode, shell checkpoint.
