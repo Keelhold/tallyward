@@ -1085,7 +1085,7 @@ def to_html(rep: dict) -> str:
 # ------------------------------------------------------------------ write
 def _write_text(path: str, text: str, encoding: str, newline: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o644)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)
     with open(fd, "w", encoding=encoding, newline=newline) as fh:
         fh.write(text)
 

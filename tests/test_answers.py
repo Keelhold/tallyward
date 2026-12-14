@@ -864,6 +864,14 @@ class ProofHardeningTest(unittest.TestCase):
         with open(target, encoding="utf-8") as fh:
             self.assertEqual(fh.read(), "keep me")
 
+    @unittest.skipIf(os.name == "nt", "POSIX file modes")
+    def test_new_output_files_are_readable_by_the_owner_only(self):
+        out = os.path.join(self.tmp, "owner-only.html")
+        if os.path.lexists(out):
+            os.remove(out)
+        answers.write(self.signed, out_html=out)
+        self.assertEqual(os.stat(out).st_mode & 0o077, 0)
+
 
 class QuestionsCsvTest(unittest.TestCase):
     @classmethod
