@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
+<!-- Copyright (c) 2026 Invictra -->
 
 # Vendoring KEL into a product
 

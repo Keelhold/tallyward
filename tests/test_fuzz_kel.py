@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Property and randomized tests (stdlib `random`, fixed seeds, bounded
 iterations) for the open parsers: KEL JSON parsing, statement validation,
 bundle verification, canonical JSON, the transparency-log verifiers, the

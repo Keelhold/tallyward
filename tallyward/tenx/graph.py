@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Toxic-combinations graph for AI agents.
 
 Builds a graph (agents, tools, models, MCP servers, owners, credentials) from

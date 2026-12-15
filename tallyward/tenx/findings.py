@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Findings lifecycle: stable ids, status, ownership, history, suppressions and
 per-rule thresholds across scans.
 

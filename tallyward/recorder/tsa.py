@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Optional RFC 3161 time-stamp anchor for checkpoints (pluggable).
 
 A timestamper is any callable `digest(32 bytes) -> token bytes`. The recorder calls it on a

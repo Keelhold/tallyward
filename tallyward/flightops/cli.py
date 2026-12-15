@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """`tallyward replay`, `tallyward custody-export` and `tallyward custody-verify`."""
 from __future__ import annotations
 

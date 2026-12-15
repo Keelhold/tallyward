@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """LangChain / LangGraph callback handler: one attempt and one result receipt per tool run.
 
     handler = FlightRecorderCallbackHandler(rec, policy=Policy.load("policy.json"))

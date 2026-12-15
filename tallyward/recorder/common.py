@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Shared pieces of the flight recorder: format constants, the incremental Merkle
 root, salted digests and JSON sanitising.
 

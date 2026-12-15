@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """`tallyward-recorder` (also `python -m tallyward.recorder`) and `tallyward-record -- <command>`."""
 from __future__ import annotations
 

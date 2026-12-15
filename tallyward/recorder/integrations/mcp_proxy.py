@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """MCP stdio proxy: sits between an MCP client and an MCP server and records every `tools/call`.
 
     tallyward-recorder mcp-proxy --connect tcp:127.0.0.1:7341 --token-file signer.token \\

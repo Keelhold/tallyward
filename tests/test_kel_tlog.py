@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """KEL transparency log v0: RFC 6962 known-answer roots, inclusion and
 consistency proofs for every small tree, signed tree heads, and tampering
 (rewritten leaf, truncated log, forked history, swapped proof, wrong key)."""

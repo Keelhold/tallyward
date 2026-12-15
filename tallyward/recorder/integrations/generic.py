@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """AI-free integrations: record any function, command or event from any system.
 
 - `recorded(rec, ...)`: decorator for sync and async functions (attempt + result receipts).

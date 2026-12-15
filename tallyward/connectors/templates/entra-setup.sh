@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 #
 # Azure CLI version of entra-setup.ps1: creates the single-tenant, read-only Entra app for the
 # Tallyward Microsoft connector. Run it yourself, signed in with `az login` as a Global Administrator.

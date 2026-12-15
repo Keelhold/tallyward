@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """GitHub live connector against SYNTHETIC REST responses shaped after docs.github.com (2026-12-10).
 
 Not tested against a live org. No test calls GitHub or reads local credentials."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Write a CycloneDX 1.6 SBOM for Tallyward's own release artifacts.
 
     python scripts/sbom.py dist/ > dist/tallyward.cdx.json

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Flight recorder core: receipts, Merkle checkpoints, crash safety, tamper and truncation detection,
 signer process, RFC 3161 hook, offline bundle and the extended verifier."""
 import contextlib

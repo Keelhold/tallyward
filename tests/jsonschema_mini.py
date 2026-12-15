@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """A small JSON Schema (draft 2020-12) checker for the keywords Tallyward's own
 schemas use, so tests can validate documents without a third-party package.
 

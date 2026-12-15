@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Release integrity guards: the SBOM script, pinned actions, and a PyPI step
 that stays off until the owner turns on trusted publishing."""
 import importlib.util

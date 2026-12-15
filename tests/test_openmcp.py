@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Open MCP server: JSON-RPC over in-process pipes, tool listing with read-only
 annotations, each tool on real files, root confinement, malformed input, and
 the MCP Registry metadata (server.json) that is NOT published from here."""

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
+<!-- Copyright (c) 2026 Invictra -->
 
 # Importing policy decision logs as KEL action receipts
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Decision-log importer: OPA, Cedar, Amazon Verified Permissions and the
 provisional AgentCore shape become valid KEL 0.2 action receipts that never
 carry raw inputs. Fixtures in tests/fixtures/receipts are SYNTHETIC."""

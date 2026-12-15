@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Shell checkpoint: reads a command an agent wants to run and says allow, ask (a human confirms) or deny.
 
 Works on bash, zsh, sh and PowerShell text, whichever agent produced it (Claude Code, Copilot, Codex, Cursor, a

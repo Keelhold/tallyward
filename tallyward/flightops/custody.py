@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Chain-of-custody evidence package: a selected subset of receipts that still verifies offline.
 
 For incident response, regulators who ask to "reconstruct what happened and why", and legal hold.

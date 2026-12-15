@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Incident replay: a verified, ordered timeline of what each actor did, and why.
 
     tallyward replay <bundle | custody package | store> --trust trust.json [--actor ID]

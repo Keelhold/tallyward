@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Continuous signed evidence: Tallyward's full control set as KEL records.
 
 The base checks (inventory, owners, stale OAuth, activity), record building and

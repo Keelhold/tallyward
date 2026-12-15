@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """KEL 0.2 (namespaced frameworks, rule_version, correlation ids, action
 receipts, version negotiation), key handling (encrypted keys, key validity,
 revocation) and chain verification."""

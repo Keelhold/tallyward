@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 Invictra
 """Mapping packs: an outside framework's requirements -> the Tallyward checks
 that verify them, with an honest coverage level for each.
 
