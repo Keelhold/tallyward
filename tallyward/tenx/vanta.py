@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Vanta integration library (pre-hosting): push Tallyward findings to Vanta as
 built-in vulnerability resources, once an hour.
 

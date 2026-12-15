@@ -266,4 +266,4 @@ Tallyward has three licences; [LICENSING.md](LICENSING.md) lists which file is u
 - **KEL schema, reference library, offline verifier, transparency log and receipt importer** (`tallyward/kel/`), the **open offline scan** (`tallyward/openscan/`, the `tallyward-scan` command), the **MCP server** (`tallyward/openmcp/`) and the **GitHub Action** (`action.yml`): [Apache-2.0](tallyward/kel/LICENSE).
 - **Everything else**: source-available under the [PolyForm Small Business License 1.0.0](LICENSE): free for companies with fewer than 100 people and less than USD 1M revenue, and for personal and research use. Larger companies need a commercial license; see [COMMERCIAL.md](COMMERCIAL.md). Pricing for hosted plans is separate.
 
-The KEL specification, schema, test vectors and verifier will never be moved to a narrower licence. Copyright Saivignesh-1177.
+The KEL specification, schema, test vectors and verifier will never be moved to a narrower licence. Copyright S.V., trading as Invictra.

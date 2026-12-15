@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright (c) 2026 Saivignesh-1177 (Keelhold) -->
+<!-- Copyright (c) 2026 S.V., trading as Invictra -->
 
 # Keelhold Evidence Link (KEL) v0.2
 

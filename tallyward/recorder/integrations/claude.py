@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Claude Code command hook and Claude Agent SDK hooks (PreToolUse / PostToolUse / PostToolUseFailure).
 
 Claude Code (settings.json), with the signer running separately so the hook never holds keys:
