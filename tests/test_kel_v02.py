@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """KEL 0.2 (namespaced frameworks, rule_version, correlation ids, action
 receipts, version negotiation), key handling (encrypted keys, key validity,
 revocation) and chain verification."""

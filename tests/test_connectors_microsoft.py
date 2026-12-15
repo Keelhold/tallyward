@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Microsoft live connector against SYNTHETIC Graph responses shaped after Microsoft Learn (2026-12-10).
 
 Not tested against a live tenant. No test calls Microsoft or reads local credentials."""

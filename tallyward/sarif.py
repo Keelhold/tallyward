@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """SARIF 2.1.0 writer shared by `pin`, `authcheck` and `report`."""
 from __future__ import annotations
 

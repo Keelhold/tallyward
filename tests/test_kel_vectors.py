@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Runs the KEL conformance vectors in tallyward/kel/vectors/ against the
 reference verifier. Another implementation passes when it reaches the same
 verdicts (see vectors/README.md)."""

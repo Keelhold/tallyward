@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Vanta integration library against synthetic fixtures. No network: every call
 goes through FixtureTransport."""
 import json

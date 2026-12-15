@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """`tallyward readiness-report`: turn a `tallyward scan` output folder into a
 shareable single-file HTML report and a Markdown twin.
 

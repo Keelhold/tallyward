@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Read-only connectors, in build order (`priority`): Microsoft Graph (Entra,
 Agent 365), Purview/Defender for Cloud Apps, Okta (+ ISPM), Google Workspace,
 GitHub Enterprise, AWS AgentCore/Bedrock + CloudTrail, OpenAI and Anthropic

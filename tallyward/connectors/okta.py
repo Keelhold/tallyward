@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Okta live read-only connector: apps and their OAuth scope grants, the System
 Log for agent and token events, and (opt-in, Beta, SUPER_ADMIN today) the AI
 Agent Registrations API (`--module ai-agents`).

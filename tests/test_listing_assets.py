@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Listing assets stay consistent with the code: the A2A Agent Card draft, the
 SSDF self-assessment and the AI-assisted development disclosure."""
 import json

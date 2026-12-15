@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 #
 # Creates the single-tenant, read-only Entra app for the Tallyward Microsoft connector.
 # Run it yourself as a Global Administrator or Privileged Role Administrator (admin consent for

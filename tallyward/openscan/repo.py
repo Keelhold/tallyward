@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Static AI-agent governance scan of a source repository, and the batch
 "AI Agent Governance Index".
 

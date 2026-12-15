@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Adversarial regression tests: each one is a crafted input that broke a promise before its fix."""
 import datetime as dt
 import gzip

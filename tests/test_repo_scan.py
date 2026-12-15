@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Repository scan and AI Agent Governance Index: offline, synthetic repositories only."""
 import contextlib
 import io

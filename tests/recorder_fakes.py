@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Offline fakes for the flight recorder tests: keys, a fake RFC 3161 TSA, a fake MCP server, fake spans."""
 import os
 import shutil

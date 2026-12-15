@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Tallyward Access Manifest (TAM): what a connector may touch, declared up front.
 
 Each connector version declares the exact permissions it needs (each with a

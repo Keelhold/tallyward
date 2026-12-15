@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 # Tallyward scan as a GitHub Action: runs the open, offline `tallyward-scan` (Apache-2.0) on
 # tallyward-export files in the repository, writes SARIF for GitHub code scanning and fails the
 # job when a control fails at or above `fail-on`. No account, no network calls beyond installing

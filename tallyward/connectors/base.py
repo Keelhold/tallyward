@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Connector framework: a manifest-enforcing, call-logging session with retry,
 backoff and rate-limit respect, plus pagination helpers.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """`tallyward-mcp`: a local stdio MCP server with read-only tools.
 
 Tools (every one is read-only, idempotent and closed-world; none calls the network):

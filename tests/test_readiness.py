@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Readiness report: content, honesty labels, escaping, self-containment, evidence hash, CLI."""
 import contextlib
 import hashlib

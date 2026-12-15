@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """KEL transparency log v0: an append-only Merkle log of KEL statement digests.
 
 Why: a producer that holds its own signing key can back-date `issued_at`, or

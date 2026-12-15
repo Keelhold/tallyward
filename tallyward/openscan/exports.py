@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Offline export parsers for `tallyward-export` files (one per platform).
 
 Six platforms have a parser today: entra, okta, github, bedrock, azure_ai and

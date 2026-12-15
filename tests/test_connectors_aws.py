@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """AWS live connector against SYNTHETIC SDK responses (tests/fixtures/connectors/aws-synthetic.json).
 
 Not tested against a live AWS account. No test calls AWS or reads local credentials."""

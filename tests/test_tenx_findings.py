@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Findings lifecycle: stable ids, open/acknowledged/suppressed/resolved,
 reopen on reappearance and on suppression expiry, ownership, tamper-evident
 history, per-rule thresholds, the CI gate, and suppressions signed into KEL."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Pre-flight check: run before the first inventory pull, read-only.
 
 Each item is PASS, WARN, BLOCK or INFO. The overall verdict is the worst item.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """SARIF 2.1.0 for the open scan's base control results (GitHub code scanning).
 
 One result per failing asset per control. Each result points at the export file

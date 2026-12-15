@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Front-ends for the flight recorder. Each imports its framework lazily; none is needed by the core.
 
 - generic.py:   decorator, command wrapper, JSON event ingest and HTTP receiver (no AI needed)

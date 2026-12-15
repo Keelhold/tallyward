@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """OpenTelemetry SpanProcessor: turn finished GenAI `execute_tool` spans into receipts.
 
     provider.add_span_processor(FlightRecorderSpanProcessor(rec))

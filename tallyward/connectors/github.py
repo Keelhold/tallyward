@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """GitHub live read-only connector: org GitHub App installations, fine-grained
 PATs with org access, Actions permissions, Copilot settings and seat activity,
 the org audit log (Enterprise Cloud) and repository MCP configs you name.

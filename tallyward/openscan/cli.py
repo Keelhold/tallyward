@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """`tallyward-scan`: the open offline scan on its own.
 
 Reads tallyward-export files, writes aibom.json, controls.json (base checks) and

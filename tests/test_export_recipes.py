@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """tallyward-export JSON Schema and the read-only export recipes.
 
 The CLI outputs below are SYNTHETIC: shaped after the public API docs, not

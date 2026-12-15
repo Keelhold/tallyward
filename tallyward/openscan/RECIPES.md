@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright (c) 2026 Invictra -->
+<!-- Copyright (c) 2026 S.V., trading as Invictra -->
 
 # Export recipes: from your own CLI output to `tallyward-export` files
 

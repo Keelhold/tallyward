@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Keeps the public documents honest: no stale counts, no claims the code has
 outgrown, versions that match the code, and links that resolve."""
 import json

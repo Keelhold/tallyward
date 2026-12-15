@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Browser gateway: a local HTTP(S) proxy that gives any browser or agent a signed receipt per request.
 
 Works with anything that can use a proxy, so it does not depend on which browser the agent drives:

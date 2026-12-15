@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """`tallyward demo-10x`: the whole 10x flow on a FAKE organisation, offline.
 
 1. fake org with 40 AI assets across six platforms (exports, no API calls)

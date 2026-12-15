@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Keelhold Evidence Link (KEL): the shared signed evidence format.
 
 The reference implementation is the single file `core.py`; products copy it

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """Open control checks for `tallyward scan`, and their signed KEL records.
 
 These checks need only the AI-BOM: inventory coverage, active human owners,

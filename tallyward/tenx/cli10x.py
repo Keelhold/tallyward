@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
 trust-page, export, meter, connectors, demo-10x."""
 from __future__ import annotations

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Invictra
+# Copyright (c) 2026 S.V., trading as Invictra
 """AWS live read-only connector: Bedrock Agents, AgentCore (runtimes, gateways,
 workload identities, Cedar policy engines), AWS Agent Registry, the IAM roles
 those agents run as, and CloudTrail event history for agent services.

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-<!-- Copyright (c) 2026 Invictra -->
+<!-- Copyright (c) 2026 S.V., trading as Invictra -->
 
 # KEL transparency log v0
 
