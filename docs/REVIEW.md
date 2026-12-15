@@ -63,7 +63,9 @@ tallyward review verify  <id> [--html r.html --md r.md]
   reviewer brings the transcript (from any tool) and reviews it before saving.
 - **Conflicts of interest.** Each reviewer signs a declaration of the clients they have a relationship with
   (an empty list is a declaration too). Nobody may sign before declaring, and nobody may sign for a client they
-  declared (`E_COI`). Only declarations made at or before the sign-off count.
+  declared (`E_COI`). A declaration must exist at or before the sign-off, and a client named in any of the
+  reviewer's declarations, earlier or later, blocks them: the sign-off time is the signer's claim, so it cannot
+  be used to slip in before a declaration.
 - **Delegation policy, signed once.** The owner signs a policy (`tallyward review policy`): which clients, finding
   classes (routine readiness, not custom scope), risk up to medium at most, and an expiry (default 90 days),
   naming the system key that may seal under it. `tallyward review seal` seals queued reports it covers; the rest
@@ -71,13 +73,18 @@ tallyward review verify  <id> [--html r.html --md r.md]
   "sealed under policy P (signed by S.V., expires ...)". Policy-sealed reports still wait for a person's opinion
   and appear in the queue as "opinion pending". Expired, revoked (`tallyward review revoke`, one signed record
   appended to `trust.json`) and out-of-scope use fail (`E_POLICY_EXPIRED`, `E_POLICY_REVOKED`,
-  `E_POLICY_SCOPE`).
+  `E_POLICY_SCOPE`). Revocation is absolute: once a policy is revoked, every seal under it fails, including
+  ones dated earlier, because a seal's time is chosen by the key that made it. Re-seal or review those reports.
+  The verifier also recomputes the risk, classes, client and conclusion from the report and rejects a sign-off
+  whose signed values differ.
 - **Verifiable random sampling.** `tallyward review sample --period 2026-W51 --log .studios/prooflog/log.jsonl
-  --date 2026-12-14` draws the week's sample of policy-sealed reports. The seed is that day's proof-log head hash
+  --date 2026-12-21` draws the week's sample of policy-sealed reports. The seed is the head hash of the first
+  proof-log block dated after the week closes (any other date fails with `E_SAMPLE_SEED`)
   (studios `ops/prooflog.py`), so nobody can choose which reports are checked: the sample is the reports with the
   lowest SHA-256(head, newline, report id). After reading them, the reviewer signs the sample review with
   `--result <id>=ok|issue:note` for each; `tallyward review verify --sample samples/2026-W51.json --log ...`
-  checks the signature, the draw and the seed.
+  checks the signature, the draw and the seed, and rebuilds the population from the review folder to catch a
+  sealed report left out of it.
 
 ## Signers: local key now, passkey or hardware key later
 
@@ -96,7 +103,8 @@ None of that exists yet; sign-off files would gain those fields in a new format 
 
 ## Limits
 
-- The sign-off `time` is the signer's claim. A system key that can seal under a policy could backdate a seal to
-  before a revocation; revoke the policy and retire its key together.
-- A sample review proves the sample was drawn from the population it lists, not that the population is complete.
+- The sign-off `time` is the signer's claim. Revocation and conflicts no longer depend on it, but expiry does: a
+  system key that is not revoked could backdate a seal into its policy's window. Revoke a policy whenever its key
+  is retired or exposed.
+- Without the review folder, a sample review proves only that the sample was drawn from the population it lists.
 - Revocations and declarations reach a verifier only through the `trust.json` it is given.

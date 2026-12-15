@@ -272,9 +272,7 @@ class ReviewTest(unittest.TestCase):
         t = self.trust()
         rv.revoke(self.s["sv"], t, pid, "client changed scope", time=ts(2))
         rv.save_trust(self.tp, t)
-        r = rv.verify_report(before, self.trust())
-        self.assertTrue(r["valid"], r["errors"])
-        self.assertIn("revoked later", r["warnings"][0])
+        self.assertEqual(self.codes(before), ["E_POLICY_REVOKED"])  # revocation is absolute: sign-off times are signer-chosen
         after = self.routine("client-a")
         after["signoffs"] = [rv.policy_signoff(after, doc, self.s["system"], ts(3))]
         self.assertEqual(self.codes(after), ["E_POLICY_REVOKED"])
@@ -282,6 +280,39 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(rv.seal_queue(self.d, self.s["system"], time=ts(3))[0], [])
         with self.assertRaises(rv.ReviewError):
             rv.revoke(self.s["partner"], self.trust(), pid)
+
+    def test_signed_claims_must_match_the_report(self):
+        # a policy seal that understates risk or names another client must not verify
+        doc, pid = self.policy()
+        rep = self.routine("client-a")
+        real = rv.item(rep, policy=pid)
+        for k, v in (("risk", "critical" if real["risk"] != "critical" else "none"), ("subject", "client-b"),
+                     ("classes", ["custom"]), ("conclusion", "Ready. Nothing to fix.")):
+            self.assertNotEqual(real[k], v)
+            it = dict(real, **{k: v})
+            pred = {"scope": "bundle", "approver": {"id": "service:system", "kind": "service"},
+                    "decision": "approved", "time": ts(1), **it}
+            rep["signoffs"] = [dict(rv.sign_statement("approval", pred, self.s["system"], it["bundle_id"], it["root"]),
+                                    policy=doc)]
+            self.assertEqual(self.codes(rep), ["E_SIGNOFF"], k)
+
+    def test_malformed_signoff_is_an_error_not_a_crash(self):
+        rep = self.routine("client-a")
+        good = rv.policy_signoff(rep, self.policy()[0], self.s["system"], ts(1))
+        for bad in ({}, [], "x", dict(good, publicKey={"hint": ["a"]}), dict(good, dsseEnvelope={"payload": "@@"})):
+            rep["signoffs"] = [bad]
+            self.assertEqual(self.codes(rep), ["E_SIGNOFF"], bad if not isinstance(bad, dict) else list(bad))
+
+    def test_waiting_ignores_an_unverified_human_claim(self):
+        doc, pid = self.policy()
+        rid = rv.enqueue_report(self.d, self.routine("client-a"))
+        rv.seal_queue(self.d, self.s["system"], time=ts(1))
+        rep = self.approved(rid)
+        fake = {"scope": "bundle", "approver": {"id": "reviewer:sv", "kind": "human"}, "decision": "approved",
+                "time": ts(1), **rv.item(rep)}
+        rep["signoffs"].append(rv.sign_statement("approval", fake, self.s["stranger"], "x", "0" * 64))
+        rv._write(os.path.join(self.d, "approved", rid + ".json"), rep)
+        self.assertIn(rid, [rv.report_id(r) for r in rv.waiting(self.d)])
 
     def test_policy_never_covers_the_opinion(self):
         doc, pid = self.policy()
@@ -341,6 +372,16 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaises(rv.ReviewError):
             rv.declare(self.s["sv"], t, [{"client": "client-b"}])  # what the relationship is must be said
 
+    def test_backdating_cannot_dodge_a_declared_client(self):
+        t = self.trust()
+        rv.declare(self.s["sv"], t, [{"client": "client-a", "relationship": "advisor"}], time=ts(5))
+        rv.save_trust(self.tp, t)
+        rep = self.routine("client-a")
+        op = {"text": "Looked fine.", "written_by": {"id": "reviewer:sv", "kind": "human"}, "method": "typed"}
+        rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["sv"],
+                                        {"id": "reviewer:sv", "kind": "human"}, ts(1))  # dated before the declaration
+        self.assertEqual(self.codes(rep), ["E_COI"])
+
     # ---------------------------------------------------------------- queue page
     def test_queue_shows_what_changed_since_last_approved(self):
         v1 = self.routine("client-a")
@@ -376,18 +417,21 @@ class ReviewTest(unittest.TestCase):
             rv.enqueue_report(self.d, self.routine(f"client-{i}"))
         rv.seal_queue(self.d, self.s["system"], time=ts(1))
         log = os.path.join(self.d, "log.jsonl")
-        self.prooflog(log, ["2026-12-13", "2026-12-14"])
-        period = rv.iso_week(ts())
-        draft = rv.draw_sample(self.d, self.trust(), period, log, "2026-12-14", 2)
+        self.prooflog(log, ["2026-12-20", "2026-12-21", "2026-12-22"])
+        period = rv.iso_week(ts())  # week 51 closes on 2026-12-20; the seed is the 2026-12-21 block
+        draft = rv.draw_sample(self.d, self.trust(), period, log, "2026-12-21", 2)
         self.assertEqual(len(draft["population"]), 6)
         self.assertEqual(draft["sample"], rv.select_sample(draft["seed"]["head"], draft["population"], 2))
-        self.assertEqual(draft, rv.draw_sample(self.d, self.trust(), period, log, "2026-12-14", 2))
-        other = rv.draw_sample(self.d, self.trust(), period, log, "2026-12-13", 6)
-        self.assertEqual(sorted(other["sample"]), draft["population"])
+        self.assertEqual(draft, rv.draw_sample(self.d, self.trust(), period, log, "2026-12-21", 2))
+        for day in ("2026-12-20", "2026-12-22"):  # inside the week, or a later block shopped for a friendlier head
+            with self.assertRaises(rv.ReviewError) as cm:
+                rv.draw_sample(self.d, self.trust(), period, log, day, 2)
+            self.assertEqual(cm.exception.code, "E_SAMPLE_SEED")
         results = {x: ("ok", "read in full") for x in draft["sample"]}
         sdoc = rv.sign_sample(self.d, draft, results, self.s["sv"], ts(5))
-        r = rv.verify_sample(sdoc, self.trust(), log)
+        r = rv.verify_sample(sdoc, self.trust(), log, self.d)
         self.assertTrue(r["valid"], r["errors"])
+        self.assertTrue(r["population_checked"])
         self.assertEqual(r["reviewer"], "S.V.")
         with self.assertRaises(rv.ReviewError):
             rv.sign_sample(self.d, draft, {draft["population"][0]: ("ok", "")}, self.s["sv"])
@@ -400,9 +444,17 @@ class ReviewTest(unittest.TestCase):
         picked = dict(p, sample=chosen, results=[{"bundle_id": x, "outcome": "ok"} for x in chosen])
         bad = rv.sign_statement("sample-review", picked, self.s["sv"], "s", "0" * 64)
         self.assertEqual(rv.verify_sample(bad, self.trust())["errors"][0]["code"], "E_SAMPLE")
-        moved = dict(p, seed=dict(p["seed"], date="2026-12-13"))
-        bad = rv.sign_statement("sample-review", moved, self.s["sv"], "s", "0" * 64)
-        self.assertEqual(rv.verify_sample(bad, self.trust(), log)["errors"][0]["code"], "E_SAMPLE_SEED")
+        for day in ("2026-12-20", "2026-12-22"):
+            moved = dict(p, seed=dict(p["seed"], date=day))
+            bad = rv.sign_statement("sample-review", moved, self.s["sv"], "s", "0" * 64)
+            self.assertEqual(rv.verify_sample(bad, self.trust(), log)["errors"][0]["code"], "E_SAMPLE_SEED")
+        # a population with one sealed report left out still samples "correctly" from what it lists
+        short = p["population"][1:]
+        hidden = dict(p, population=short, sample=rv.select_sample(p["seed"]["head"], short, p["size"]))
+        hidden["results"] = [{"bundle_id": x, "outcome": "ok", "note": ""} for x in hidden["sample"]]
+        bad = rv.sign_statement("sample-review", hidden, self.s["sv"], "s", "0" * 64)
+        self.assertTrue(rv.verify_sample(bad, self.trust(), log)["valid"])
+        self.assertEqual(rv.verify_sample(bad, self.trust(), log, self.d)["errors"][0]["code"], "E_SAMPLE")
 
     def test_sample_rule_matches_aeb_conformance(self):
         # the same rule as AEB SPEC 18 (verifier/aeb_verify.py select_sample)

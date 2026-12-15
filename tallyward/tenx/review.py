@@ -129,6 +129,8 @@ def open_statement(doc, kind: str, trust: dict) -> tuple[dict, dict | None, str]
     InvalidSignature, serialization, _ = _crypto()
     try:
         env, hint = doc["dsseEnvelope"], doc["publicKey"]["hint"]
+        if not isinstance(hint, str):
+            raise TypeError("hint")
         payload = base64.b64decode(env["payload"], validate=True)
         st = json.loads(payload.decode("utf-8"))
         sigs = [base64.b64decode(s["sig"]) for s in env["signatures"]]
@@ -207,17 +209,20 @@ def declare(signer, trust: dict, clients: list[dict], time: str | None = None) -
 
 
 def conflicts(trust: dict, reviewer_id: str, at: str) -> set[str] | None:
-    """Clients the reviewer declared a relationship with, per their latest declaration at or before `at`;
-    None when they have none on file (then they may not sign)."""
-    best = None
+    """Every client the reviewer has ever declared a relationship with, in any declaration; None when they had
+    no declaration on file at or before `at` (then they may not sign). The union ignores declaration times on
+    purpose: a sign-off's time is chosen by its signer, so it cannot be trusted to place it before a declaration."""
+    mine = []
     for doc in trust["declarations"]:
         try:
             p, r, _ = open_statement(doc, "coi-declaration", trust)
         except ReviewError:
             continue
-        if r and r["id"] == reviewer_id == p["reviewer"]["id"] and p["time"] <= at and (best is None or p["time"] >= best["time"]):
-            best = p
-    return None if best is None else {c["client"] for c in best["clients"]}
+        if r and r["id"] == reviewer_id == p["reviewer"]["id"]:
+            mine.append(p)
+    if not any(p["time"] <= at for p in mine):
+        return None
+    return {c["client"] for p in mine for c in p["clients"]}
 
 
 # ------------------------------------------------------------------ what a sign-off covers
@@ -340,7 +345,7 @@ def policy_problems(it: dict, p: dict, time: str, revoked: dict) -> list[tuple[s
     out = []
     if not p["not_before"] <= time < p["expires"]:
         out.append(("E_POLICY_EXPIRED", f"policy {p['policy_id']} runs {p['not_before']} to {p['expires']}"))
-    if p["policy_id"] in revoked and revoked[p["policy_id"]] <= time:
+    if p["policy_id"] in revoked:  # absolute: a sign-off's time is signer-chosen, so "sealed before" proves nothing
         out.append(("E_POLICY_REVOKED", f"policy {p['policy_id']} was revoked at {revoked[p['policy_id']]}"))
     for why, bad in (("the opinion needs a person", "opinion" in it),
                      ("custom scope", not set(it.get("classes") or ["?"]) <= set(p["classes"])),
@@ -364,8 +369,8 @@ def policy_signoff(rep: dict, policy_doc: dict, signer, time: str | None = None)
 def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None) -> dict:
     """Check one sign-off against the report as it is now; returns who signed what, or raises ReviewError."""
     revoked = revocations(trust) if revoked is None else revoked
-    pred, reviewer, hint = open_statement(doc, "approval", trust)
     try:
+        pred, reviewer, hint = open_statement(doc, "approval", trust)
         it = pred
         if pred["scope"] == "batch":
             ib = doc["item"].encode("utf-8")
@@ -376,6 +381,9 @@ def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None
         root, n = report_root(rep)
         if (it["bundle_id"], it["leaf_count"], it["root"]) != (report_id(rep), n, root):
             raise ReviewError("E_SIGNOFF", "the report or its evidence changed after it was signed off")
+        for k, f in (("risk", risk_level), ("classes", classes), ("subject", subject), ("conclusion", conclusion)):
+            if it.get(k) != f(rep):
+                raise ReviewError("E_SIGNOFF", f"the signed {k} does not match the report")
         entry = {"scope": pred["scope"], "decision": pred["decision"], "time": pred["time"],
                  "conclusion": it["conclusion"], "subject": it.get("subject"), "records": n}
         if "policy" in it:
@@ -389,8 +397,7 @@ def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None
             if probs:
                 raise ReviewError(probs[0][0], "; ".join(w for _, w in probs))
             entry.update(kind="policy", by=hint, policy={"id": p["policy_id"], "signed_by": p["signed_by"],
-                                                         "expires": p["expires"],
-                                                         "revoked": revoked.get(p["policy_id"])})
+                                                         "expires": p["expires"]})
             return entry
         if reviewer is None:
             raise ReviewError("E_SIGNOFF_MACHINE", f"machine key {hint!r} cannot sign a human approval")
@@ -404,8 +411,8 @@ def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None
         conf = conflicts(trust, reviewer["id"], pred["time"])
         if conf is None:
             raise ReviewError("E_COI", f"{reviewer['name']} had no conflict-of-interest declaration on file")
-        if it.get("subject") in conf:
-            raise ReviewError("E_COI", f"{reviewer['name']} declared a relationship with {it.get('subject')}")
+        if subject(rep) in conf:
+            raise ReviewError("E_COI", f"{reviewer['name']} declared a relationship with {subject(rep)}")
     except (KeyError, TypeError, ValueError) as exc:
         if isinstance(exc, ReviewError):
             raise
@@ -426,9 +433,6 @@ def verify_report(rep: dict, trust: dict) -> dict:
         except ReviewError as exc:
             out["errors"].append({"code": exc.code, "detail": f"sign-off {i}: {str(exc).split(': ', 1)[1]}"})
             continue
-        if e["kind"] == "policy" and e["policy"]["revoked"]:
-            out["warnings"].append(f"sign-off {i}: policy {e['policy']['id']} was revoked later, at "
-                                   f"{e['policy']['revoked']}")
         out["signoffs"].append(e)
     if not rep.get("signoffs"):
         out["errors"].append({"code": "E_NO_SIGNOFF", "detail": "no sign-off: this report awaits human review"})
@@ -443,7 +447,7 @@ def signoff_line(e: dict) -> str:
     if e["kind"] == "policy":
         p = e["policy"]
         return (f"sealed under policy {p['id']} (signed by {p['signed_by']}, expires {p['expires']}"
-                + (f", revoked {p['revoked']}" if p["revoked"] else "") + f") on {e['time']}; {what}, "
+                f") on {e['time']}; {what}, "
                 f"opinion pending. Conclusion: {e['conclusion']}")
     o = e["opinion"]
     return (f"signed off by {e['by']} ({e['role']}) on {e['time']}; {what}, with an opinion in their own words"
@@ -489,20 +493,20 @@ def enqueue(d: str, scan_dir: str, *, kel_trust: str | None = None, custom_scope
     return enqueue_report(d, rep)
 
 
-def _human_signed(rep: dict) -> bool:
+def _human_signed(rep: dict, trust: dict) -> bool:
     for doc in rep.get("signoffs") or []:
         try:
-            pred = json.loads(base64.b64decode(doc["dsseEnvelope"]["payload"]))["predicate"]
-        except (KeyError, TypeError, ValueError):
+            if check_signoff(doc, rep, trust)["kind"] == "human":
+                return True
+        except ReviewError:
             continue
-        if pred.get("approver", {}).get("kind") == "human":
-            return True
     return False
 
 
 def waiting(d: str) -> list[dict]:
     """Reports that still need a person: everything in the queue, and policy-sealed reports without an opinion."""
-    return _reports(_p(d, "queue")) + [r for r in _reports(_p(d, "approved")) if not _human_signed(r)]
+    trust = load_trust(_p(d, "trust.json"))
+    return _reports(_p(d, "queue")) + [r for r in _reports(_p(d, "approved")) if not _human_signed(r, trust)]
 
 
 def _signed_time(rep: dict) -> str:
@@ -547,7 +551,7 @@ def active_policies(d: str, trust: dict, at: str) -> list[tuple[dict, dict]]:
             p = open_policy(doc, trust)
         except ReviewError:
             continue
-        if p["not_before"] <= at < p["expires"] and not (p["policy_id"] in revoked and revoked[p["policy_id"]] <= at):
+        if p["not_before"] <= at < p["expires"] and p["policy_id"] not in revoked:
             out.append((doc, p))
     return out
 
@@ -736,6 +740,24 @@ def log_head(log_path: str, date: str) -> str:
     raise ReviewError("E_SAMPLE_SEED", f"the proof log has no block for {date}")
 
 
+def week_end(period: str) -> str:
+    y, w = period.split("-W")
+    return dt.date.fromisocalendar(int(y), int(w), 7).isoformat()
+
+
+def check_seed(period: str, date: str, log_path: str | None = None) -> None:
+    """The seed is the first proof-log block dated after the week closes, so nobody can pick a friendly head."""
+    end = week_end(period)
+    if not date > end:
+        raise ReviewError("E_SAMPLE_SEED", f"seed date {date} is not after week {period} closes ({end})")
+    if log_path:
+        with open(log_path, "rb") as fh:
+            dates = sorted(json.loads(ln)["date"] for ln in fh.read().split(b"\n") if ln.strip())
+        first = next((x for x in dates if x > end), None)
+        if date != first:
+            raise ReviewError("E_SAMPLE_SEED", f"seed must be the first proof-log block after {end} ({first}), not {date}")
+
+
 def select_sample(head: str, population: list[str], size: int) -> list[str]:
     """Same rule as AEB SPEC 18: the `size` ids with the lowest SHA-256(head "\\n" id)."""
     return sorted(population, key=lambda b: hashlib.sha256(f"{head}\n{b}".encode()).hexdigest())[:size]
@@ -756,6 +778,7 @@ def policy_sealed(d: str, trust: dict, period: str) -> list[str]:
 
 
 def draw_sample(d: str, trust: dict, period: str, log_path: str, date: str, size: int = 3) -> dict:
+    check_seed(period, date, log_path)
     head = log_head(log_path, date)
     pop = policy_sealed(d, trust, period)
     return {"period": period, "seed": {"log": "studios proof log", "date": date, "head": head},
@@ -775,7 +798,7 @@ def sign_sample(d: str, draft: dict, results: dict[str, tuple[str, str]], signer
     return doc
 
 
-def verify_sample(doc: dict, trust: dict, log_path: str | None = None) -> dict:
+def verify_sample(doc: dict, trust: dict, log_path: str | None = None, review_dir: str | None = None) -> dict:
     out = {"valid": False, "errors": [], "reviewer": None}
     try:
         p, r, hint = open_statement(doc, "sample-review", trust)
@@ -789,9 +812,12 @@ def verify_sample(doc: dict, trust: dict, log_path: str | None = None) -> dict:
             raise ReviewError("E_SAMPLE", "the sample is not the one the seed picks from the population")
         if sorted(x["bundle_id"] for x in p["results"]) != sorted(p["sample"]):
             raise ReviewError("E_SAMPLE", "results do not cover exactly the sample")
+        check_seed(p["period"], p["seed"]["date"], log_path)
+        if review_dir and p["population"] != policy_sealed(review_dir, trust, p["period"]):
+            raise ReviewError("E_SAMPLE", "the population is not every policy-sealed report of the week")
         if log_path and log_head(log_path, p["seed"]["date"]) != p["seed"]["head"]:
             raise ReviewError("E_SAMPLE_SEED", f"seed is not the proof log's head for {p['seed']['date']}")
-        out.update(valid=True, reviewer=r["name"], seed_checked=bool(log_path),
+        out.update(valid=True, reviewer=r["name"], seed_checked=bool(log_path), population_checked=bool(review_dir),
                    issues=[x for x in p["results"] if x["outcome"] == "issue"])
     except ReviewError as exc:
         out["errors"].append({"code": exc.code, "detail": str(exc).split(": ", 1)[1]})

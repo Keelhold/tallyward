@@ -309,7 +309,7 @@ def cmd_review(a) -> int:
                 print(f"signed sample review {os.path.join(d, 'samples', a.period + '.json')}")
         elif a.review_cmd == "verify":
             if a.sample:
-                r = rv.verify_sample(rv._read(a.report), trust, a.log)
+                r = rv.verify_sample(rv._read(a.report), trust, a.log, d)
                 print(f"{a.report}: {'VALID' if r['valid'] else 'INVALID'}"
                       + (f"  sample of {len(r['sample'])} for {r['period']} reviewed by {r['reviewer']}" if r["valid"] else ""))
                 for e in r["errors"]:
