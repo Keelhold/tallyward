@@ -2,7 +2,7 @@
 
 Prepared for a customer security review. Every figure carries a seal that names the file in the signed scan it was read from and that file's SHA-256, so you can recount it and verify the bundle yourself; anything without a seal is wording, or a claim marked as such.
 
-Organisation: acme-demo ●`3a062ae7`. Data as of 2026-12-10 ●`3a062ae7`. Bundle kel-da03dab83fcaf437019eec3b5dc2f060 ●`ee374d76`, issued 2026-12-10T19:04:04Z ●`ee374d76`.
+Organization: acme-demo ●`3a062ae7`. Data as of 2026-12-10 ●`3a062ae7`. Bundle kel-da03dab83fcaf437019eec3b5dc2f060 ●`ee374d76`, issued 2026-12-10T19:04:04Z ●`ee374d76`.
 
 > **Checked only against keys shipped in the scan folder, not independent proof. Get the company's public keys separately and run the verifier with them.**
 
@@ -159,7 +159,7 @@ Every seal in this deck, the file it was read from, and the full SHA-256 of each
 
 | Seal | Fact | Value | Source | Where | Source SHA-256 |
 |---|---|---|---|---|---|
-| F01 | Organisation | acme-demo | `aibom.json` | org | `3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3` |
+| F01 | Organization | acme-demo | `aibom.json` | org | `3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3` |
 | F02 | Data as of | 2026-12-10 | `aibom.json` | as\_of | `3a062ae76d71b07b7963c132df6d6edd3ee3ad20ea5db3eea23458fd3ff693a3` |
 | F03 | Bundle id | kel-da03dab83fcaf437019eec3b5dc2f060 | `bundles/kel-da03dab83fcaf437019eec3b5dc2f060.kel.json` | statement.bundle\_id | `ee374d76d2dc34f90baf93c4c529100a4dbed60ed93c8a76ffc3d7e5edce5c7a` |
 | F04 | Bundle issued | 2026-12-10T19:04:04Z | `bundles/kel-da03dab83fcaf437019eec3b5dc2f060.kel.json` | statement.issued\_at | `ee374d76d2dc34f90baf93c4c529100a4dbed60ed93c8a76ffc3d7e5edce5c7a` |

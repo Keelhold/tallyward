@@ -18,7 +18,7 @@ is read once: the bytes that are hashed are the bytes that are parsed and shown.
 against the signed records and never sealed. A value that is missing from its
 source shows as "absent" and carries no seal.
 
-Tamper behaviour: the deck refuses to build (DeckError, nothing written) when
+Tamper behavior: the deck refuses to build (DeckError, nothing written) when
 the scan is unsigned, the bundle file is not `bundles/kel-<32 hex>.kel.json`
 inside the scan folder or does not match its own bundle id, the bundle does not
 verify against the trust keys, an evidence file is missing or altered,
@@ -155,7 +155,7 @@ AUDIENCES = {
         "inventory": ("AI systems in use", "Counted from the AI bill of materials the scan wrote (aibom.json)."),
         "owners": ("Who is accountable for each agent", _GENERAL["owners"][1]),
         "fixes": ("Recommended fixes", _GENERAL["fixes"][1]),
-        "claims": ("Organisation statements", "Statements the organisation makes on its own word. They carry no "
+        "claims": ("Organization statements", "Statements the organization makes on its own word. They carry no "
                    "seal and change no figure in this deck."),
     },
 }
@@ -500,7 +500,7 @@ def _build(scan_dir: str, *, trust_path, at, audience, claims, title) -> dict:
     platforms = sorted({a["platform"] for a in assets if a.get("platform")})
     by_id = {a["id"]: a for a in assets}
 
-    cover = {"org": seal("Organisation", bom.get("org"), A, "org"),
+    cover = {"org": seal("Organization", bom.get("org"), A, "org"),
              "as_of": seal("Data as of", bom.get("as_of"), A, "as_of"),
              "bundle_id": seal("Bundle id", st["bundle_id"], B, "statement.bundle_id"),
              "issued": seal("Bundle issued", st["issued_at"], B, "statement.issued_at")}
@@ -789,7 +789,7 @@ def _slide_body(deck: dict, sid: str) -> str:
     d = deck["data"]
     if sid == "cover":
         c = d["cover"]
-        return (f'<p>{_e("Organisation")}: <b>{_sm(c["org"])}</b> &middot; data as of {_sm(c["as_of"])} &middot; '
+        return (f'<p>{_e("Organization")}: <b>{_sm(c["org"])}</b> &middot; data as of {_sm(c["as_of"])} &middot; '
                 f'bundle {_sm(c["bundle_id"])}, issued {_sm(c["issued"])}</p>'
                 + _warn_html(deck)
                 + '<p class="legend"><b>●</b> sealed: names the scan file the value was read from and its SHA-256 '
@@ -986,7 +986,7 @@ def to_markdown(deck: dict) -> str:
         L += [f"{'#' if sid == 'cover' else '##'} {heading}", "", _m(sl["lead"]), ""]
         if sid == "cover":
             c = d["cover"]
-            L += [f"Organisation: {_ms(c['org'])}. Data as of {_ms(c['as_of'])}. Bundle {_ms(c['bundle_id'])}, "
+            L += [f"Organization: {_ms(c['org'])}. Data as of {_ms(c['as_of'])}. Bundle {_ms(c['bundle_id'])}, "
                   f"issued {_ms(c['issued'])}.", ""] + warn
             L += [f"● sealed (short SHA-256 of the source file beside the mark; the seal index names the path of "
                   f"the value in that file). This file is not signed: a seal is proof only once you recount the "

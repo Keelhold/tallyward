@@ -3,8 +3,8 @@
 # Proof deck
 
 `tallyward deck` turns a signed `tallyward scan` folder into a slide deck for a customer's security review, where
-every figure on a slide carries a seal that points at the signed evidence. It is sold with the
-[readiness report](../examples/readiness-report/) and reads the same scan folder.
+every figure on a slide carries a seal that points at the signed evidence. It reads the same scan folder as the
+[readiness report](../examples/readiness-report/).
 
 The deck file itself is not signed. A seal names the scan file a figure was read from, the path of the value inside
 that file and the file's SHA-256, so a reviewer can recount the figure and run the verifier on the signed KEL bundle
@@ -50,7 +50,7 @@ the offline verify command.
   figure.
 - `--title` is shown with a ring as "title chosen by the presenter". Because it is not sealed, a title with digits
   or with certification words (certified, compliant, SOC, ISO, audited, guaranteed) is refused. Without `--title` the
-  heading is "Proof deck:" and the sealed organisation name.
+  heading is "Proof deck:" and the sealed organization name.
 - Headings and the fix guidance are wording, not facts. Rule thresholds in that wording ("ninety days or more",
   "ten minutes") describe Tallyward's rules and the check, not company figures, and are spelled out in words.
 

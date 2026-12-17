@@ -715,7 +715,7 @@ class DeckTest(unittest.TestCase):
         for text in (h, md):
             self.assertIn("not an audit opinion", text)
             self.assertNotRegex(text.lower(), r"auditor[- ]accepted|certified|compliant with")
-        # the default title shows the organisation as a sealed value, not as free text
+        # the default title shows the organization as a sealed value, not as free text
         default = re.search(r"<h1>.*?</h1>", self.html, re.S).group(0)
         self.assertIn('class="sv"', default)
         self.assertNotIn(deck.TITLE_RING_WORDS, default)
@@ -792,11 +792,11 @@ class DeckTest(unittest.TestCase):
         _resign(d, self.keys, {"aibom.json": bom, "graph.json": graph})
         dk = deck.build(d, trust_path=self.trust)
         labels = {s["label"] for s in dk["seals"]}
-        self.assertNotIn("Organisation", labels)
+        self.assertNotIn("Organization", labels)
         self.assertNotIn("Data as of", labels)
         self.assertTrue(dk["data"]["cover"]["org"]["absent"])
         self.assertEqual(dk["title"], "Proof deck")
-        self.assertNotIn("unknown organisation", deck.to_html(dk))
+        self.assertNotIn("unknown organization", deck.to_html(dk))
         self.assertNotIn(">None<", deck.to_html(dk))
         self.assertTrue(any(row[3].get("absent") for row in dk["data"]["risks"]["rows"]))
         f = dk["data"]["findings"]
