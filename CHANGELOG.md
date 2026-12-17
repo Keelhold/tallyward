@@ -10,6 +10,7 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 ## [Unreleased]
 
 - `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward seal-check <scan-dir> <report> <countersignature> --key <office-key.json>`: checks a countersignature from a signing office: that it was signed by the key you hold, for the organisation the inventory names, and for this exact inventory and report. Fetch the office's public key yourself from its published address; the address written inside the countersignature is not used. A countersignature made from a test payment is reported as a test.
 - `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
 
 ## [0.3.0] - 2026-12-13

@@ -248,6 +248,21 @@ def cmd_readiness_check(a) -> int:
     return 0
 
 
+def cmd_seal_check(a) -> int:
+    from . import seal
+    from ..kel import core as kel
+    try:
+        s, bad = seal.check(a.scan_dir, a.report, a.countersignature, a.key)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, kel.KELError) as exc:
+        return _err(str(exc))
+    if bad:
+        print("countersignature does NOT hold: " + "; ".join(bad))
+        return 1
+    print(ascii(f"countersigned by {s.get('office')} for {s.get('issued_to')} on {s.get('on')}, ref {s.get('ref')}")[1:-1]
+          + (" (TEST payment: not a real countersignature)" if s.get("test") else ""))
+    return 0
+
+
 def add_parsers(sub) -> None:
     s = sub.add_parser("scan", help="free offline scan of exported platform configs: AI-BOM, ghost agents, evidence")
     s.add_argument("paths", nargs="+", help="tallyward-export JSON files or folders of them")
@@ -358,6 +373,14 @@ def add_parsers(sub) -> None:
     rc.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: also verify the bundle signature")
     rc.add_argument("--title", help="the --title the report was made with")
     rc.set_defaults(func=cmd_readiness_check)
+
+    sc = sub.add_parser("seal-check", help="check a countersignature against the scan folder, the report and "
+                                           "your own copy of the signing office's public key")
+    sc.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    sc.add_argument("report", help="the report that was countersigned")
+    sc.add_argument("countersignature", help="the countersignature file")
+    sc.add_argument("--key", required=True, help="the office's public key file, fetched by you from its published address")
+    sc.set_defaults(func=cmd_seal_check)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
     d.add_argument("--out", default="tallyward-demo-10x-out")
