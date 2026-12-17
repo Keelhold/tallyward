@@ -143,6 +143,145 @@ class ReadinessTest(unittest.TestCase):
         with open(out, encoding="utf-8") as fh:
             self.assertIn("FAILED", fh.read())
 
+    def test_check_passes_on_true_report_and_names_a_changed_figure(self):
+        out = os.path.join(self.tmp, "chk")
+        paths = {k: os.path.join(out, "r." + k) for k in ("html", "md", "json")}
+        readiness.write(self.unsigned, paths["html"], paths["md"], paths["json"])
+        for p in paths.values():
+            self.assertEqual(readiness.check(self.unsigned, p), [], p)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["readiness-check", self.unsigned, paths["json"]]), 0)
+        rep = json.load(open(paths["json"], encoding="utf-8"))
+        rep["summary"]["ghost_agents"] += 1          # one figure edited by hand
+        json.dump(rep, open(paths["json"], "w", encoding="utf-8"))
+        self.assertEqual(readiness.check(self.unsigned, paths["json"]), ["summary"])
+        text = open(paths["md"], encoding="utf-8").read()
+        open(paths["md"], "w", encoding="utf-8").write(text.replace("critical", "low", 1))
+        self.assertTrue(readiness.check(self.unsigned, paths["md"]))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(cli.main(["readiness-check", self.unsigned, paths["json"]]), 1)
+        self.assertIn("NOT match", buf.getvalue())
+
+    def test_check_fails_when_the_scan_changed_after_the_report(self):
+        d = os.path.join(self.tmp, "moved")
+        shutil.copytree(self.unsigned, d)
+        j = os.path.join(d, "r.json")
+        readiness.write(d, out_json=j)
+        ctl = json.load(open(os.path.join(d, "controls.json"), encoding="utf-8"))
+        ctl["results"].pop()
+        json.dump(ctl, open(os.path.join(d, "controls.json"), "w", encoding="utf-8"))
+        self.assertTrue(readiness.check(d, j))
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_check_with_trust_verifies_the_signature(self):
+        j = os.path.join(self.tmp, "signed.json")
+        readiness.write(self.signed, out_json=j, trust_path=self.trust)
+        self.assertEqual(readiness.check(self.signed, j, trust_path=self.trust), [])
+        self.assertEqual(readiness.check(self.signed, j), [])     # made with --trust, checked without
+        plain = os.path.join(self.tmp, "plain")
+        os.makedirs(plain, exist_ok=True)
+        paths = [os.path.join(plain, "r." + k) for k in ("html", "md", "json")]
+        readiness.write(self.signed, *paths)                      # made without --trust, checked with: the reader's flow
+        for p in paths:
+            self.assertEqual(readiness.check(self.signed, p, trust_path=self.trust), [], p)
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(cli.main(["readiness-check", self.signed, paths[0], "--trust", self.trust]), 0)
+        self.assertIn("signature verified", buf.getvalue())
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_check_names_a_broken_signature_and_ignores_the_reports_own_claim(self):
+        d = os.path.join(self.tmp, "forged")
+        shutil.copytree(self.signed, d)
+        j, h = os.path.join(d, "r.json"), os.path.join(d, "r.html")
+        bdir = os.path.join(d, "bundles")
+        b = os.path.join(bdir, next(n for n in os.listdir(bdir) if n.endswith(".kel.json")))
+        raw = open(b, "rb").read()
+        if b"\n" in raw:                                          # a bundle checked out with Windows line endings
+            open(b, "wb").write(raw.replace(b"\n", b"\r\n"))
+            readiness.write(d, h)
+            self.assertEqual(readiness.check(d, h), [])
+            open(b, "wb").write(raw)
+        readiness.write(d, h, out_json=j, trust_path=self.trust)
+        self.assertEqual(readiness.check(d, j, trust_path=self.trust), [])
+        edir = os.path.join(d, "evidence")
+        f = os.path.join(edir, sorted(os.listdir(edir))[0])
+        open(f, "ab").write(b" ")                                 # the evidence no longer is what was signed
+        for p in (j, h):
+            bad = readiness.check(d, p, trust_path=self.trust)
+            self.assertEqual(len(bad), 1, bad)
+            self.assertTrue(bad[0].startswith("evidence signature ("), bad)
+            self.assertEqual(readiness.check(d, p), [], "without --trust the signature is not tested")
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(cli.main(["readiness-check", d, j]), 0)
+        self.assertIn("NOT checked", buf.getvalue())
+
+    def test_check_catches_title_html_edits_and_number_types_and_refuses_other_versions(self):
+        out = os.path.join(self.tmp, "strict")
+        h, j = os.path.join(out, "r.html"), os.path.join(out, "r.json")
+        readiness.write(self.unsigned, h, out_json=j)
+        text = open(h, encoding="utf-8").read()
+        open(h, "w", encoding="utf-8", newline="").write(text.replace("\n", "\r\n"))
+        self.assertEqual(readiness.check(self.unsigned, h), [], "line endings alone are not a difference")
+        open(h, "w", encoding="utf-8").write(text.replace("</h1>", " (CERTIFIED)</h1>", 1))
+        self.assertTrue(readiness.check(self.unsigned, h))
+        rep = json.load(open(j, encoding="utf-8"))
+        for edit in ({"title": "CERTIFIED COMPLIANT"}, {"summary": {**rep["summary"], "signed": 0}}):
+            json.dump({**rep, **edit}, open(j, "w", encoding="utf-8"))
+            self.assertEqual([x.split(" ")[0] for x in readiness.check(self.unsigned, j)], list(edit))
+        json.dump({**rep, "generator": "tallyward 0.0.1"}, open(j, "w", encoding="utf-8"))
+        with self.assertRaises(readiness.ReportError):
+            readiness.check(self.unsigned, j)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["readiness-check", self.unsigned, j]), 2)
+        open(h, "w", encoding="utf-8").write(text.replace("Generated by tallyward ", "Generated by tallyward 0.0.1 x", 1))
+        with self.assertRaises(readiness.ReportError):
+            readiness.check(self.unsigned, h)
+        open(j, "wb").write(b"\xff\xfe{")
+        with self.assertRaises(readiness.ReportError):
+            readiness.check(self.unsigned, j)
+
+    def test_check_never_says_verified_for_an_unsigned_scan(self):
+        j = os.path.join(self.tmp, "unsigned.json")
+        readiness.write(self.unsigned, out_json=j)
+        self.assertEqual(readiness.check(self.unsigned, j), [])
+        if self.signed:
+            self.assertEqual(readiness.check(self.unsigned, j, trust_path=self.trust),
+                             ["evidence signature (the scan is not signed, so there is nothing to verify)"])
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                self.assertEqual(cli.main(["readiness-check", self.unsigned, j, "--trust", self.trust]), 1)
+            self.assertNotIn("signature verified", buf.getvalue())
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_a_report_made_while_the_signature_failed_still_matches_its_text(self):
+        d = os.path.join(self.tmp, "late")
+        shutil.copytree(self.signed, d)
+        edir = os.path.join(d, "evidence")
+        open(os.path.join(edir, sorted(os.listdir(edir))[0]), "ab").write(b" ")
+        paths = [os.path.join(d, "r." + k) for k in ("html", "md", "json")]
+        readiness.write(d, *paths, trust_path=self.trust)         # the report truthfully says FAILED
+        self.assertIn("FAILED: ", open(paths[1], encoding="utf-8").read())
+        for p in paths:
+            self.assertEqual(readiness.check(d, p), [], p)        # its figures are still the scan's
+            bad = readiness.check(d, p, trust_path=self.trust)    # and --trust still names the failure
+            self.assertEqual(len(bad), 1, bad)
+            self.assertTrue(bad[0].startswith("evidence signature ("), bad)
+        t = open(paths[1], encoding="utf-8").read()
+        open(paths[1], "w", encoding="utf-8", newline="\n").write(re.sub(r"FAILED: [^\n]*", "FAILED: nothing much", t))
+        self.assertEqual(len(readiness.check(d, paths[1], trust_path=self.trust)), 2)   # an edited failure line is caught
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_a_report_made_after_expiry_matches_in_every_form(self):
+        d = os.path.join(self.tmp, "expired")
+        os.makedirs(d, exist_ok=True)
+        r = readiness.build(self.signed, title="Audit FAILED: last year")
+        r["evidence"].update(verified=False, problems=["expired at 2027-03-10T00:00:00Z (verify with --at <time> & check)"])
+        for name, text in (("r.md", readiness.to_markdown(r)), ("r.html", readiness.to_html(r)),
+                           ("r.json", json.dumps(r, indent=2, sort_keys=True))):
+            p = os.path.join(d, name)
+            open(p, "w", encoding="utf-8", newline="\n").write(text)
+            self.assertEqual(readiness.check(self.signed, p, title="Audit FAILED: last year"), [], name)
+
     def test_cli_writes_html_md_json(self):
         out = os.path.join(self.tmp, "cli")
         buf = io.StringIO()

@@ -7,6 +7,11 @@ Versions follow semantic versioning; before 1.0 a minor version may change forma
 listed here. KEL format changes are also recorded in [tallyward/kel/SPEC.md](tallyward/kel/SPEC.md) section 7.
 Fields and formats are removed only after at least 6 months' notice here; security fixes may be faster.
 
+## [Unreleased]
+
+- `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
+
 ## [0.3.0] - 2026-12-13
 
 Flight recorder, browser gateway, live read-only connectors, KEL ISO/IEC 24970 profile, ML-DSA-65 mode, shell checkpoint.
