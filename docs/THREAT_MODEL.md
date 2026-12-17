@@ -96,8 +96,12 @@ handled; listed under "Open items").
 
 1. No KMS/HSM signer. Keys are files, and unencrypted is the default. Next step: a KMS `Signer` and encrypted
    keys by default.
-2. Truncation of the newest bundles and back-dated `issued_at` cannot be detected without an external
-   anchor. Next step: a local transparency log with signed tree heads (P1-4), then an external timestamp.
+2. KEL bundles outside the flight recorder have no default outside anchor, so truncation of the newest
+   bundles and a back-dated `issued_at` cannot be detected. The flight recorder time-stamps its checkpoints
+   with a public RFC 3161 authority by default ([FLIGHT_RECORDER.md](FLIGHT_RECORDER.md#outside-anchor)),
+   which stops a key holder from rewriting a recorded run later without it showing. It does not stop split
+   views: two histories time-stamped side by side. Next step: send checkpoints to the relying party or a
+   public log.
 3. Production signing-key fingerprints are not published, so readers have no out-of-band root yet.
 4. The hub's replay state has no integrity protection.
 5. Export field names are unverified against real tenants.

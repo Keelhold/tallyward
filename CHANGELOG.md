@@ -9,9 +9,23 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Added
+
 - `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
 - `tallyward seal-check <scan-dir> <report> <countersignature> --key <office-key.json>`: checks a countersignature from a signing office: that it was signed by the key you hold, for the organisation the inventory names, and for this exact inventory and report. Fetch the office's public key yourself from its published address; the address written inside the countersignature is not used. Exits 0 when every line holds, 1 when any does not (a countersignature from a test payment does not hold unless `--allow-test` is given), 2 for a file it cannot read.
 - `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
+
+### Changed
+
+- The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then
+  Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
+  `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the
+  option more than once.
+- `verify` checks each time-stamp token fully (imprint, CMS signature, a time-stamping certificate whose critical EKU
+  names timeStamping only, a chain of CA certificates to `tallyward/recorder/tsa-roots.pem` or `--tsa-ca`) and reports `anchored at <time> by <TSA>` or `not anchored:
+  history could have been rewritten by the key holder`. Reports gain `anchor` and `anchor_status`.
+- The README covers the recorder only; the AI governance features and the Governance Index moved to
+  [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
 
 ## [0.3.0] - 2026-12-13
 

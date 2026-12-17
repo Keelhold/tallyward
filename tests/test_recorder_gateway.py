@@ -71,7 +71,7 @@ class Gateway(unittest.TestCase):
         self.tmp = TempDir()
         self.path = os.path.join(self.tmp.__enter__(), "run")
         self.rec = Recorder.in_process(self.path, signers=kel.load_signers(keys(P)), producer=P, checkpoint_seconds=None,
-                                       actor="studio-browser", actor_type="ai_agent")
+                                       timestamper=None, actor="studio-browser", actor_type="ai_agent")
         self.site = _serve(_Site)
         self.gw = BrowserGateway(self.rec, policy=POLICY, host="127.0.0.1", port=0, allow_private=True).start()
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({"http": f"http://127.0.0.1:{self.gw.port}"}))
