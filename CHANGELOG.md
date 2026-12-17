@@ -91,6 +91,9 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   itself no longer scrolls sideways.
 - The README covers the recorder only; the AI governance features and the Governance Index moved to
   [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
+- The shell checkpoint reads a command's delete rules without its quotes, escapes and line continuations, so `r"m" -r -f /`
+  is denied. It also catches `find` with `-delete`, `-exec rm` and its variants, the long `rm --recursive --force` form, and
+  recursive deletes written in Python, Node and Ruby. Other rules still treat a quoted word as text.
 
 ## [0.3.0] - 2026-12-13
 
