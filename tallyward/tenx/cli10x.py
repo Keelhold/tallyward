@@ -227,8 +227,8 @@ def cmd_missing(a) -> int:
                     fh.write(text)
     except (OSError, ValueError, KeyError) as exc:
         return _err(str(exc))
-    for q in m["must_fix"] + m["must_confirm"]:
-        print(("FIX      " if q in m["must_fix"] else "CONFIRM  ") + q["ask"])
+    for q in m["must_fix"] + m["must_confirm"]:    # ascii(): a hostile export cannot break or forge console lines
+        print(("FIX      " if q in m["must_fix"] else "CONFIRM  ") + ascii(q["ask"])[1:-1])
     print(f"{len(m['given'])} inputs read, {len(m['must_fix'])} to fix, {len(m['must_confirm'])} to confirm")
     return 1 if m["must_fix"] else 0
 
@@ -238,12 +238,13 @@ def cmd_readiness_check(a) -> int:
     from ..kel import core as kel
     try:
         bad = readiness.check(a.scan_dir, a.report, trust_path=a.trust, title=a.title)
-    except (OSError, ValueError, KeyError, kel.KELError) as exc:
-        return _err(str(exc))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, kel.KELError) as exc:
+        return _err(f"{type(exc).__name__}: {exc}" if isinstance(exc, (KeyError, TypeError, AttributeError)) else str(exc))
     if bad:
         print("report does NOT match the scan: " + ", ".join(bad))
         return 1
-    print("report matches the scan" + ("" if a.trust else " (signature not checked: no --trust)"))
+    print("report matches the scan" + ("; signature verified" if a.trust else
+                                      "; signature NOT checked, and any 'verified' line in the report is untested: pass --trust"))
     return 0
 
 

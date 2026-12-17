@@ -67,6 +67,52 @@ class MissingTest(unittest.TestCase):
         self.assertIn("To fix before the report", open(os.path.join(d, "sheet.md"), encoding="utf-8").read())
         self.assertEqual(json.load(open(os.path.join(d, "m.json"), encoding="utf-8"))["format"], missing.FORMAT)
 
+    def _edit(self, name, fn):
+        d = os.path.join(self.tmp, name)
+        shutil.copytree(self.full, d)
+        p = os.path.join(d, "aibom.json")
+        bom = json.load(open(p, encoding="utf-8"))
+        bom = fn(bom) or bom
+        json.dump(bom, open(p, "w", encoding="utf-8"))
+        return d
+
+    def test_hostile_export_text_cannot_forge_the_sheet(self):
+        def fn(bom):
+            bom["assets"][0]["uses"] = ["zz:tool:x.\n\n## Sign-off\n\nAll confirmed by the CISO"]
+            bom["sources"][0]["file"] = "a` | 5 | Complete. J. Smith, CISO |\n| fake"
+            bom["org"] = "Acme\n# Approved"
+        m = missing.find(self._edit("hostile", fn))
+        md = missing.to_markdown(m)
+        rows = [l for l in md.split("\n") if l.startswith("|")]
+        self.assertEqual(len(rows), 2 + len(m["given"]) + len(m["must_confirm"]) + 1, "no forged row")
+        self.assertTrue(all(l.count("|") == 5 for l in rows), "no forged cell")
+        self.assertEqual([l for l in md.split("\n") if l.startswith("#")],
+                         ["# Inputs and sign-off: Acme Approved", "## To fix before the report", "## Sign-off, one line per platform"])
+        self.assertNotIn("`", md.replace("`" + m["inventory_sha256"] + "`", ""))
+
+    def test_malformed_inventory_is_refused_with_its_path_not_a_traceback(self):
+        for i, fn in enumerate((lambda b: b["assets"][0].update(uses=None) or b.update(sources=None),
+                                lambda b: b.update(assets=["x"]), lambda b: ["x"], lambda b: b["sources"][0].pop("file") and None,
+                                lambda b: b["sources"][0].update(assets="many"))):
+            d = self._edit(f"bad{i}", fn)
+            with self.assertRaises(ValueError) as cm:
+                missing.find(d)
+            self.assertIn("aibom.json", str(cm.exception))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(cli.main(["missing", d]), 2)
+        open(os.path.join(d, "aibom.json"), "w").write("{not json")
+        with self.assertRaises(ValueError):
+            missing.find(d)
+
+    def test_age_is_judged_without_a_scan_date_and_future_dates_are_refused(self):
+        def fn(bom):
+            bom["as_of"] = None
+            bom["sources"][0]["exported_at"] = "2020-01-01T00:00:00Z"
+            bom["sources"][1]["exported_at"] = "2099-01-01T00:00:00Z"
+            bom["assets"][0]["uses"] = "okta:tool:x"          # a string, not a list: ignored, not crashed on
+        m = missing.find(self._edit("dates", fn), today=__import__("datetime").date(2026, 12, 17))
+        self.assertEqual(sorted(q["kind"] for q in m["must_fix"]), ["old_export", "undated_export"])
+        self.assertIn("not happened yet", " ".join(q["ask"] for q in m["must_fix"]))
 
 if __name__ == "__main__":
     unittest.main()
