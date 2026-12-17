@@ -1150,7 +1150,8 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str, *, a
     if missing:
         return [f"blob signature is missing field(s): {', '.join(sorted(missing))}"]
     if extra:
-        return [f"blob signature has unknown field(s): {', '.join(sorted(ascii(x[:40]) if isinstance(x, str) else "(not text)" for x in extra))}"]
+        names = ", ".join(sorted(ascii(x[:40]) if isinstance(x, str) else "(not text)" for x in extra))
+        return [f"blob signature has unknown field(s): {names}"]
     version = sigdoc["kel_version"]
     if version not in SUPPORTED_VERSIONS:
         return ["unsupported kel_version in blob signature"]
