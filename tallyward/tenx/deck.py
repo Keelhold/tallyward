@@ -678,11 +678,12 @@ padding:5vh 6vw 2.5vh;border-bottom:1px solid var(--rule)}
 color:var(--faint);border-bottom:2px solid var(--ink);padding-bottom:7px;display:flex;justify-content:space-between}
 h1,h2{font-weight:600;letter-spacing:-.01em;margin:3vh 0 1vh}h1{font-size:44px;line-height:1.1}h2{font-size:34px}
 .lead{max-width:62em;color:#3a372f;margin:0 0 3vh}
-.body{flex:1}
+.body{flex:1;overflow-wrap:break-word}
 .figs{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:2vh 0}
 .fig{flex:1 1 160px;padding:14px 16px 12px;border-right:1px solid var(--rule)}.fig:last-child{border-right:0}
 .fig .big{display:block;font-size:52px;line-height:1;font-weight:600;font-variant-numeric:lining-nums tabular-nums}
 .fig .cap{display:block;font-size:13px;color:var(--faint);margin-top:6px;text-transform:lowercase}
+.scroll{overflow-x:auto}.scroll:focus-visible{outline:2px solid var(--claim);outline-offset:2px}.scroll table{min-width:680px}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:1vh 0}
 th{font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;
 text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px;color:var(--faint)}
@@ -717,7 +718,7 @@ margin-top:3vh;font:10px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--f
 .pn{display:flex;justify-content:flex-end;gap:6px;margin-top:2vh;font:11px/1 ui-monospace,Menlo,Consolas,monospace}
 .pn a{color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:3px 7px}
 @page{size:landscape;margin:0}
-@media print{html{background:none;scroll-snap-type:none}
+@media print{html{background:none;scroll-snap-type:none}.scroll{overflow:visible}
 .slide{min-height:100vh;height:auto;break-after:page;page-break-after:always;border:0;
 -webkit-print-color-adjust:exact;print-color-adjust:exact}
 .slide:last-child{break-after:auto;page-break-after:auto}.pn{display:none}
@@ -763,8 +764,10 @@ def _row_cells(cells: list[str]) -> str:
 
 
 def _table(head: list[str], rows: list[str]) -> str:
-    return ("<table><thead><tr>" + "".join(f"<th>{_e(h)}</th>" for h in head) + "</tr></thead><tbody>"
-            + "".join(rows) + "</tbody></table>")
+    label = _e("Table: " + ", ".join(head))      # on a phone the table scrolls in its own box, also by keyboard
+    return (f'<div class="scroll" role="region" tabindex="0" aria-label="{label}">'
+            "<table><thead><tr>" + "".join(f"<th>{_e(h)}</th>" for h in head) + "</tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table></div>")
 
 
 def _claim_html(c: dict) -> str:

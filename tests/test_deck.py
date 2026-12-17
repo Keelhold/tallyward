@@ -318,6 +318,13 @@ class DeckTest(unittest.TestCase):
         with self.assertRaises(deck.DeckError):
             deck.build(self.signed, trust_path=self.trust, audience="regulator")
 
+    def test_every_table_scrolls_in_its_own_box_on_a_phone(self):
+        h = self.html
+        self.assertIn(".scroll{overflow-x:auto}", h)
+        boxes = re.findall(r'<div class="scroll" role="region" tabindex="0" aria-label="[^"]+"><table>', h)
+        self.assertEqual(len(boxes), h.count("<table"))
+        self.assertGreater(len(boxes), 2)
+
     def test_html_is_self_contained(self):
         h = self.html
         self.assertNotRegex(h, r"(?i)<script|<link|<img|<iframe|<object|<embed|\bsrc=|@import|url\(")
