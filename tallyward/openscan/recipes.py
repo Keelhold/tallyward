@@ -79,6 +79,8 @@ def read_json_docs(path: str) -> list:
             doc, i = dec.raw_decode(text, i)
         except json.JSONDecodeError as exc:
             raise ValueError(f"{path}: not JSON output ({exc.msg} at char {exc.pos})") from exc
+        except RecursionError:
+            raise ValueError(f"{path}: JSON nested too deeply") from None
         out.append(doc)
     if not out:
         raise ValueError(f"{path}: empty file")

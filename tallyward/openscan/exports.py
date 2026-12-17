@@ -231,6 +231,8 @@ def load_export(path: str) -> dict:
             doc = json.load(fh)
         except json.JSONDecodeError as exc:
             raise ValueError(f"{path}: not JSON ({exc.msg})") from exc
+        except RecursionError:    # Python's own limit is the depth cap: no real export nests a thousand deep
+            raise ValueError(f"{path}: JSON nested too deeply to be an export") from None
     if not isinstance(doc, dict) or doc.get("format") != EXPORT_FORMAT:
         raise ValueError(f"{path}: not a {EXPORT_FORMAT} file")
     fv = doc.get("format_version")

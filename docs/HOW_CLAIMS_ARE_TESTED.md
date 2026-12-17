@@ -23,7 +23,7 @@ How Tallyward's correctness and safety claims are backed, and where an outside r
 
 ## Coverage
 
-CI runs the suite under `coverage` (line and branch) and fails below 85 %. Line coverage was 91 % when this page was written. The report is attached to each CI run as the `coverage` artifact and shown in the run summary.
+CI runs the suite under `coverage` (line and branch) and fails below the floor set in `.github/workflows/ci.yml` (`--fail-under=85`). This page states no current figure, because it would go stale: the report is attached to each CI run as the `coverage` artifact and shown in the run summary.
 
 ## Supply chain
 
@@ -34,7 +34,7 @@ CI runs the suite under `coverage` (line and branch) and fails below 85 %. Line 
 
 ## Checksums and signing
 
-Two paths, with different guarantees:
+Two paths, which protect different things:
 
 - **v0.1 report bundle** (`discover`, `prove`, `report`): Tallyward does not sign it. The bundle carries `SHA256SUMS` over every file in the output directory, including `manifest.json` with the hashes of cited source files. Signing that one file with cosign or your own PKI ([SIGNING.md](SIGNING.md)) covers the whole bundle; `sha256sum -c SHA256SUMS` checks it. The engagement approval digest makes edits after sign-off detectable; approver identity comes from signing the engagement file itself.
 - **KEL evidence** (`scan`, `tallyward-scan`, `hub`, `package`): Tallyward signs it. Each bundle has an Ed25519 and an ML-DSA-65 signature, links to the previous bundle by hash, and verifies offline with the Apache-2.0 verifier. Auditor packages also carry a KEL signature over `SHA256SUMS`. Key handling and its limits are in [THREAT_MODEL.md](THREAT_MODEL.md).

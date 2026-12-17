@@ -26,8 +26,13 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   a keys file whose `expires` was written with such digits loaded before and is refused now.
 - `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
   list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
+- The scanner's readers (`openscan/exports.py`, `recipes.py`, `repo.py`) answer JSON nested too deeply with a clear
+  error instead of `RecursionError`. `tests/test_scanner_hardening.py` swaps every field of every example export for
+  wrong-typed values and holds the inventory step to `ValueError`.
 
 ### Changed
+- Wording: two documents no longer state a coverage percentage without its date (they point at the CI setting
+  instead), "guarantees" is gone from the signing notes, and a probe's sample text carries no made-up figure.
 - `KEL_LIB_VERSION` changes whenever the bytes of `core.py` change; `tests/test_kel_blob_hardening.py` enforces it. The
   copies of `core.py` in tag v0.3.0 and on main were both labelled 0.2.1 while differing on the copyright line.
 

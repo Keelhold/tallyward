@@ -148,7 +148,7 @@ def _pkg_name(pkg: str) -> str:
 def mcp_servers(text: str, repo_name: str | None = None) -> list[dict]:
     try:
         doc = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):    # a file nested too deeply is not an MCP config
         return []
     if not isinstance(doc, dict):
         return []
@@ -716,7 +716,7 @@ def _cached(path: str) -> dict | None:
     try:
         with open(path, encoding="utf-8") as fh:
             r = json.load(fh)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return None
     ok = isinstance(r, dict) and r.get("analysis_version") == ANALYSIS_VERSION and isinstance(r.get("counts"), dict)
     return r if ok else None
