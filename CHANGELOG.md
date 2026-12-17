@@ -15,8 +15,8 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   its conclusion; one signature approves a whole batch (Merkle tree with an inclusion path per report). Review
   queue with risk flags and what changed since the last approved version (text and one HTML page). Delegation
   policy signed once by the owner (clients, routine classes, risk up to medium, expiry) under which the system
-  key seals routine reports; revocation is one signed record. Weekly random sample of policy-sealed reports
-  seeded by the studios proof-log head hash, with a signed sample review. Opinions typed or transcribed from a
+  key seals routine reports whose scan evidence verified; revocation is one signed record. Weekly random sample
+  of policy-sealed reports seeded by a proof-log head hash, with a signed sample review. Opinions typed or transcribed from a
   voice note (its SHA-256 is signed); the tool suggests an outline but never writes the opinion. Reviewer roles
   (owner, partner) with their own keys and signed conflict-of-interest declarations. Formats follow the AEB
   human sign-off and sample review profiles.

@@ -36,7 +36,7 @@ class ReviewTest(unittest.TestCase):
         scan.run(exports, cls.scan, key_dir=os.path.join(cls.tmp, "kel"))
         cls.signed_rep = readiness.build(cls.scan)
         cls.keys = {}
-        for h in ("sv", "partner", "system", "stranger"):
+        for h in ("dana", "partner", "system", "stranger"):
             p = os.path.join(cls.tmp, h + ".pem")
             rv.LocalEd25519Signer.generate(p)
             cls.keys[h] = p
@@ -50,18 +50,19 @@ class ReviewTest(unittest.TestCase):
         self.tp = os.path.join(self.d, "trust.json")
         t = rv.new_trust()
         self.s = {h: rv.LocalEd25519Signer.load(p, h) for h, p in self.keys.items()}
-        rv.enrol(t, "sv", self.s["sv"].public_pem(), "owner", name="S.V.", reviewer_id="reviewer:sv")
-        rv.enrol(t, "partner", self.s["partner"].public_pem(), "partner", name="P.R.", reviewer_id="reviewer:pr")
-        rv.enrol(t, "system", self.s["system"].public_pem(), "machine")
-        rv.declare(self.s["sv"], t, [], time=ts(-24))
+        rv.enroll(t, "dana", self.s["dana"].public_pem(), "owner", name="Dana Reyes", reviewer_id="reviewer:dana")
+        rv.enroll(t, "partner", self.s["partner"].public_pem(), "partner", name="P.R.", reviewer_id="reviewer:pr")
+        rv.enroll(t, "system", self.s["system"].public_pem(), "machine")
+        rv.declare(self.s["dana"], t, [], time=ts(-24))
         rv.declare(self.s["partner"], t, [{"client": "client-b", "relationship": "former employer"}], time=ts(-24))
         rv.save_trust(self.tp, t)
 
     def trust(self):
         return rv.load_trust(self.tp)
 
-    def routine(self, org, **over):
-        """A low-risk report for `org` (no evidence bundle, so its id comes from its body)."""
+    def routine(self, org, verified=True, **over):
+        """A low-risk report for `org`: its evidence is a stub marked verified at queue time (records left out),
+        or with verified=False no evidence at all, so its id comes from its body."""
         rep = copy.deepcopy(self.signed_rep)
         rep["evidence"] = None
         rep["risks"] = []
@@ -70,9 +71,12 @@ class ReviewTest(unittest.TestCase):
         rep["summary"].update(org=org, controls_failed=0, controls_failed_high=0, risks=0, risks_critical=0,
                               ghost_agents=0)
         rep.update(over)
+        if verified:
+            body = hashlib.sha256(rv.canon(rep)).hexdigest()[:32]
+            rep["evidence"] = dict(self.signed_rep["evidence"], raw="", verified=True, bundle_id="kel-" + body)
         return rep
 
-    def opinion(self, rid, by="sv", text="We checked the inventory against the exports; nothing is missing."):
+    def opinion(self, rid, by="dana", text="We checked the inventory against the exports; nothing is missing."):
         return rv.write_opinion(self.d, rid, self.trust(), by, text)
 
     def approved(self, rid):
@@ -101,21 +105,21 @@ class ReviewTest(unittest.TestCase):
         ids.append(rv.enqueue(self.d, self.scan))  # the real signed scan too
         for rid in ids:
             self.opinion(rid)
-        done, skipped = rv.sign_queue(self.d, self.s["sv"], time=ts())
+        done, skipped = rv.sign_queue(self.d, self.s["dana"], time=ts())
         self.assertEqual((sorted(done), skipped), (sorted(ids), {}))
         envs = {json.dumps(self.approved(r)["signoffs"][0]["dsseEnvelope"]) for r in ids}
         self.assertEqual(len(envs), 1)  # one signature for the whole batch
         for rid in ids:
             r = rv.verify_report(self.approved(rid), self.trust())
             self.assertTrue(r["valid"], r["errors"])
-            self.assertEqual((r["status"], r["signoffs"][0]["by"], r["signoffs"][0]["role"]), ("human", "S.V.", "owner"))
-            self.assertIn("signed off by S.V. (owner)", rv.signoff_line(r["signoffs"][0]))
+            self.assertEqual((r["status"], r["signoffs"][0]["by"], r["signoffs"][0]["role"]), ("human", "Dana Reyes", "owner"))
+            self.assertIn("signed off by Dana Reyes (owner)", rv.signoff_line(r["signoffs"][0]))
         self.assertEqual(os.listdir(os.path.join(self.d, "queue")), [])
 
     def test_any_change_after_signoff_breaks_it(self):
         rid = rv.enqueue(self.d, self.scan)
         self.opinion(rid)
-        rv.sign_queue(self.d, self.s["sv"], time=ts())
+        rv.sign_queue(self.d, self.s["dana"], time=ts())
         rep = self.approved(rid)
         self.assertEqual(self.codes(rep), [])
         bad = copy.deepcopy(rep)
@@ -131,7 +135,7 @@ class ReviewTest(unittest.TestCase):
         ids = [rv.enqueue_report(self.d, self.routine(f"client-{c}")) for c in "ac"]
         for rid in ids:
             self.opinion(rid)
-        rv.sign_queue(self.d, self.s["sv"], time=ts())
+        rv.sign_queue(self.d, self.s["dana"], time=ts())
         rep = self.approved(ids[0])
         other = self.approved(ids[1])["signoffs"][0]
         rep["signoffs"][0] = dict(rep["signoffs"][0], index=other["index"], path=other["path"])
@@ -151,34 +155,34 @@ class ReviewTest(unittest.TestCase):
         rep = self.routine("client-a")
         op = rv._read(os.path.join(self.d, "opinions", rid + ".json"))
         rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["system"],
-                                        {"id": "reviewer:sv", "kind": "human"}, ts())
+                                        {"id": "reviewer:dana", "kind": "human"}, ts())
         self.assertEqual(self.codes(rep), ["E_SIGNOFF_MACHINE"])
 
     def test_untrusted_or_wrong_reviewer_key_fails(self):
         rep = self.routine("client-a")
-        op = {"text": "x", "written_by": {"id": "reviewer:sv", "kind": "human"}, "method": "typed"}
+        op = {"text": "x", "written_by": {"id": "reviewer:dana", "kind": "human"}, "method": "typed"}
         rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["stranger"],
-                                        {"id": "reviewer:sv", "kind": "human"}, ts())
+                                        {"id": "reviewer:dana", "kind": "human"}, ts())
         self.assertEqual(self.codes(rep), ["E_SIGNOFF_KEY"])
         rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["partner"],
-                                        {"id": "reviewer:sv", "kind": "human"}, ts())  # partner's key, owner named
+                                        {"id": "reviewer:dana", "kind": "human"}, ts())  # partner's key, owner named
         self.assertEqual(self.codes(rep), ["E_SIGNOFF_KEY"])
 
-    def test_enrol_rules(self):
+    def test_enroll_rules(self):
         t = self.trust()
         with self.assertRaises(rv.ReviewError):
-            rv.enrol(t, "sv", self.s["sv"].public_pem(), "owner", name="x", reviewer_id="y")  # hint taken
+            rv.enroll(t, "dana", self.s["dana"].public_pem(), "owner", name="x", reviewer_id="y")  # hint taken
         with self.assertRaises(rv.ReviewError):
-            rv.enrol(t, "new", self.s["sv"].public_pem(), "auditor", name="x", reviewer_id="y")
+            rv.enroll(t, "new", self.s["dana"].public_pem(), "auditor", name="x", reviewer_id="y")
         with self.assertRaises(rv.ReviewError):
-            rv.enrol(t, "new", self.s["sv"].public_pem(), "partner")  # no name or id
+            rv.enroll(t, "new", self.s["dana"].public_pem(), "partner")  # no name or id
 
     # ---------------------------------------------------------------- the opinion
     def test_opinion_is_required_and_signed_by_its_author(self):
         a = rv.enqueue_report(self.d, self.routine("client-a"))
         c = rv.enqueue_report(self.d, self.routine("client-c"))
         self.opinion(c, by="partner")
-        done, skipped = rv.sign_queue(self.d, self.s["sv"], time=ts())
+        done, skipped = rv.sign_queue(self.d, self.s["dana"], time=ts())
         self.assertEqual(done, [])
         self.assertIn("own words", skipped[a])
         self.assertIn("another reviewer", skipped[c])
@@ -186,11 +190,11 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(done, [c])
         self.assertEqual(rv.verify_report(self.approved(c), self.trust())["signoffs"][0]["by"], "P.R.")
         rep = self.routine("client-a")  # forged: a human sign-off with no opinion
-        rep["signoffs"] = rv.sign_batch([rv.item(rep)], self.s["sv"], {"id": "reviewer:sv", "kind": "human"}, ts())
+        rep["signoffs"] = rv.sign_batch([rv.item(rep)], self.s["dana"], {"id": "reviewer:dana", "kind": "human"}, ts())
         self.assertEqual(self.codes(rep), ["E_OPINION"])
         op = {"text": "x", "written_by": {"id": "reviewer:pr", "kind": "human"}, "method": "typed"}
-        rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["sv"],
-                                        {"id": "reviewer:sv", "kind": "human"}, ts())
+        rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["dana"],
+                                        {"id": "reviewer:dana", "kind": "human"}, ts())
         self.assertEqual(self.codes(rep), ["E_OPINION"])
 
     def test_voice_opinion_hash_is_signed(self):
@@ -198,21 +202,21 @@ class ReviewTest(unittest.TestCase):
         voice = os.path.join(self.d, "note.m4a")
         with open(voice, "wb") as fh:
             fh.write(b"fake audio bytes")
-        op = rv.write_opinion(self.d, rid, self.trust(), "sv", "Transcript: the owners list is complete.", voice=voice)
+        op = rv.write_opinion(self.d, rid, self.trust(), "dana", "Transcript: the owners list is complete.", voice=voice)
         sha = hashlib.sha256(b"fake audio bytes").hexdigest()
         self.assertEqual((op["method"], op["audio"]["sha256"]), ("voice-transcribed", sha))
-        self.assertEqual(op["label"], "transcribed from voice, reviewed by S.V.")
+        self.assertEqual(op["label"], "transcribed from voice, reviewed by Dana Reyes")
         self.assertTrue(os.path.exists(os.path.join(self.d, "audio", sha + ".m4a")))
-        rv.sign_queue(self.d, self.s["sv"], time=ts())
+        rv.sign_queue(self.d, self.s["dana"], time=ts())
         r = rv.verify_report(self.approved(rid), self.trust())
         self.assertEqual(r["signoffs"][0]["opinion"]["audio_sha256"], sha)
         md = readiness.to_markdown(self.approved(rid), r)
         self.assertIn("> Transcript: the owners list is complete.", md)
-        self.assertIn("transcribed from voice, reviewed by S.V.", md)
+        self.assertIn("transcribed from voice, reviewed by Dana Reyes", md)
         with self.assertRaises(rv.ReviewError):  # only a person writes the opinion
             rv.write_opinion(self.d, rid, self.trust(), "system", "Looks fine.")
         with self.assertRaises(rv.ReviewError):
-            rv.write_opinion(self.d, rid, self.trust(), "sv", "   ")
+            rv.write_opinion(self.d, rid, self.trust(), "dana", "   ")
 
     def test_outline_suggests_headings_never_text(self):
         rid = rv.enqueue(self.d, self.scan)
@@ -224,19 +228,35 @@ class ReviewTest(unittest.TestCase):
 
     # ---------------------------------------------------------------- delegation policy
     def policy(self, days=90, subjects=("client-a",), now=T0):
-        doc = rv.make_policy(self.s["sv"], self.trust(), delegate="system", subjects=list(subjects), days=days, now=now)
+        doc = rv.make_policy(self.s["dana"], self.trust(), delegate="system", subjects=list(subjects), days=days, now=now)
         pid = rv.open_policy(doc, self.trust())["policy_id"]
         rv._write(os.path.join(self.d, "policies", pid + ".json"), doc)
         return doc, pid
+
+    def test_policy_never_seals_unverified_evidence(self):
+        self.policy()
+        rid = rv.enqueue_report(self.d, self.routine("client-a", verified=False))
+        sealed, skipped = rv.seal_queue(self.d, self.s["system"], time=ts(1))
+        self.assertEqual(sealed, [])
+        self.assertIn("evidence was not verified", skipped[rid])
+        r = rv.verify_report(self.routine("client-a", verified=False), self.trust())
+        self.assertTrue(any("not verified" in w for w in r["warnings"]))
+
+    def test_report_ids_cannot_leave_the_review_folder(self):
+        rep = self.routine("client-a")
+        rep["evidence"]["bundle_id"] = "../../outside"
+        with self.assertRaisesRegex(rv.ReviewError, "not a report id"):
+            rv.enqueue_report(self.d, rep)
+        with self.assertRaisesRegex(rv.ReviewError, "not a report id"):
+            rv.write_opinion(self.d, "../x", self.trust(), "dana", "text")
+        self.assertFalse(os.path.exists(os.path.join(self.d, "..", "outside.json")))
 
     def test_policy_seals_only_routine_reports(self):
         _, pid = self.policy()
         ok = rv.enqueue_report(self.d, self.routine("client-a"))
         new_client = rv.enqueue_report(self.d, self.routine("client-z"))
         custom = rv.enqueue_report(self.d, self.routine("client-a", custom_scope="board pack"))
-        high = self.routine("client-a")
-        high["risks"] = [dict(self.signed_rep["risks"][0], severity="high")]
-        high = rv.enqueue_report(self.d, high)
+        high = rv.enqueue_report(self.d, self.routine("client-a", risks=[dict(self.signed_rep["risks"][0], severity="high")]))
         rows = {r["id"]: r for r in rv.queue_rows(self.d, self.trust(), ts(1))}
         self.assertEqual(rows[ok]["policy"], pid)
         self.assertIsNone(rows[high]["policy"])
@@ -249,11 +269,11 @@ class ReviewTest(unittest.TestCase):
         self.assertTrue(r["valid"], r["errors"])
         self.assertEqual(r["status"], "policy (opinion pending)")
         line = rv.signoff_line(r["signoffs"][0])
-        self.assertIn(f"sealed under policy {pid} (signed by S.V., expires {ts(days=90)}", line)
+        self.assertIn(f"sealed under policy {pid} (signed by Dana Reyes, expires {ts(days=90)}", line)
         rows = {r["id"]: r for r in rv.queue_rows(self.d, self.trust(), ts(2))}
         self.assertIn("sealed under policy, opinion pending", rows[ok]["flags"])  # the opinion still waits
         self.opinion(ok)
-        rv.sign_queue(self.d, self.s["sv"], [ok], time=ts(3))
+        rv.sign_queue(self.d, self.s["dana"], [ok], time=ts(3))
         r = rv.verify_report(self.approved(ok), self.trust())
         self.assertEqual((r["valid"], r["status"], len(r["signoffs"])), (True, "human", 2))
 
@@ -270,7 +290,7 @@ class ReviewTest(unittest.TestCase):
         before = self.routine("client-a")
         before["signoffs"] = [rv.policy_signoff(before, doc, self.s["system"], ts(1))]
         t = self.trust()
-        rv.revoke(self.s["sv"], t, pid, "client changed scope", time=ts(2))
+        rv.revoke(self.s["dana"], t, pid, "client changed scope", time=ts(2))
         rv.save_trust(self.tp, t)
         self.assertEqual(self.codes(before), ["E_POLICY_REVOKED"])  # revocation is absolute: sign-off times are signer-chosen
         after = self.routine("client-a")
@@ -308,7 +328,7 @@ class ReviewTest(unittest.TestCase):
         rid = rv.enqueue_report(self.d, self.routine("client-a"))
         rv.seal_queue(self.d, self.s["system"], time=ts(1))
         rep = self.approved(rid)
-        fake = {"scope": "bundle", "approver": {"id": "reviewer:sv", "kind": "human"}, "decision": "approved",
+        fake = {"scope": "bundle", "approver": {"id": "reviewer:dana", "kind": "human"}, "decision": "approved",
                 "time": ts(1), **rv.item(rep)}
         rep["signoffs"].append(rv.sign_statement("approval", fake, self.s["stranger"], "x", "0" * 64))
         rv._write(os.path.join(self.d, "approved", rid + ".json"), rep)
@@ -330,9 +350,9 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaises(rv.ReviewError):
             rv.make_policy(self.s["partner"], t, delegate="system", subjects=["client-a"])  # owner only
         with self.assertRaises(rv.ReviewError):
-            rv.make_policy(self.s["sv"], t, delegate="system", subjects=["client-a"], max_risk="high")
+            rv.make_policy(self.s["dana"], t, delegate="system", subjects=["client-a"], max_risk="high")
         with self.assertRaises(rv.ReviewError):
-            rv.make_policy(self.s["sv"], t, delegate="partner", subjects=["client-a"])  # delegate is a machine key
+            rv.make_policy(self.s["dana"], t, delegate="partner", subjects=["client-a"])  # delegate is a machine key
         doc, _ = self.policy()
         rep = self.routine("client-a")
         rep["signoffs"] = [rv.policy_signoff(rep, doc, self.s["stranger"], ts(1))]
@@ -356,30 +376,30 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(self.codes(rep), ["E_COI"])
         a = rv.enqueue_report(self.d, self.routine("client-a"))
         self.opinion(a)
-        rv.sign_queue(self.d, self.s["sv"], [a], time=ts())
+        rv.sign_queue(self.d, self.s["dana"], [a], time=ts())
         self.assertEqual(self.codes(self.approved(a)), [])
         t = self.trust()
         t["declarations"] = [x for x in t["declarations"] if json.loads(base64.b64decode(
-            x["dsseEnvelope"]["payload"]))["predicate"]["reviewer"]["id"] != "reviewer:sv"]
-        rv.declare(self.s["sv"], t, [], time=ts(1))  # declared only after signing: does not count
+            x["dsseEnvelope"]["payload"]))["predicate"]["reviewer"]["id"] != "reviewer:dana"]
+        rv.declare(self.s["dana"], t, [], time=ts(1))  # declared only after signing: does not count
         rv.save_trust(self.tp, t)
         self.assertEqual(self.codes(self.approved(a)), ["E_COI"])
         t["declarations"] = []
         rv.save_trust(self.tp, t)
         with self.assertRaises(rv.ReviewError) as cm:
-            rv.sign_queue(self.d, self.s["sv"], time=ts())
+            rv.sign_queue(self.d, self.s["dana"], time=ts())
         self.assertEqual(cm.exception.code, "E_COI")
         with self.assertRaises(rv.ReviewError):
-            rv.declare(self.s["sv"], t, [{"client": "client-b"}])  # what the relationship is must be said
+            rv.declare(self.s["dana"], t, [{"client": "client-b"}])  # what the relationship is must be said
 
     def test_backdating_cannot_dodge_a_declared_client(self):
         t = self.trust()
-        rv.declare(self.s["sv"], t, [{"client": "client-a", "relationship": "advisor"}], time=ts(5))
+        rv.declare(self.s["dana"], t, [{"client": "client-a", "relationship": "advisor"}], time=ts(5))
         rv.save_trust(self.tp, t)
         rep = self.routine("client-a")
-        op = {"text": "Looked fine.", "written_by": {"id": "reviewer:sv", "kind": "human"}, "method": "typed"}
-        rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["sv"],
-                                        {"id": "reviewer:sv", "kind": "human"}, ts(1))  # dated before the declaration
+        op = {"text": "Looked fine.", "written_by": {"id": "reviewer:dana", "kind": "human"}, "method": "typed"}
+        rep["signoffs"] = rv.sign_batch([rv.item(rep, opinion=op)], self.s["dana"],
+                                        {"id": "reviewer:dana", "kind": "human"}, ts(1))  # dated before the declaration
         self.assertEqual(self.codes(rep), ["E_COI"])
 
     # ---------------------------------------------------------------- queue page
@@ -387,7 +407,7 @@ class ReviewTest(unittest.TestCase):
         v1 = self.routine("client-a")
         rid = rv.enqueue_report(self.d, v1)
         self.opinion(rid)
-        rv.sign_queue(self.d, self.s["sv"], time=ts())
+        rv.sign_queue(self.d, self.s["dana"], time=ts())
         v2 = self.routine("client-a", as_of="next")
         v2["risks"] = [dict(self.signed_rep["risks"][0], severity="medium")]
         rid2 = rv.enqueue_report(self.d, v2)
@@ -428,13 +448,13 @@ class ReviewTest(unittest.TestCase):
                 rv.draw_sample(self.d, self.trust(), period, log, day, 2)
             self.assertEqual(cm.exception.code, "E_SAMPLE_SEED")
         results = {x: ("ok", "read in full") for x in draft["sample"]}
-        sdoc = rv.sign_sample(self.d, draft, results, self.s["sv"], ts(5))
+        sdoc = rv.sign_sample(self.d, draft, results, self.s["dana"], ts(5))
         r = rv.verify_sample(sdoc, self.trust(), log, self.d)
         self.assertTrue(r["valid"], r["errors"])
         self.assertTrue(r["population_checked"])
-        self.assertEqual(r["reviewer"], "S.V.")
+        self.assertEqual(r["reviewer"], "Dana Reyes")
         with self.assertRaises(rv.ReviewError):
-            rv.sign_sample(self.d, draft, {draft["population"][0]: ("ok", "")}, self.s["sv"])
+            rv.sign_sample(self.d, draft, {draft["population"][0]: ("ok", "")}, self.s["dana"])
         with self.assertRaises(rv.ReviewError):
             rv.sign_sample(self.d, draft, results, self.s["system"])
         p = dict(json.loads(base64.b64decode(sdoc["dsseEnvelope"]["payload"]))["predicate"])
@@ -442,17 +462,17 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(rv.verify_sample(machine, self.trust())["errors"][0]["code"], "E_SIGNOFF_MACHINE")
         chosen = [x for x in draft["population"] if x not in draft["sample"]][:2]
         picked = dict(p, sample=chosen, results=[{"bundle_id": x, "outcome": "ok"} for x in chosen])
-        bad = rv.sign_statement("sample-review", picked, self.s["sv"], "s", "0" * 64)
+        bad = rv.sign_statement("sample-review", picked, self.s["dana"], "s", "0" * 64)
         self.assertEqual(rv.verify_sample(bad, self.trust())["errors"][0]["code"], "E_SAMPLE")
         for day in ("2026-12-20", "2026-12-22"):
             moved = dict(p, seed=dict(p["seed"], date=day))
-            bad = rv.sign_statement("sample-review", moved, self.s["sv"], "s", "0" * 64)
+            bad = rv.sign_statement("sample-review", moved, self.s["dana"], "s", "0" * 64)
             self.assertEqual(rv.verify_sample(bad, self.trust(), log)["errors"][0]["code"], "E_SAMPLE_SEED")
         # a population with one sealed report left out still samples "correctly" from what it lists
         short = p["population"][1:]
         hidden = dict(p, population=short, sample=rv.select_sample(p["seed"]["head"], short, p["size"]))
         hidden["results"] = [{"bundle_id": x, "outcome": "ok", "note": ""} for x in hidden["sample"]]
-        bad = rv.sign_statement("sample-review", hidden, self.s["sv"], "s", "0" * 64)
+        bad = rv.sign_statement("sample-review", hidden, self.s["dana"], "s", "0" * 64)
         self.assertTrue(rv.verify_sample(bad, self.trust(), log)["valid"])
         self.assertEqual(rv.verify_sample(bad, self.trust(), log, self.d)["errors"][0]["code"], "E_SAMPLE")
 
@@ -480,29 +500,29 @@ class ReviewTest(unittest.TestCase):
     def test_cli_queue_sign_verify(self):
         d = self.d = tempfile.mkdtemp(dir=self.tmp)
         k = self.keys
-        self.assertEqual(self.run_cli("enrol", "--key", os.path.join(d, "sv.pem"), "--hint", "sv", "--role", "owner",
-                                      "--name", "S.V.", "--id", "reviewer:sv")[0], 0)
-        self.assertEqual(self.run_cli("enrol", "--key", k["system"], "--hint", "system", "--role", "machine")[0], 0)
-        self.assertEqual(self.run_cli("declare", "--key", os.path.join(d, "sv.pem"), "--hint", "sv")[0], 0)
+        self.assertEqual(self.run_cli("enroll", "--key", os.path.join(d, "dana.pem"), "--hint", "dana", "--role", "owner",
+                                      "--name", "Dana Reyes", "--id", "reviewer:dana")[0], 0)
+        self.assertEqual(self.run_cli("enroll", "--key", k["system"], "--hint", "system", "--role", "machine")[0], 0)
+        self.assertEqual(self.run_cli("declare", "--key", os.path.join(d, "dana.pem"), "--hint", "dana")[0], 0)
         code, out = self.run_cli("add", self.scan)
         rid = out.split()[-1]
         code, out = self.run_cli("queue", "--html", os.path.join(d, "q.html"))
         self.assertIn("critical risk", out)
         self.assertIn("new client", out)
-        code, out = self.run_cli("sign", "--key", os.path.join(d, "sv.pem"), "--hint", "sv")
+        code, out = self.run_cli("sign", "--key", os.path.join(d, "dana.pem"), "--hint", "dana")
         self.assertEqual(code, 1)
         self.assertIn("needs an opinion", out)
-        self.assertEqual(self.run_cli("opinion", rid, "--by", "sv", "--text", "Remove the three ghost agents.")[0], 0)
-        code, out = self.run_cli("sign", "--key", os.path.join(d, "sv.pem"), "--hint", "sv")
+        self.assertEqual(self.run_cli("opinion", rid, "--by", "dana", "--text", "Remove the three ghost agents.")[0], 0)
+        code, out = self.run_cli("sign", "--key", os.path.join(d, "dana.pem"), "--hint", "dana")
         self.assertEqual(code, 0, out)
         md = os.path.join(d, "r.md")
         code, out = self.run_cli("verify", rid, "--md", md)
         self.assertEqual(code, 0, out)
         self.assertIn("VALID  human", out)
-        self.assertIn("signed off by S.V. (owner)", out)
+        self.assertIn("signed off by Dana Reyes (owner)", out)
         with open(md) as fh:
             self.assertIn("> Remove the three ghost agents.", fh.read())
-        code, out = self.run_cli("policy", "--key", os.path.join(d, "sv.pem"), "--hint", "sv", "--delegate", "system",
+        code, out = self.run_cli("policy", "--key", os.path.join(d, "dana.pem"), "--hint", "dana", "--delegate", "system",
                                  "--subject", "acme-demo", "--days", "90")
         self.assertEqual(code, 0, out)
         code, out = self.run_cli("sample", "--period", "2026-W51")

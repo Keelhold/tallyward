@@ -222,6 +222,7 @@ def _review_report(d: str, ref: str):
     from . import review as rv
     if os.path.isfile(ref):
         return ref, rv._read(ref)
+    rv.check_id(ref)
     for f in ("approved", "queue"):
         p = os.path.join(d, f, ref + ".json")
         if os.path.isfile(p):
@@ -234,12 +235,12 @@ def cmd_review(a) -> int:
     from . import review as rv
     d, tp = a.dir, os.path.join(a.dir, "trust.json")
     try:
-        if a.review_cmd == "enrol":
+        if a.review_cmd in ("enroll", "enrol"):
             if not os.path.exists(a.key):
                 rv.LocalEd25519Signer.generate(a.key)
             pub = rv.LocalEd25519Signer.load(a.key, a.hint).public_pem()
             trust = rv.load_trust(tp) if os.path.exists(tp) else rv.new_trust()
-            rv.enrol(trust, a.hint, pub, a.role, name=a.name, reviewer_id=a.id)
+            rv.enroll(trust, a.hint, pub, a.role, name=a.name, reviewer_id=a.id)
             rv.save_trust(tp, trust)
             print(f"enrolled {a.hint} as {a.role} in {tp} (private key {a.key}: keep it to yourself)")
             return 0
@@ -309,6 +310,8 @@ def cmd_review(a) -> int:
                 print(f"signed sample review {os.path.join(d, 'samples', a.period + '.json')}")
         elif a.review_cmd == "verify":
             if a.sample:
+                if not a.log:
+                    return _err("verifying a sample needs --log: without the proof log the seed cannot be checked")
                 r = rv.verify_sample(rv._read(a.report), trust, a.log, d)
                 print(f"{a.report}: {'VALID' if r['valid'] else 'INVALID'}"
                       + (f"  sample of {len(r['sample'])} for {r['period']} reviewed by {r['reviewer']}" if r["valid"] else ""))
@@ -470,12 +473,12 @@ def add_parsers(sub) -> None:
         x.add_argument("--key", required=required, help="private key PEM (local Ed25519)")
         x.add_argument("--hint", required=required, help="the key's name in trust.json")
 
-    x = rs.add_parser("enrol", help="add a reviewer (owner, partner) or the system key to trust.json; makes the key "
+    x = rs.add_parser("enroll", aliases=["enrol"], help="add a reviewer (owner, partner) or the system key to trust.json; makes the key "
                                     "if the file does not exist")
     signer_args(x)
     x.add_argument("--role", required=True, choices=["owner", "partner", "machine"])
-    x.add_argument("--name", help="reviewer's display name, e.g. S.V.")
-    x.add_argument("--id", help="reviewer id, e.g. reviewer:sv")
+    x.add_argument("--name", help="reviewer's display name, e.g. Dana Reyes")
+    x.add_argument("--id", help="reviewer id, e.g. reviewer:dana")
     x = rs.add_parser("declare", help="sign your conflict-of-interest declaration (needed before you sign)")
     signer_args(x)
     x.add_argument("--client", action="append", default=[], metavar="CLIENT=RELATIONSHIP")
@@ -499,7 +502,7 @@ def add_parsers(sub) -> None:
     x = rs.add_parser("policy", help="owner: sign a delegation policy for routine reports")
     signer_args(x)
     x.add_argument("--delegate", required=True, help="hint of the system key that may seal under it")
-    x.add_argument("--subject", action="append", required=True, help="client (organisation) it covers; repeat")
+    x.add_argument("--subject", action="append", required=True, help="client (organization) it covers; repeat")
     x.add_argument("--days", type=int, default=90)
     x.add_argument("--max-risk", default="medium", choices=["none", "low", "medium"])
     x = rs.add_parser("seal", help="system: seal queued reports an active policy covers; the rest wait")
@@ -511,7 +514,7 @@ def add_parsers(sub) -> None:
     x = rs.add_parser("sample", help="draw this period's random sample from the proof log head, or sign its review")
     signer_args(x, required=False)
     x.add_argument("--period", required=True, help="ISO week, e.g. 2026-W51")
-    x.add_argument("--log", help="studios proof log (.studios/prooflog/log.jsonl)")
+    x.add_argument("--log", help="proof log, JSONL: one block per line with \"date\" and \"hash\"")
     x.add_argument("--date", help="day whose head hash seeds the sample, YYYY-MM-DD")
     x.add_argument("--size", type=int, default=3)
     x.add_argument("--result", action="append", metavar="ID=ok|issue[:note]", help="sign: one per sampled report")

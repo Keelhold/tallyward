@@ -2,8 +2,8 @@
 
 # Human review of readiness reports (`tallyward review`)
 
-Every readiness report carries a person's signed review and a short opinion in their own words, so a reader
-knows a human stands behind it. The evidence itself is never edited by hand: the scan's KEL bundle is signed by
+A readiness report is signed by a person, with a short opinion in their own words, or sealed under a policy the
+owner signed until a person reviews it, so a reader knows who stands behind it. The evidence itself is never edited by hand: the scan's KEL bundle is signed by
 the system key when it is produced, and a review only adds signatures on top.
 
 The formats follow the human sign-off and sample review profiles of the Agent Evidence Bundle spec
@@ -41,14 +41,14 @@ are replaced atomically. Nothing is deleted.
 ## Workflow
 
 ```
-tallyward review enrol   --key sv.pem --hint sv --role owner --name S.V. --id reviewer:sv
-tallyward review enrol   --key system.pem --hint system --role machine
-tallyward review declare --key sv.pem --hint sv [--client acme=former-employer ...]
-tallyward review add     <scan-dir> [--custom-scope "board pack"]
+tallyward review enroll  --key dana.pem --hint dana --role owner --name "Dana Reyes" --id reviewer:dana
+tallyward review enroll  --key system.pem --hint system --role machine
+tallyward review declare --key dana.pem --hint dana [--client acme=former-employer ...]
+tallyward review add     <scan-dir> --kel-trust kel-public-keys.json [--custom-scope "board pack"]
 tallyward review queue   [--html queue.html]          # one page: risk flags, what changed since last approved
 tallyward review outline <id>                          # headings and facts; never opinion text
-tallyward review opinion <id> --by sv --text "..."     # or --text-file transcript.txt --voice note.m4a
-tallyward review sign    --key sv.pem --hint sv [ids]  # one signature for the whole batch
+tallyward review opinion <id> --by dana --text "..."   # or --text-file transcript.txt --voice note.m4a
+tallyward review sign    --key dana.pem --hint dana [ids]  # one signature for the whole batch
 tallyward review verify  <id> [--html r.html --md r.md]
 ```
 
@@ -69,21 +69,23 @@ tallyward review verify  <id> [--html r.html --md r.md]
 - **Delegation policy, signed once.** The owner signs a policy (`tallyward review policy`): which clients, finding
   classes (routine readiness, not custom scope), risk up to medium at most, and an expiry (default 90 days),
   naming the system key that may seal under it. `tallyward review seal` seals queued reports it covers; the rest
-  stay in the queue with the reason (high or critical risk, new client, custom scope). The verifier shows
-  "sealed under policy P (signed by S.V., expires ...)". Policy-sealed reports still wait for a person's opinion
+  stay in the queue with the reason (high or critical risk, new client, custom scope, or scan evidence that was not
+  verified against KEL trust keys when it was queued with `--kel-trust`). The verifier shows
+  "sealed under policy P (signed by <owner>, expires ...)". Policy-sealed reports still wait for a person's opinion
   and appear in the queue as "opinion pending". Expired, revoked (`tallyward review revoke`, one signed record
   appended to `trust.json`) and out-of-scope use fail (`E_POLICY_EXPIRED`, `E_POLICY_REVOKED`,
   `E_POLICY_SCOPE`). Revocation is absolute: once a policy is revoked, every seal under it fails, including
   ones dated earlier, because a seal's time is chosen by the key that made it. Re-seal or review those reports.
   The verifier also recomputes the risk, classes, client and conclusion from the report and rejects a sign-off
   whose signed values differ.
-- **Verifiable random sampling.** `tallyward review sample --period 2026-W51 --log .studios/prooflog/log.jsonl
-  --date 2026-12-21` draws the week's sample of policy-sealed reports. The seed is the head hash of the first
-  proof-log block dated after the week closes (any other date fails with `E_SAMPLE_SEED`)
-  (studios `ops/prooflog.py`), so nobody can choose which reports are checked: the sample is the reports with the
-  lowest SHA-256(head, newline, report id). After reading them, the reviewer signs the sample review with
+- **Random sampling from a proof log.** `tallyward review sample --period 2026-W51 --log prooflog.jsonl
+  --date 2026-12-21` draws the week's sample of policy-sealed reports. The proof log is JSONL, one block per line,
+  each with a `date` and a `hash`. The seed is the head hash of the first block dated after the week closes (any
+  other date fails with `E_SAMPLE_SEED`), and the sample is the reports with the lowest SHA-256(head, newline,
+  report id), so the draw cannot be picked after the fact by whoever reviews it. See Limits for what this does not
+  stop. After reading them, the reviewer signs the sample review with
   `--result <id>=ok|issue:note` for each; `tallyward review verify --sample samples/2026-W51.json --log ...`
-  checks the signature, the draw and the seed, and rebuilds the population from the review folder to catch a
+  checks the signature, the draw and the seed (`--log` is required), and rebuilds the population from the review folder to catch a
   sealed report left out of it.
 
 ## Signers: local key now, passkey or hardware key later
@@ -107,4 +109,10 @@ None of that exists yet; sign-off files would gain those fields in a new format 
   system key that is not revoked could backdate a seal into its policy's window. Revoke a policy whenever its key
   is retired or exposed.
 - Without the review folder, a sample review proves only that the sample was drawn from the population it lists.
+- The sample is only as fair as the proof log. Whoever writes the log could try several heads before publishing
+  one, and whoever holds the system key could seal extra reports, dated inside the week, after seeing the head, to
+  push a report out of the sample. Use a log that is published or anchored outside the operator's control, and
+  read the sample with that in mind until the week's sealed ids are committed to the log before the seed block.
+- A policy seal relies on the report's record that its evidence verified when queued; it does not verify the KEL
+  bundle again. Run `tallyward kel verify` on the scan with keys obtained independently to check it yourself.
 - Revocations and declarations reach a verifier only through the `trust.json` it is given.

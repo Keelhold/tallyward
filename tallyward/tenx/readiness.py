@@ -227,7 +227,7 @@ def _review_lines(rep: dict, review: dict | None) -> list[tuple[str, str]]:
         return [("line", "Awaiting human review: nobody has signed this report yet.")]
     if review is None:
         return [("line", f"{len(rep['signoffs'])} sign-off(s) attached, not checked here. Check who signed: "
-                         "`tallyward review verify <report.json> --trust trust.json`.")]
+                         "`tallyward review verify <report.json> --dir <review folder>`.")]
     from .review import signoff_line
     out = [("line", signoff_line(e)) for e in review["signoffs"]]
     out += [("line", f"FAILED {x['code']}: {x['detail']}") for x in review["errors"]]

@@ -26,6 +26,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import shutil
 
 from ..kel import tlog
@@ -172,7 +173,7 @@ def save_trust(path: str, trust: dict) -> None:
     _write(path, trust)
 
 
-def enrol(trust: dict, hint: str, public_pem: str, role: str, *, name: str | None = None,
+def enroll(trust: dict, hint: str, public_pem: str, role: str, *, name: str | None = None,
           reviewer_id: str | None = None) -> None:
     """Add a reviewer key (role owner or partner) or a machine key (role machine). A hint names one key only."""
     if hint in trust["reviewers"] or hint in trust["keys"]:
@@ -241,9 +242,24 @@ def report_root(rep: dict) -> tuple[str, int]:
     return tlog.root_from_leaf_hashes(leaves).hex(), len(leaves)
 
 
+_ID = re.compile(r"(kel|rpt)-[0-9a-f]{32}")
+
+
+def check_id(rid) -> str:
+    """Report ids name files in the review folder, so only the two generated shapes are accepted."""
+    if not isinstance(rid, str) or not _ID.fullmatch(rid):
+        raise ReviewError("E_QUEUE", f"{str(rid)[:80]!r} is not a report id (kel- or rpt- and 32 hex digits)")
+    return rid
+
+
 def report_id(rep: dict) -> str:
     ev = rep.get("evidence")
-    return ev["bundle_id"] if ev else "rpt-" + hashlib.sha256(canon(_body(rep))).hexdigest()[:32]
+    return check_id(ev["bundle_id"] if ev else "rpt-" + hashlib.sha256(canon(_body(rep))).hexdigest()[:32])
+
+
+def evidence_verified(rep: dict) -> bool:
+    """The scan's KEL bundle verified when the report was built (`review add --kel-trust`)."""
+    return (rep.get("evidence") or {}).get("verified") is True
 
 
 def subject(rep: dict) -> str:
@@ -340,9 +356,12 @@ def open_policy(doc, trust: dict) -> dict:
     return dict(p, signed_by=owner["name"])
 
 
-def policy_problems(it: dict, p: dict, time: str, revoked: dict) -> list[tuple[str, str]]:
-    """Why policy `p` does not cover item `it` at `time` ([] = it does), as (code, reason)."""
+def policy_problems(it: dict, p: dict, time: str, revoked: dict, verified: bool) -> list[tuple[str, str]]:
+    """Why policy `p` does not cover item `it` at `time` ([] = it does), as (code, reason).
+    `verified`: the report's scan evidence verified against KEL trust keys when it was queued."""
     out = []
+    if not verified:
+        out.append(("E_POLICY_SCOPE", "the scan evidence was not verified (queue it with --kel-trust); a person reviews it"))
     if not p["not_before"] <= time < p["expires"]:
         out.append(("E_POLICY_EXPIRED", f"policy {p['policy_id']} runs {p['not_before']} to {p['expires']}"))
     if p["policy_id"] in revoked:  # absolute: a sign-off's time is signer-chosen, so "sealed before" proves nothing
@@ -393,7 +412,7 @@ def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None
             if p["policy_id"] != it["policy"] or reviewer is not None or hint != p["delegate"] \
                     or pred["approver"]["kind"] == "human":
                 raise ReviewError("E_POLICY", f"not sealed by the machine key policy {p['policy_id']} delegates to")
-            probs = policy_problems(it, p, pred["time"], revoked)
+            probs = policy_problems(it, p, pred["time"], revoked, evidence_verified(rep))
             if probs:
                 raise ReviewError(probs[0][0], "; ".join(w for _, w in probs))
             entry.update(kind="policy", by=hint, policy={"id": p["policy_id"], "signed_by": p["signed_by"],
@@ -418,7 +437,7 @@ def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None
             raise
         raise ReviewError("E_SIGNOFF", f"malformed sign-off: {exc!r}") from None
     entry.update(kind="human", by=reviewer["name"], role=reviewer["role"], reviewer=reviewer["id"],
-                 opinion={"by": reviewer["name"], "text": op["text"], "method": op["method"], "label": op.get("label"),
+                 opinion={"by": reviewer["name"], "text": op["text"], "method": op.get("method"), "label": op.get("label"),
                           "audio_sha256": (op.get("audio") or {}).get("sha256")})
     return entry
 
@@ -436,6 +455,9 @@ def verify_report(rep: dict, trust: dict) -> dict:
         out["signoffs"].append(e)
     if not rep.get("signoffs"):
         out["errors"].append({"code": "E_NO_SIGNOFF", "detail": "no sign-off: this report awaits human review"})
+    if not evidence_verified(rep):
+        out["warnings"].append("the scan evidence in this report was not verified against KEL trust keys when it "
+                               "was queued; a sign-off covers what the report says, not that its evidence is genuine")
     out["valid"] = not out["errors"]
     out["status"] = ("human" if any(e["kind"] == "human" for e in out["signoffs"]) else
                      "policy (opinion pending)" if out["signoffs"] else "awaiting review")
@@ -581,8 +603,9 @@ def queue_rows(d: str, trust: dict, at: str | None = None) -> list[dict]:
             flags.append("sealed under policy, opinion pending")
         if not os.path.exists(_p(d, "opinions", rid + ".json")):
             flags.append("no opinion yet")
-        why = [w for _, w in policy_problems(it, pols[0][1], at, {})] if pols else ["no active policy"]
-        cover = next((p["policy_id"] for doc, p in pols if not policy_problems(it, p, at, {})), None)
+        ok = evidence_verified(rep)
+        why = [w for _, w in policy_problems(it, pols[0][1], at, {}, ok)] if pols else ["no active policy"]
+        cover = next((p["policy_id"] for doc, p in pols if not policy_problems(it, p, at, {}, ok)), None)
         rows.append({"id": rid, "subject": subject(rep), "risk": it["risk"], "flags": flags,
                      "changes": changes(prev, rep), "conclusion": it["conclusion"], "policy": cover,
                      "needs_person": [] if cover or sealed else why})
@@ -638,6 +661,7 @@ def outline(rep: dict) -> str:
 def write_opinion(d: str, rid: str, trust: dict, hint: str, text: str, voice: str | None = None) -> dict:
     """Store the reviewer's own words for a report. With a voice note the text is its transcript, reviewed by the
     reviewer; the audio's SHA-256 goes into the signed item and a copy is kept in audio/."""
+    check_id(rid)
     r = trust["reviewers"].get(hint)
     if not r:
         raise ReviewError("E_OPINION", f"{hint!r} is not an enrolled human reviewer: only a person writes the opinion")
@@ -713,9 +737,10 @@ def seal_queue(d: str, signer, time: str | None = None) -> tuple[list[str], dict
     sealed, skipped = [], {}
     for rep in _reports(_p(d, "queue")):
         it, rid = item(rep), report_id(rep)
-        fit = next((doc for doc, p in pols if not policy_problems(it, p, time, {})), None)
+        ok = evidence_verified(rep)
+        fit = next((doc for doc, p in pols if not policy_problems(it, p, time, {}, ok)), None)
         if fit is None:
-            skipped[rid] = ("; ".join(w for _, w in policy_problems(it, pols[0][1], time, {}))
+            skipped[rid] = ("; ".join(w for _, w in policy_problems(it, pols[0][1], time, {}, ok))
                             if pols else "no active policy delegates to this key")
             continue
         _move_to_approved(d, rep, policy_signoff(rep, fit, signer, time))
@@ -730,7 +755,7 @@ def iso_week(ts: str) -> str:
 
 
 def log_head(log_path: str, date: str) -> str:
-    """Head hash of the proof log block for `date` (studios ops/prooflog.py format: one JSON block per line)."""
+    """Head hash of the proof log block for `date` (JSONL: one block per line, each with "date" and "hash")."""
     with open(log_path, "rb") as fh:
         for ln in fh.read().split(b"\n"):
             if ln.strip():
@@ -781,7 +806,7 @@ def draw_sample(d: str, trust: dict, period: str, log_path: str, date: str, size
     check_seed(period, date, log_path)
     head = log_head(log_path, date)
     pop = policy_sealed(d, trust, period)
-    return {"period": period, "seed": {"log": "studios proof log", "date": date, "head": head},
+    return {"period": period, "seed": {"log": "proof log", "date": date, "head": head},
             "population": pop, "size": size, "sample": select_sample(head, pop, size)}
 
 
