@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """The recorder's append-only, crash-safe local store (one folder per run).
 
     run.json            run id, producer, Ed25519 key id, created time (convenience copy;

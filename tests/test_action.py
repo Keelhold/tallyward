@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """The GitHub Action (action.yml): pinned third-party actions, no expression
 injection into shell scripts, inputs that exist, and the exact scan the action
 runs, in-process, on the synthetic example exports (exit codes and SARIF)."""

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Answer cards: proved only from a verifying Tallyward bundle and matching source hashes, declared and unknown
 fallbacks, buyer CSV round trip and keyword-mapping safety, formula-injection defusing, Markdown and HTML safety,
 bank integrity, CLI."""

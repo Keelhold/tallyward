@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Browser gateway: any browser or agent that can use a proxy gets a signed receipt per request, and policy blocks."""
 import http.server
 import json

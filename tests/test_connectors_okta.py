@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Okta live connector against SYNTHETIC responses shaped after developer.okta.com (2026-12-10).
 
 Not tested against a live org. No test calls Okta or reads local credentials."""
