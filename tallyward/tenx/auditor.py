@@ -159,7 +159,7 @@ def build(hub: Hub, out_zip: str, *, org: str | None = None, key_dir: str | None
         files["reports/eu-ai-act-annex-iv-skeleton.md"] = _annex_iv(v).encode()
         files["reports/hub-view.json"] = (json.dumps(v, indent=2) + "\n").encode()
         days = (EU_AI_ACT_DATE - now.date()).days
-        idx = ["# Auditor package", "", f"Organisation: {org or 'all'}", f"Generated: {v['generated_at']}",
+        idx = ["# Auditor package", "", f"Organization: {org or 'all'}", f"Generated: {v['generated_at']}",
                f"EU AI Act high-risk date: {EU_AI_ACT_DATE.isoformat()} ({days} days left)", "",
                f"Producers: {', '.join(v['summary']['producers'])}", f"Records: {v['summary']['records']} "
                f"(pass {v['summary']['pass']}, fail {v['summary']['fail']})",
@@ -174,7 +174,7 @@ def build(hub: Hub, out_zip: str, *, org: str | None = None, key_dir: str | None
         idx += ["", "Frameworks referenced: " + ", ".join(fw_title(k) for k, c in v["coverage"].items() if c),
                 "", "Start with VERIFY.md. Reports are in reports/."]
         files["INDEX.md"] = ("\n".join(idx) + "\n").encode()
-        files["index.html"] = render_html(v, title=f"Auditor package: {org or 'all organisations'}").encode()
+        files["index.html"] = render_html(v, title=f"Auditor package: {org or 'all organizations'}").encode()
         sums = "".join(f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in sorted(files))
         files["SHA256SUMS"] = sums.encode()
         if key_dir:
@@ -245,7 +245,8 @@ def verify_package(zip_path: str, *, trust_path: str | None = None, at: dt.datet
         if os.path.isfile(sig_path):
             with open(sig_path, "rb") as fh:
                 problems += [f"package signature: {p}" for p in
-                             kel.verify_blob(sums, kel.strict_loads(fh.read()), trust, "tallyward")]
+                             kel.verify_blob(sums, kel.strict_loads(fh.read()), trust, "tallyward",
+                                             at=kel.ts(at) if at else None)]
         else:
             notes.append("package is not signed (no SHA256SUMS.kel-sig.json)")
         results = []

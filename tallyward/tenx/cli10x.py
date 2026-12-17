@@ -153,7 +153,7 @@ def cmd_trust_page(a) -> int:
     from .hub import Hub
     v = Hub(a.hub).view(a.org)
     with open(a.out, "w", encoding="utf-8") as fh:
-        fh.write(trustpage.render(v, a.org or "Our organisation"))
+        fh.write(trustpage.render(v, a.org or "Our organization"))
     print(f"wrote {a.out} (static HTML, aggregate counts only)")
     return 0
 

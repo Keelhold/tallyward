@@ -36,7 +36,7 @@
       "service-account": {"types": ["service"], "meaning": "a cloud or directory service account"},
       "api-key": {"types": ["service"], "meaning": "an API key or token, named by fingerprint or key id, never by its secret"},
       "person": {"types": ["human"], "meaning": "a natural person (pseudonymous id recommended)"},
-      "org": {"types": ["organization"], "meaning": "an organisation (on_behalf_of only)"},
+      "org": {"types": ["organization"], "meaning": "an organization (on_behalf_of only)"},
       "tool": {"types": ["tool"], "meaning": "a scanner, checker or other tool"}
     },
     "api_key_id": "^api-key:(sha256:[0-9a-f]{16,64}|kid:[A-Za-z0-9._-]{1,64})$",

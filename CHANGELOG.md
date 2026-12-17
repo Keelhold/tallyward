@@ -9,6 +9,30 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Security
+- **KEL library 0.2.2** (`tallyward/kel/core.py`, format unchanged): `verify_blob` now honors key expiry. A
+  detached signature made by a key that is past its published `expires` (or before its `created`) is refused.
+  A blob signature has no time of its own, so validity is judged as of the new keyword `at`: the transparency
+  log passes the tree head's `timestamp`, the recorder the manifest's `exported_at`, custody each event's `at`;
+  the auditor package's `SHA256SUMS` signature is judged as of `--at` when given, otherwise now. **Behavior
+  change:** an auditor package whose signing key has since expired verifies only with `--at` set to a time
+  inside the key's life; recorder bundles, custody events and tree heads are judged by their own signed time.
+  A holder of an expired key can back-date that time, exactly as with a bundle's `issued_at`: revoke a stolen key.
+- `verify_blob` returns a problem instead of raising on a `name` or `producer` holding a lone surrogate
+  (`UnicodeEncodeError`) and on a `format_version`, `producer` or field name too large to print (`ValueError`).
+  `parse_ts` and `parse_ts_ms` raise `KELError`, not a bare `ValueError`, on a well-shaped time that names no real
+  day (month 13, 31 February), so a tree head or keys file carrying one is a clean problem. **Behavior change:**
+  both now refuse digits that are not ASCII (Arabic-Indic or full-width), which Python's `\d` used to let through;
+  a keys file whose `expires` was written with such digits loaded before and is refused now.
+- `strict_loads` raises `KELError`, not `RecursionError`, on JSON nested too deeply. `kel-verify` given such a `--trust`
+  file prints one clear line and exits with code 2; it used to print a Python traceback.
+- `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
+  list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
+
+### Changed
+- `KEL_LIB_VERSION` changes whenever the bytes of `core.py` change; `tests/test_kel_blob_hardening.py` enforces it. The
+  copies of `core.py` in tag v0.3.0 and on main were both labeled 0.2.1 while differing on the copyright line.
+
 ### Added
 - `tallyward review` ([docs/REVIEW.md](docs/REVIEW.md)): every readiness report carries a person's signed review
   and opinion. One reviewer signature covers the report's Merkle root (every KEL record plus the report body) and
@@ -52,6 +76,10 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ### Changed
 
+- Printed text uses American spelling. The TW-DATA-01 control title changed with it, so the id of the full
+  11-control catalogue (`rule_version`) changes from `tallyward-controls@sha256:ea67ce37dfde4c20` to
+  `tallyward-controls@sha256:de24092e84b3bef6`. The checks themselves are the same, and scans signed earlier still
+  verify. Check a readiness report made by 0.3.0 with 0.3.0: this build words some of its text differently.
 - The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then
   Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
   `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the

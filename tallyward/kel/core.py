@@ -51,7 +51,7 @@ import secrets
 import sys
 from typing import Any
 
-KEL_LIB_VERSION = "0.2.1"
+KEL_LIB_VERSION = "0.2.2"
 KEL_MAGIC = "keelhold-evidence-link"
 KEL_VERSION = "0.2"
 SUPPORTED_VERSIONS = ("0.1", "0.2")
@@ -376,8 +376,11 @@ def _reject_float(text):
 
 
 def strict_loads(raw: bytes | str) -> Any:
-    """Parse JSON, rejecting duplicate keys, NaN/Infinity and floats."""
-    return json.loads(raw, object_pairs_hook=_no_dupes, parse_constant=_reject_constant, parse_float=_reject_float)
+    """Parse JSON, rejecting duplicate keys, NaN/Infinity, floats and nesting deeper than Python can read."""
+    try:
+        return json.loads(raw, object_pairs_hook=_no_dupes, parse_constant=_reject_constant, parse_float=_reject_float)
+    except RecursionError:
+        raise KELError("JSON nested too deeply") from None
 
 
 def dumps(obj: Any) -> bytes:
@@ -390,10 +393,17 @@ def ts(t: dt.datetime | None = None) -> str:
     return t.astimezone(dt.timezone.utc).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _bad_ts(s: Any, want: str) -> KELError:
+    return KELError(f"bad timestamp {s[:40] if isinstance(s, str) else '(not text)'!a} (want {want})")
+
+
 def parse_ts(s: str) -> dt.datetime:
-    if not isinstance(s, str) or not _TS.fullmatch(s):
-        raise KELError(f"bad timestamp {s!r} (want YYYY-MM-DDTHH:MM:SSZ)")
-    return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    if not isinstance(s, str) or not s.isascii() or not _TS.fullmatch(s):
+        raise _bad_ts(s, "YYYY-MM-DDTHH:MM:SSZ")
+    try:
+        return dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+    except ValueError:    # the shape of a time but no such day: month 13, 31 February, year 0
+        raise _bad_ts(s, "YYYY-MM-DDTHH:MM:SSZ") from None
 
 
 def ts_ms(t: dt.datetime | None = None) -> str:
@@ -403,10 +413,13 @@ def ts_ms(t: dt.datetime | None = None) -> str:
 
 
 def parse_ts_ms(s: str) -> dt.datetime:
-    if not isinstance(s, str) or not _TS_MS.fullmatch(s):
-        raise KELError(f"bad timestamp {s!r} (want YYYY-MM-DDTHH:MM:SS[.mmm]Z)")
-    return dt.datetime.strptime(s[:19], "%Y-%m-%dT%H:%M:%S").replace(
-        tzinfo=dt.timezone.utc, microsecond=int(s[20:23]) * 1000 if len(s) == 24 else 0)
+    if not isinstance(s, str) or not s.isascii() or not _TS_MS.fullmatch(s):
+        raise _bad_ts(s, "YYYY-MM-DDTHH:MM:SS[.mmm]Z")
+    try:
+        return dt.datetime.strptime(s[:19], "%Y-%m-%dT%H:%M:%S").replace(
+            tzinfo=dt.timezone.utc, microsecond=int(s[20:23]) * 1000 if len(s) == 24 else 0)
+    except ValueError:
+        raise _bad_ts(s, "YYYY-MM-DDTHH:MM:SS[.mmm]Z") from None
 
 
 # ------------------------------------------------------------------ building
@@ -1101,8 +1114,22 @@ BLOB_SIG_FORMAT_VERSIONS = (1,)
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
-def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> list[str]:
+def _is_text(s: Any) -> bool:
+    if not isinstance(s, str):
+        return False
+    try:
+        s.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str, *, at: str | None = None) -> list[str]:
     """Verify a detached `kel-blob-signature` over `data`. Returns a list of problems (empty = valid).
+
+    Since library 0.2.2 a key's published `created` and `expires` times are honored. A blob signature
+    carries no time of its own, so the keys must be valid at `at` (a KEL timestamp; default: now). Pass
+    the time the signed content itself states when it has one, the way a bundle is judged by `issued_at`.
 
     Since library 0.2.1 the document's shape is checked before any cryptography: exact field set,
     `format_version` (an unknown major version is refused), a list of 1..8 well-formed signature
@@ -1110,25 +1137,39 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> l
     halves (Ed25519 AND ML-DSA-65). Malformed input yields a clear problem, never an exception."""
     if not isinstance(sigdoc, dict) or sigdoc.get("format") != BLOB_SIG_FORMAT:
         return ["not a kel-blob-signature document"]
+    if not _is_text(producer):
+        return ["the producer to verify for is not valid Unicode text"]
     fv = sigdoc.get("format_version")
     if not isinstance(fv, int) or isinstance(fv, bool):
         return ["blob signature format_version is missing or not an integer"]
     if fv not in BLOB_SIG_FORMAT_VERSIONS:
-        return [f"unsupported blob signature format_version {fv} (this verifier knows "
+        shown = fv if -10**6 < fv < 10**6 else "(a number too large to print)"    # str() of a huge int raises
+        return [f"unsupported blob signature format_version {shown} (this verifier knows "
                 f"{', '.join(map(str, BLOB_SIG_FORMAT_VERSIONS))})"]
     extra, missing = set(sigdoc) - BLOB_SIG_FIELDS, BLOB_SIG_FIELDS - set(sigdoc)
     if missing:
         return [f"blob signature is missing field(s): {', '.join(sorted(missing))}"]
     if extra:
-        return [f"blob signature has unknown field(s): {', '.join(sorted(str(x)[:40] for x in extra))}"]
+        names = ", ".join(sorted(ascii(x[:40]) if isinstance(x, str) else "(not text)" for x in extra))
+        return [f"blob signature has unknown field(s): {names}"]
     version = sigdoc["kel_version"]
     if version not in SUPPORTED_VERSIONS:
         return ["unsupported kel_version in blob signature"]
     if sigdoc["producer"] != producer:
-        return [f"blob signature names producer {str(sigdoc['producer'])[:40]!r}, expected {producer!r}"]
+        named = sigdoc["producer"][:40] if isinstance(sigdoc["producer"], str) else "(not text)"
+        return [f"blob signature names producer {named!r}, expected {producer[:40]!r}"]
     name = sigdoc["name"]
     if not isinstance(name, str) or not name or len(name) > 200 or _CTRL.search(name):
         return ["blob signature name must be a non-empty string of at most 200 characters"]
+    if not _is_text(name):    # a lone surrogate cannot be hashed or signed, so it cannot be a signed name
+        return ["blob signature name is not valid Unicode text"]
+    try:
+        if at is None:
+            at = ts()
+        else:
+            parse_ts(at)    # checked, then compared as given: re-printing a year below 1000 drops its zeros on some systems
+    except KELError as exc:
+        return [f"blob signature cannot be dated: {exc}"]
     if not isinstance(sigdoc["sha256"], str) or not _HEX64.fullmatch(sigdoc["sha256"]):
         return ["blob signature sha256 must be 64 lowercase hex characters"]
     if sigdoc["sha256"] != sha256_hex(data):
@@ -1152,6 +1193,13 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> l
             continue
         if trust.is_revoked(s["kid"]):
             problems.append(f"blob signature by revoked key {s['kid']}")
+            continue
+        meta = trust.key_meta(s["kid"])
+        if "expires" in meta and at >= meta["expires"]:
+            problems.append(f"blob signature by key {s['kid']}, which expired at {meta['expires']} (checked as of {at})")
+            continue
+        if "created" in meta and at < meta["created"]:
+            problems.append(f"blob signature by key {s['kid']}, which was created at {meta['created']} (checked as of {at})")
             continue
         try:
             sig = unb64u(s["sig"])
@@ -1271,7 +1319,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         trust = TrustStore.load(a.trust)
         now = parse_ts(a.at) if a.at else None
-    except (KELError, ValueError, OSError) as exc:
+    except (KELError, ValueError, OSError, RecursionError) as exc:
         print(f"error: {exc}")
         return 2
     seen: dict[str, str] = {}

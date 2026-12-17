@@ -11,7 +11,7 @@
 The connectors read agent inventory, identities, owners, permissions and activity metadata from the platform's
 own APIs and write the same `tallyward-export` 0.1 file the offline recipes write, so `tallyward scan`, the graph,
 ghost-agent checks, the readiness report and KEL bundles work unchanged. They never write to the platform.
-No AI or LLM is involved: collection, normalisation and checks are plain API reads and fixed rules, so the
+No AI or LLM is involved: collection, normalization and checks are plain API reads and fixed rules, so the
 connectors run unattended with no model access.
 
 ## Commands
@@ -189,7 +189,7 @@ tallyward connect template microsoft > entra-setup.ps1
 | `User.Read.All` | core | owner userPrincipalName and accountEnabled (owner-departed check); without it Graph returns owners as bare ids | yes |
 | `AuditLog.Read.All` | core | sign-in activity, service principal sign-ins, directory audits (metadata) | yes |
 | `ThreatHunting.Read.All` | defender | Defender advanced hunting, AgentsInfo table only (opt-in; the permission itself reads every hunting table) | yes |
-| `CopilotPackages.Read.All` | agent365 | Agent 365 package registry (needs an Agent 365 licence) | yes |
+| `CopilotPackages.Read.All` | agent365 | Agent 365 package registry (needs an Agent 365 license) | yes |
 
 | Call | Method | Endpoint | Verified |
 |---|---|---|---|
@@ -214,7 +214,7 @@ Collected: agent identity / blueprint / service principal ids, names, appId, ena
 
 Must never hold: `Directory.ReadWrite.All`, `Application.ReadWrite.All`, `AgentIdentity.ReadWrite.All`, `RoleManagement.ReadWrite.Directory`, `AppRoleAssignment.ReadWrite.All`, `Mail.Read`, `Files.Read.All`, `Chat.Read.All`, `Sites.Read.All`.
 
-Notes: Graph v1.0 first; beta is used only for sign-in data and is labelled as such. Directory.Read.All is deliberately not requested; GET /oauth2PermissionGrants (tenant-wide) needs it, so per-client grants are read instead. Agent sign-in filtering by agent type is beta-only and its documented example value is not in the enum; sign-ins are filtered by signInEventTypes and the agent block is kept as returned. No AI or LLM is used to collect, normalise or judge anything: plain API reads and fixed rules.
+Notes: Graph v1.0 first; beta is used only for sign-in data and is labeled as such. Directory.Read.All is deliberately not requested; GET /oauth2PermissionGrants (tenant-wide) needs it, so per-client grants are read instead. Agent sign-in filtering by agent type is beta-only and its documented example value is not in the enum; sign-ins are filtered by signInEventTypes and the agent block is kept as returned. No AI or LLM is used to collect, normalize or judge anything: plain API reads and fixed rules.
 
 ## GitHub org apps, tokens, Actions, Copilot and audit log (`github`)
 
@@ -255,7 +255,7 @@ Collected: app slugs, installation ids, permissions, repository selection, dates
 
 Must never hold: `Administration: write`, `Contents: write`, `Members: write`, `Workflows: write`.
 
-Notes: Audit log needs GitHub Enterprise Cloud; elsewhere it is recorded as an evidence gap. No AI or LLM is used to collect, normalise or judge anything.
+Notes: Audit log needs GitHub Enterprise Cloud; elsewhere it is recorded as an evidence gap. No AI or LLM is used to collect, normalize or judge anything.
 
 ## Okta apps, grants, System Log and AI agents (`okta`)
 
@@ -287,7 +287,7 @@ Collected: app id, label, status, sign-on mode, OAuth client id, created/updated
 
 Must never hold: `okta.apps.manage`, `okta.users.manage`, `okta.appGrants.manage`, `okta.aiAgents.manage`, `okta.roles.manage`.
 
-Notes: SSWS API tokens inherit the creating admin's full rights and are refused. No AI or LLM is used to collect, normalise or judge anything.
+Notes: SSWS API tokens inherit the creating admin's full rights and are refused. No AI or LLM is used to collect, normalize or judge anything.
 
 ## Google Agent Platform, Gemini Enterprise and Workspace audit (`google`)
 
@@ -330,7 +330,7 @@ Collected: engine/agent names, display names, labels, service account, create/up
 
 Must never hold: `resourcemanager.projects.setIamPolicy`, `iam.serviceAccountKeys.create`, `iam.serviceAccounts.getAccessToken`, `aiplatform.reasoningEngines.query`.
 
-Notes: Google Agent Registry (agentregistry.viewer) is not read in v0.1: its REST paths were not verified. No AI or LLM is used to collect, normalise or judge anything.
+Notes: Google Agent Registry (agentregistry.viewer) is not read in v0.1: its REST paths were not verified. No AI or LLM is used to collect, normalize or judge anything.
 
 ## Platform terms advisory (static, from the 2026-12-10 research; not legal advice)
 
@@ -344,7 +344,7 @@ Notes: Google Agent Registry (agentregistry.viewer) is not read in v0.1: its RES
 | anthropic | INFO | Customer creates and owns the key; Tallyward acts as processor. Request only read:compliance_activities and read:compliance_org_data, never read:compliance_user_data. |
 | openai | WARN | Services Agreement 3.3(g) bars transferring API keys to third parties. Run the collector customer-hosted so the admin key never leaves the customer, or document the processor role in the DPA. Admin keys have no read-only scope. |
 | okta | WARN | The AI Agent Registrations API is Beta; Early Access/Beta terms may contain no-competing-product language. It is an opt-in module and needs SUPER_ADMIN today. |
-| salesforce | BLOCK | Salesforce API terms (2026-07-20): commercial use needs the ISV Partner Program; no product that substantially replicates a Salesforce service; no benchmarking. Not built; customer-hosted collector plus ISV enrolment first. |
+| salesforce | BLOCK | Salesforce API terms (2026-07-20): commercial use needs the ISV Partner Program; no product that substantially replicates a Salesforce service; no benchmarking. Not built; customer-hosted collector plus ISV enrollment first. |
 | slack | BLOCK | Slack API terms (2025-10-10): no persistent copies or indexes of other orgs' data, no LLM use, replicate-or-compete ban. Audit metadata only, customer-hosted; not built. |
 | workday | BLOCK | Workday site terms bar unapproved apps; API Terms text is not public. Not built; needs the Agent Partner Network or a customer-hosted RaaS pull. |
 | google | INFO | Avoid restricted Workspace scopes (would need CASA). Admin SDK Reports metadata scopes only. |

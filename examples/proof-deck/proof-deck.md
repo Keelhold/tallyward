@@ -109,7 +109,7 @@ Failing controls ranked by severity, then blast radius, then the number of asset
 
 1. **TW-TOXIC-01 ●`ee374d76`** No ghost-agent candidates \(no owner + stale OAuth/sign-in + broad grant\) ●`ee374d76` (critical ●`ee374d76`, 3 ●`ee374d76` asset(s) affected). Guidance: For each ghost-agent candidate confirm it should exist, then revoke its grants or assign an owner and narrow its scopes.
 1. **TW-OWN-01 ●`ee374d76`** Every agent has an active human owner ●`ee374d76` (high ●`ee374d76`, 6 ●`ee374d76` asset(s) affected). Guidance: Assign an active human owner to each listed agent in its platform; disable agents nobody claims.
-1. **TW-DATA-01 ●`ee374d76`** Agents that handle sensitive data cannot call tools outside the organisation ●`ee374d76` (high ●`ee374d76`, 3 ●`ee374d76` asset(s) affected). Guidance: Block tools outside the organisation for agents that handle sensitive data, or route them through an approved gateway.
+1. **TW-DATA-01 ●`ee374d76`** Agents that handle sensitive data cannot call tools outside the organisation ●`ee374d76` (high ●`ee374d76`, 3 ●`ee374d76` asset(s) affected). Guidance: Block tools outside the organization for agents that handle sensitive data, or route them through an approved gateway.
 1. **TW-SUPPLY-01 ●`ee374d76`** MCP servers used by agents that can write are pinned or verified ●`ee374d76` (high ●`ee374d76`, 2 ●`ee374d76` asset(s) affected). Guidance: Pin or verify the MCP servers used by agents that can write \(\`tallyward pin\`\), or remove them.
 1. **TW-EXEC-01 ●`ee374d76`** Agents that can run code require human approval ●`ee374d76` (high ●`ee374d76`, 1 ●`ee374d76` asset(s) affected). Guidance: Require human approval before these agents run code.
 

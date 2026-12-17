@@ -26,7 +26,8 @@ Licences: this README is CC-BY-4.0. The data files (`*.kel.json`, `trust.json`, 
    order given. The verifier must detect a deleted link, a fork, a restart and input in the wrong order.
 6. **`blobs`** (added with KEL library 0.2.1): each `*.sig.json` file is a detached `kel-blob-signature`.
    Verify it over the UTF-8 bytes of `data` for `producer`. Malformed documents must be refused with a
-   problem, never accepted and never crash the verifier.
+   problem, never accepted and never crash the verifier. Since library 0.2.2, check key validity as of
+   `verify_at`.
 
 `python -m unittest tests.test_kel_vectors` runs all of this against the reference verifier.
 
@@ -40,7 +41,7 @@ Licences: this README is CC-BY-4.0. The data files (`*.kel.json`, `trust.json`, 
 | Parsing and schema | unknown bundle field; unknown record field; float; duplicate key; record data over 64 KiB; bundle over 4 MiB; expired bundle; bundle issued in the future; receipt without `correlation_id`; receipt that stores raw arguments |
 | Replay | same bundle twice; rollback to an older bundle; KEL version downgrade on one stream; bundle id reused for new content |
 | Chains | intact chain; deleted link; reordered input; fork; restarted chain |
-| Blob signatures (0.2.1) | valid; unknown `format_version` major; non-integer and missing `format_version`; missing ML-DSA-65 half; missing Ed25519 half; truncated signature; padded (non-canonical) base64; `signatures` not a list; entry without `sig`; unknown field; changed file |
+| Blob signatures (0.2.1, 0.2.2) | valid; unknown `format_version` major; non-integer and missing `format_version`; missing ML-DSA-65 half; missing Ed25519 half; truncated signature; padded (non-canonical) base64; `signatures` not a list; entry without `sig`; unknown field; changed file; (0.2.2) expired key; `name` with a lone surrogate |
 
 ## Profile and ML-DSA mode vectors
 

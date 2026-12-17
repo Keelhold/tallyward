@@ -66,7 +66,7 @@ def build_manifest() -> AccessManifest:
                          "System Log request bodies, IP addresses, geolocation, user agents"],
         egress=["{your-org}.okta.com (or your custom Okta domain)"],
         notes=["SSWS API tokens inherit the creating admin's full rights and are refused.",
-               "No AI or LLM is used to collect, normalise or judge anything."])
+               "No AI or LLM is used to collect, normalize or judge anything."])
 
 
 def client_assertion(pem: bytes, client_id: str, audience: str, now: float | None = None) -> str:
