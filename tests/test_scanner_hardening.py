@@ -9,16 +9,18 @@ import copy
 import glob
 import json
 import os
-import random
 import shutil
 import tempfile
 import time
 import unittest
 
+from tallyward.connectors import aws, base, microsoft, runner
 from tallyward.openscan import exports, recipes, repo, scan
+from tallyward.openscan.aibom import AIBOM
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLES = sorted(glob.glob(os.path.join(HERE, "..", "examples", "readiness-report", "exports", "*.export.json")))
+OKTA = next(p for p in EXAMPLES if "okta" in p)
 DEEP = "[" * 100000 + "]" * 100000
 BAD = [None, 5, 1.5, True, "x", [], ["a"], {}, {"a": 1}, [[1]], [{"a": []}], "\ud800", 10 ** 400]
 
@@ -46,6 +48,34 @@ class ScannerHardening(unittest.TestCase):
             self.assertEqual(repo.mcp_servers(text), [])
         self.assertLess(time.perf_counter() - start, 5.0, "nine refusals of a 200 KB deep file take under five seconds")
 
+    def test_nesting_the_parser_accepts_is_still_refused(self):
+        """Proves a value nested 600 deep inside one field, which json.loads reads without complaint, is refused at the
+        door and does not become a RecursionError in a later step."""
+        with open(OKTA, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        for depth in (70, 600, 900):
+            doc["tools"][0]["verified"] = json.loads("[" * depth + "]" * depth)
+            f = self.write(json.dumps(doc))
+            for read in (exports.load_export, recipes.read_json_docs, lambda f: scan.inventory([f], self.d)):
+                with self.assertRaisesRegex(ValueError, "nested too deeply"):
+                    read(f)
+        deep = "[" * 600 + "]" * 600
+        self.assertIsNone(base._json_or_none(deep.encode()))
+        self.assertEqual(aws.policy_actions('{"Statement": ' + deep + "}"), [])
+        self.assertEqual(microsoft._as_list(deep), [])
+        self.assertEqual(repo.mcp_servers('{"mcpServers": ' + deep + "}"), [])
+        for read in (AIBOM.load, runner.load_policy):
+            with self.assertRaisesRegex(ValueError, "nested too deeply"):
+                read(self.write(deep))
+
+    def test_an_export_at_the_depth_limit_is_read_back_from_its_own_inventory(self):
+        with open(OKTA, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["tools"][0]["verified"] = json.loads("[" * 61 + "]" * 61)      # 64 with the export, list and tool around it
+        f = self.write(json.dumps(doc))
+        bom, _, _ = scan.inventory([f], self.d)
+        self.assertEqual(AIBOM.load(os.path.join(self.d, "aibom.json")).to_dict()["assets"], bom.to_dict()["assets"])
+
     def test_recovery_a_good_export_still_loads_after_a_deep_one_was_refused(self):
         with self.assertRaises(ValueError):
             exports.load_export(self.write(DEEP))
@@ -53,33 +83,41 @@ class ScannerHardening(unittest.TestCase):
         self.assertTrue(exports.normalize(doc))
 
     def test_fuzz_no_wrong_typed_field_in_any_platform_export_gets_past_valueerror(self):
-        """Proves the whole inventory step answers a wrong type anywhere (the Okta list-for-text case included) with
-        ValueError or a result: 120 swaps per example export, drawn from its fields and thirteen hostile values by a fixed seed."""
+        """Proves the inventory step answers a wrong type in any field of any example export (the Okta list-for-text case
+        included) with ValueError or a result. Every swap runs in memory; top-level fields also go through the files."""
         self.assertGreaterEqual(len(EXAMPLES), 6)
 
         def paths(o, p=()):
             if p:
                 yield p
-            for k, v in (o.items() if isinstance(o, dict) else enumerate(o[:1]) if isinstance(o, list) else ()):
+            for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ()):
                 yield from paths(v, p + (k,))
-        rng, n = random.Random(1217), 0
+        n = 0
         for src in EXAMPLES:
             with open(src, encoding="utf-8") as fh:
-                base = json.load(fh)
-            cases = [(p, b) for p in paths(base) for b in BAD]
-            for p, b in rng.sample(cases, min(len(cases), 120)) + [(("platform",), b) for b in BAD]:
-                doc = copy.deepcopy(base)
-                at = doc
-                for k in p[:-1]:
-                    at = at[k]
-                at[p[-1]] = b
-                f = self.write(json.dumps(doc))
-                try:
-                    scan.inventory([f], os.path.join(self.d, "out"))
-                except (ValueError, OSError):
-                    pass
-                n += 1
-        self.assertGreater(n, 600)
+                text = fh.read()
+            for p in paths(json.loads(text)):
+                for b in BAD:
+                    doc = json.loads(text)
+                    at = doc
+                    for k in p[:-1]:
+                        at = at[k]
+                    at[p[-1]] = copy.deepcopy(b)
+                    with self.subTest(export=os.path.basename(src), field=p, value=str(b)[:20]):
+                        try:
+                            bom = AIBOM("org", "2026-12-10")
+                            for a in exports.normalize(doc):
+                                bom.add(a)
+                            json.dumps(bom.to_dict())
+                        except ValueError:
+                            pass
+                        if len(p) == 1:
+                            try:
+                                scan.inventory([self.write(json.dumps(doc))], os.path.join(self.d, "out"))
+                            except ValueError:
+                                pass
+                    n += 1
+        self.assertGreater(n, 5000)
 
 
 if __name__ == "__main__":

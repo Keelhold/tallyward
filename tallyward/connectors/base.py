@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator
 
 from .. import __version__
+from ..openscan.aibom import parse_json
 
 USER_AGENT = f"tallyward-connect/{__version__}"
 RETRY_STATUSES = (429, 500, 502, 503, 504)
@@ -140,8 +141,8 @@ def _json_or_none(raw: bytes) -> Any:
     if len(raw) > MAX_BODY_BYTES:
         raise ConnectorError("response larger than the 64 MiB limit")
     try:
-        return json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        return parse_json(raw.decode("utf-8"), "response")
+    except ValueError:      # not UTF-8, not JSON, or nested too deeply
         return None
 
 

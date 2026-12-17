@@ -29,6 +29,7 @@ import re
 import time
 import uuid
 
+from ..openscan.aibom import parse_json
 from . import preflight as pf
 from .base import ConnectorError, Session, paginate_odata
 from .manifest import AccessManifest, ApiCall, Permission
@@ -416,7 +417,7 @@ def _as_list(v):
         return v
     if isinstance(v, str) and v.startswith("["):
         try:
-            return json.loads(v)
+            return parse_json(v, "list")
         except ValueError:
             return []
     return [v] if v else []

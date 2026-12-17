@@ -28,9 +28,9 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   file prints one clear line and exits with code 2; it used to print a Python traceback.
 - `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
   list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
-- The scanner's readers (`openscan/exports.py`, `recipes.py`, `repo.py`) answer JSON nested too deeply with a clear
-  error instead of `RecursionError`. `tests/test_scanner_hardening.py` swaps fields of the example exports for
-  wrong-typed values (a fixed sample of 120 swaps per export) and holds the inventory step to `ValueError`.
+- The scanner refuses a file nested more than 64 deep with a clear error; it used to raise `RecursionError`, sometimes
+  only in a later step. The live connectors treat such a response as unreadable. `tests/test_scanner_hardening.py` swaps
+  every field of every example export for thirteen wrong-typed values and holds the inventory step to `ValueError`.
 
 ### Changed
 - Wording: two documents no longer state a coverage percentage without its date (they point at the CI setting

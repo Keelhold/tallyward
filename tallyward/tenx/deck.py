@@ -70,7 +70,7 @@ RING_WORDS = "claim, not proved"
 TITLE_RING_WORDS = "title chosen by the presenter"
 SELF_TRUST_WARNING = ("Checked only against keys shipped in the scan folder, not independent proof. Get the "
                       "company's public keys separately and run the verifier with them.")
-_OVERCLAIM = re.compile(r"(?i)certif|complian|\bsoc\b|\biso\b|audit|guarant")
+_OVERCLAIM = re.compile(r"(?i)certif|complian|\bsoc\b|\biso\b|audit|guarantee")
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 # Rule thresholds and Tallyward guidance are wording, not company figures; the deck spells them out in words.
 _FIX_WORDS = {"TW-PRIV-01": "Revoke OAuth grants unused for ninety days or more; grant again only what is still "

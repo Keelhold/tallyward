@@ -23,6 +23,7 @@ import urllib.parse
 from typing import Any
 
 from ..kel import core as kel
+from ..openscan.aibom import parse_json
 from . import preflight as pf
 from .base import ConnectorError, Response, Session, dig, paginate_token
 from .manifest import AccessManifest, ApiCall, Permission
@@ -273,8 +274,8 @@ def policy_actions(doc: Any) -> list[str]:
     if isinstance(doc, str):
         text = urllib.parse.unquote(doc) if "%" in doc else doc
         try:
-            doc = json.loads(text)
-        except json.JSONDecodeError:
+            doc = parse_json(text, "policy")
+        except ValueError:
             return []
     if not isinstance(doc, dict):
         return []

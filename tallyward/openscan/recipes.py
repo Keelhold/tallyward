@@ -24,6 +24,7 @@ import os
 import re
 import sys
 
+from .aibom import check_depth
 from .exports import EXPORT_FORMAT, EXPORT_VERSION, MAX_EXPORT_BYTES
 
 UNVERIFIED = "unverified until tested on a real tenant"
@@ -81,7 +82,7 @@ def read_json_docs(path: str) -> list:
             raise ValueError(f"{path}: not JSON output ({exc.msg} at char {exc.pos})") from exc
         except RecursionError:
             raise ValueError(f"{path}: JSON nested too deeply") from None
-        out.append(doc)
+        out.append(check_depth(doc, path))
     if not out:
         raise ValueError(f"{path}: empty file")
     return out

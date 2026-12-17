@@ -15,7 +15,7 @@ import json
 import os
 from urllib.parse import urlparse
 
-from .aibom import Asset
+from .aibom import Asset, parse_json
 
 EXPORT_FORMAT = "tallyward-export"
 EXPORT_VERSION = "0.1"
@@ -228,11 +228,9 @@ def load_export(path: str) -> dict:
         raise ValueError(f"{path}: export larger than {MAX_EXPORT_BYTES} bytes")
     with open(path, encoding="utf-8") as fh:
         try:
-            doc = json.load(fh)
+            doc = parse_json(fh.read(), path)
         except json.JSONDecodeError as exc:
             raise ValueError(f"{path}: not JSON ({exc.msg})") from exc
-        except RecursionError:    # Python's own limit is the depth cap: no real export nests a thousand deep
-            raise ValueError(f"{path}: JSON nested too deeply to be an export") from None
     if not isinstance(doc, dict) or doc.get("format") != EXPORT_FORMAT:
         raise ValueError(f"{path}: not a {EXPORT_FORMAT} file")
     fv = doc.get("format_version")

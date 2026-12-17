@@ -37,6 +37,7 @@ import urllib.error
 import urllib.request
 
 from .. import __version__
+from .aibom import parse_json
 
 INDEX_FORMAT = "tallyward-agent-governance-index"
 REPO_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$")
@@ -147,8 +148,8 @@ def _pkg_name(pkg: str) -> str:
 
 def mcp_servers(text: str, repo_name: str | None = None) -> list[dict]:
     try:
-        doc = json.loads(text)
-    except (ValueError, RecursionError):    # a file nested too deeply is not an MCP config
+        doc = parse_json(text, "MCP config")
+    except ValueError:    # a file nested too deeply is not an MCP config
         return []
     if not isinstance(doc, dict):
         return []
@@ -715,8 +716,8 @@ def _safe_name(repo: str) -> str:
 def _cached(path: str) -> dict | None:
     try:
         with open(path, encoding="utf-8") as fh:
-            r = json.load(fh)
-    except (OSError, ValueError, RecursionError):
+            r = parse_json(fh.read(), path)
+    except (OSError, ValueError):
         return None
     ok = isinstance(r, dict) and r.get("analysis_version") == ANALYSIS_VERSION and isinstance(r.get("counts"), dict)
     return r if ok else None
