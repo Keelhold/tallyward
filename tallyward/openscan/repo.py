@@ -346,12 +346,15 @@ def _model_pyyaml(text: str) -> dict | None:
 
 def workflow_model(text: str, builtin: bool = False) -> dict | None:
     """{"triggers", "permissions" (None = not set), "jobs": {id: {"permissions", "uses", "actions"}}} or None."""
-    if _pyyaml is not None and not builtin:
+    try:
+        if _pyyaml is None or builtin:
+            return _model_builtin(text)
         try:
             return _model_pyyaml(text)
-        except (_pyyaml.YAMLError, RecursionError):
+        except _pyyaml.YAMLError:
             return None  # GitHub rejects a workflow that is not valid YAML; it is reported as unparsed
-    return _model_builtin(text)
+    except RecursionError:
+        return None
 
 
 def _writes(p) -> bool:
@@ -766,10 +769,10 @@ def run_batch(repos: list[str], out: str, *, delay: float = 2.0, opener=urllib.r
         _dump(os.path.join(out, "badges", _safe_name(repo) + ".json"), badge(r))
         if log:
             log(f"{repo}: {r['issues']} finding(s)")
-            for p in r["details"]["mcp_configs_unreadable"]:
-                log(f"warning: {repo}: {p!r} is not readable JSON; its MCP servers are not counted")
     for r in results:  # badges of reused results too (the badge format may have changed)
         _dump(os.path.join(out, "badges", _safe_name(r["repo"]) + ".json"), badge(r))
+        for p in (r.get("details") or {}).get("mcp_configs_unreadable", []) if log else ():
+            log(f"warning: {r['repo']}: {p!r} is not readable JSON; its MCP servers are not counted")
     ix = build_index(results, errors, generated_on or time.strftime("%Y-%m-%d", time.gmtime()),
                      listed=len(repos), reused=reused)
     _dump(os.path.join(out, "index.json"), ix)

@@ -19,7 +19,7 @@ import unittest
 from unittest import mock
 
 from tallyward.connectors import aws, base, microsoft, okta, runner
-from tallyward.openscan import cli, exports, recipes, repo, scan
+from tallyward.openscan import aibom, cli, exports, recipes, repo, scan
 from tallyward.openscan.aibom import AIBOM
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -94,13 +94,39 @@ class ScannerHardening(unittest.TestCase):
         self.assertIn(name, err.getvalue())
         self.assertIn("nested too deeply", err.getvalue())
         self.assertFalse(os.path.exists(os.path.join(self.d, "out", "aibom.json")))
+        del doc["note"]
+        good = json.dumps(doc)
+        long_number = good[:-1] + ', "n": ' + "9" * 5000 + "}"
+        for text in (long_number, json.dumps(dict(doc, format_version="9")), json.dumps(dict(doc, platform="other"))):
+            self.write(text, os.path.join("exports", name))
+            with self.subTest(text=text[-30:]), self.assertRaisesRegex(ValueError, name.replace(".", "[.]")):
+                scan.collect([folder])
+
+    def test_regression_a_file_name_cannot_write_control_codes_to_the_terminal(self):
+        """Proves a hostile name found in a folder is printed escaped. The name is faked: Windows cannot store it."""
+        bad = "x\x1b[2J\u202e.json"
+        with mock.patch.object(scan.os, "listdir", return_value=[bad]), \
+                mock.patch.object(scan.exports, "load_export", side_effect=lambda p: aibom.parse_json(DEEP, p)), \
+                self.assertRaises(ValueError) as caught:
+            scan.collect([self.d])
+        self.assertTrue(str(caught.exception).isprintable())
+        self.assertIn("x\\x1b[2J\\u202e.json: JSON nested too deeply", str(caught.exception))
+
+    def test_regression_a_deep_saved_inventory_is_not_overwritten(self):
+        """Proves a re-scan stops instead of dropping the first-seen dates of an inventory it cannot read."""
+        saved = self.write('{"note": ' + "[" * 140 + "1" + "]" * 140 + "}", "aibom.json")
+        with self.assertRaisesRegex(ValueError, "nested too deeply"):
+            scan.inventory([OKTA], self.d)
+        with open(saved, encoding="utf-8") as fh:
+            self.assertIn("note", fh.read())
 
     def test_regression_a_repo_file_that_cannot_be_read_is_reported(self):
         """Proves an unreadable MCP config is named, in the result and on stderr, and a deep workflow is unparsed."""
         os.makedirs(os.path.join(self.d, ".github", "workflows"))
         self.write('{"mcpServers": {"a": {"command": "npx", "args": ["some-pkg"]}}, "x": ' + "[" * 70 + "]" * 70 + "}", ".mcp.json")
-        self.write("on: push\njobs: " + "[" * 2000 + "]" * 2000 + "\n", os.path.join(".github", "workflows", "w.yml"))
-        for extra in ([], ["--builtin-yaml"]):
+        for text, extra in (("on: push\njobs: " + "[" * 2000 + "]" * 2000 + "\n", []),
+                            ("on: push\njobs:\n" + "".join(" " * i + "a:\n" for i in range(1, 1000)), ["--builtin-yaml"])):
+            self.write(text, os.path.join(".github", "workflows", "w.yml"))
             out, err = io.StringIO(), io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                 self.assertEqual(cli.main(["--repo-dir", self.d, *extra]), 0)
