@@ -116,3 +116,6 @@ None of that exists yet; sign-off files would gain those fields in a new format 
 - A policy seal relies on the report's record that its evidence verified when queued; it does not verify the KEL
   bundle again. Run `tallyward kel verify` on the scan with keys obtained independently to check it yourself.
 - Revocations and declarations reach a verifier only through the `trust.json` it is given.
+- The review folder must be writable only by the operator. A report placed in `queue/` is taken at its word,
+  including its risk, client and whether its evidence verified, and a report deleted from `approved/` before a
+  draw is missing from the population the verifier rebuilds.
