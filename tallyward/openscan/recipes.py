@@ -234,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("github", "entra", "bedrock"):
         p = sub.add_parser(name)
         p.add_argument("--out", required=True)
-        p.add_argument("--domain", action="append", default=[], help="your organisation's domains (repeatable)")
+        p.add_argument("--domain", action="append", default=[], help="your organization's domains (repeatable)")
         p.add_argument("--exported-at", help="UTC time the commands ran (default: now)")
         if name == "github":
             p.add_argument("--org", required=True)

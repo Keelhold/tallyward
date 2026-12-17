@@ -100,7 +100,7 @@ Framework references per control (indicative; ISO/IEC 42001 ids unverified):
 
 1. **TW-TOXIC-01** (critical, 3 asset(s)): For each ghost-agent candidate confirm it should exist, then revoke its grants or assign an owner and narrow its scopes. Affected: `entra:agent:finance-recon`, `github:agent:acme/release-tools/release-notes`, `okta:agent:contract-review-bot`.
 2. **TW-OWN-01** (high, 6 asset(s)): Assign an active human owner to each listed agent in its platform; disable agents nobody claims. Affected: `azure_ai:agent:procurement`, `entra:agent:finance-recon`, `entra:agent:it-helpdesk`, `github:agent:acme/release-tools/release-notes`, `okta:agent:contract-review-bot`, `okta:agent:survey-analyzer`.
-3. **TW-DATA-01** (high, 3 asset(s)): Block tools outside the organisation for agents that handle sensitive data, or route them through an approved gateway. Affected: `entra:agent:finance-recon`, `okta:agent:contract-review-bot`, `okta:agent:travel-booking`.
+3. **TW-DATA-01** (high, 3 asset(s)): Block tools outside the organization for agents that handle sensitive data, or route them through an approved gateway. Affected: `entra:agent:finance-recon`, `okta:agent:contract-review-bot`, `okta:agent:travel-booking`.
 4. **TW-SUPPLY-01** (high, 2 asset(s)): Pin or verify the MCP servers used by agents that can write (`tallyward pin`), or remove them. Affected: `github:agent:acme/release-tools/release-notes`, `github:agent:acme/support-bot/support-bot`.
 5. **TW-EXEC-01** (high, 1 asset(s)): Require human approval before these agents run code. Affected: `bedrock:agent:CLAIMS01`.
 6. **TW-MEM-01** (high, 1 asset(s)): Stop writing agent memory from external sources, or validate and isolate what is written. Affected: `vertex:agent:data-pipeline`.

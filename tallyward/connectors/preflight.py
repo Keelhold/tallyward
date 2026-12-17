@@ -68,7 +68,7 @@ TERMS = {
     "salesforce": [Item("terms-salesforce", "terms", "BLOCK",
                         "Salesforce API terms (2026-07-20): commercial use needs the ISV Partner Program; no product "
                         "that substantially replicates a Salesforce service; no benchmarking. Not built; customer-"
-                        "hosted collector plus ISV enrolment first.")],
+                        "hosted collector plus ISV enrollment first.")],
     "slack": [Item("terms-slack", "terms", "BLOCK",
                    "Slack API terms (2025-10-10): no persistent copies or indexes of other orgs' data, no LLM use, "
                    "replicate-or-compete ban. Audit metadata only, customer-hosted; not built.")],

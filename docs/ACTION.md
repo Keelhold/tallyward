@@ -24,7 +24,7 @@ recipes in [`tallyward/openscan/RECIPES.md`](../tallyward/openscan/RECIPES.md).
 | `out` | `tallyward-scan-out` | output folder (`aibom.json`, `controls.json`, `evidence/`, `tallyward.sarif`) |
 | `sarif` | `true` | write `<out>/tallyward.sarif` |
 | `upload-sarif` | `false` | upload to code scanning; the job needs `permissions: security-events: write` |
-| `org` | from the exports | organisation name to record |
+| `org` | from the exports | organization name to record |
 | `python-version` | `3.12` | Python for the scan |
 
 Outputs: `exit-code` (0 nothing at or above the threshold, 1 something failed, 2 error), `failed-controls`
