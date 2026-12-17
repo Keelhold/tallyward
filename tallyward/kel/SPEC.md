@@ -3,7 +3,7 @@
 
 # Keelhold Evidence Link (KEL) v0.2
 
-Status: **draft 0.2**, 2026-12-10. Reference implementation: `core.py` (this folder), library version 0.2.1.
+Status: **draft 0.2**, 2026-12-10. Reference implementation: `core.py` (this folder), library version 0.2.2.
 Schemas: `kel-0.2.schema.json` (current) and `kel-0.1.schema.json` (still accepted). Conformance vectors:
 `vectors/` (see its README).
 
@@ -133,7 +133,8 @@ is the empty context. A signature made with any non-empty context, with HashML-D
 message does not verify. Conformance vectors `vectors/mldsa-mode/` (`mldsa-01`..`mldsa-04`) test this.
 
 Detached signatures over other files (e.g. an auditor package's `SHA256SUMS`) use the same scheme with purpose
-`blob` over `canonical_json({name, producer, sha256})` (format `kel-blob-signature`).
+`blob` over `canonical_json({name, producer, sha256})` (format `kel-blob-signature`). Key validity for a blob
+signature is checked as of a time the verifier is given (section 7, library 0.2.2).
 
 ## 5. Keys and trust
 
@@ -199,6 +200,17 @@ known), missing or unknown fields, a `signatures` value that is not a list of 1.
 entries, non-canonical base64url, a signature of the wrong length for its algorithm, and a document without
 both hybrid halves, each with a clear problem instead of an exception. Conformance vectors `blob-01`..`blob-12`
 cover these cases.
+
+Changes in library 0.2.2 (format unchanged, still KEL 0.2): the blob-signature verifier honors key validity.
+A blob signature carries no time of its own, so its keys must be valid (`created` <= t < `expires`) at the
+time the caller checks "as of": the time the signed content states when it has one (a tree head's
+`timestamp`, a recorder manifest's `exported_at`, a custody event's `at`), otherwise the verification time.
+A `name` that is not Unicode text (a lone surrogate) and a `format_version` too large to print are refused
+with a problem instead of an exception. Timestamps are ASCII digits only: digits from other scripts, which
+earlier library versions let through, are refused. Conformance vector `blob-13` covers an expired key and `blob-14` a
+lone-surrogate `name`. As with a bundle's `issued_at`, the stated time is signed by the key it is judged
+against, so a holder of an expired key can back-date it: a stolen key must be revoked, and revocation is
+checked whatever the time.
 
 Deprecation: a field or version is removed only after at least 6 months' notice in this file and the
 repository CHANGELOG. Security fixes may be faster, and the notice says so.

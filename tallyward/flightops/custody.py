@@ -263,7 +263,7 @@ def _verify_custody(path, trust, allow_unsealed, now, rep) -> None:
             problems.append(f"custody event {i}: signature is for another event")
             break
         problems.extend(f"custody event {i}: {p}" for p in kel.verify_blob(kel.canonical_json(ev), sig, trust,
-                                                                             str(ev.get("by"))))
+                                                                             str(ev.get("by")), at=ev.get("at")))
         prev = kel.sha256_hex(raw)
         rep.setdefault("custody", []).append({k: ev.get(k) for k in ("action", "by", "operator", "at", "tool_version",
                                                                      "case_id", "purpose")})

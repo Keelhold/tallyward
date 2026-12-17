@@ -242,7 +242,7 @@ def sign_tree_head(log_id: str, size: int, root: bytes, signers: list, producer:
 
 
 def _sig_shape_ok(sig: Any) -> bool:
-    """Strict shape of a kel-blob-signature before it reaches kel.verify_blob. KEL library 0.2.1 checks
+    """Strict shape of a kel-blob-signature before it reaches kel.verify_blob. KEL library 0.2.1 and later check
     the same shape itself; this stays as defence in depth for vendored 0.2.0 copies."""
     if not isinstance(sig, dict) or set(sig) != {"format", "format_version", "kel_version", "producer", "name",
                                                  "sha256", "signatures"}:
@@ -276,7 +276,7 @@ def verify_tree_head(doc: Any, trust: kel.TrustStore, producer: str) -> tuple[di
         return None, ["malformed tree head signature"]
     if sig.get("name") != _sth_name(b["log_id"], b["tree_size"]):
         return None, ["tree head signature is for a different log or size"]
-    problems = kel.verify_blob(kel.canonical_json(b), sig, trust, producer)
+    problems = kel.verify_blob(kel.canonical_json(b), sig, trust, producer, at=b["timestamp"])
     return (b if not problems else None), problems
 
 
