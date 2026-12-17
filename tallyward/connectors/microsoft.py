@@ -29,6 +29,7 @@ import re
 import time
 import uuid
 
+from ..openscan.aibom import parse_json
 from . import preflight as pf
 from .base import ConnectorError, Session, paginate_odata
 from .manifest import AccessManifest, ApiCall, Permission
@@ -149,7 +150,7 @@ def jwt_claims(token: str) -> dict:
     """Payload of a JWT, unverified (used only to read our own token's `roles` and `tid`)."""
     try:
         part = token.split(".")[1]
-        return json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        return parse_json(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)), "token")
     except (IndexError, ValueError):
         return {}
 
@@ -416,7 +417,7 @@ def _as_list(v):
         return v
     if isinstance(v, str) and v.startswith("["):
         try:
-            return json.loads(v)
+            return parse_json(v, "list")
         except ValueError:
             return []
     return [v] if v else []

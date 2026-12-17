@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator
 
 from .. import __version__
+from ..openscan.aibom import parse_json
 
 USER_AGENT = f"tallyward-connect/{__version__}"
 RETRY_STATUSES = (429, 500, 502, 503, 504)
@@ -125,7 +126,9 @@ class HttpTransport:
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (https enforced above)
                 raw = r.read(MAX_BODY_BYTES + 1)
-                return Response(r.status, _json_or_none(raw), dict(r.headers.items()))
+                body = _json_or_none(raw)
+                unread = body is None and raw.strip() not in (b"", b"null")
+                return Response(r.status, body, dict(r.headers.items()), "unreadable-body" if unread else None)
         except urllib.error.HTTPError as e:
             raw = e.read(64 * 1024) if e.fp else b""
             body = _json_or_none(raw)
@@ -140,8 +143,8 @@ def _json_or_none(raw: bytes) -> Any:
     if len(raw) > MAX_BODY_BYTES:
         raise ConnectorError("response larger than the 64 MiB limit")
     try:
-        return json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        return parse_json(raw.decode("utf-8"), "response")
+    except ValueError:      # not UTF-8, not JSON, or nested too deeply
         return None
 
 
@@ -249,7 +252,7 @@ class Session:
                 continue
             if resp.ok:
                 self._respect_quota(resp)
-            else:
+            if not resp.ok or resp.error:       # a 200 whose body cannot be read is a gap too
                 self.gaps.append({"call_id": call_id, "endpoint": endpoint, "status": resp.status,
                                   "error": resp.error or f"http-{resp.status}"})
             return resp

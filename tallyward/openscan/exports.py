@@ -15,7 +15,7 @@ import json
 import os
 from urllib.parse import urlparse
 
-from .aibom import Asset
+from .aibom import Asset, parse_json
 
 EXPORT_FORMAT = "tallyward-export"
 EXPORT_VERSION = "0.1"
@@ -223,16 +223,22 @@ NORMALIZERS = {"entra": _entra, "okta": _okta, "github": _github, "bedrock": _be
                "vertex": _vertex}
 
 
+class NotAnExport(ValueError):
+    """Not JSON text, or JSON of another kind: the only files a folder scan may skip."""
+
+
 def load_export(path: str) -> dict:
     if os.path.getsize(path) > MAX_EXPORT_BYTES:
         raise ValueError(f"{path}: export larger than {MAX_EXPORT_BYTES} bytes")
     with open(path, encoding="utf-8") as fh:
         try:
-            doc = json.load(fh)
+            doc = parse_json(fh.read(), path)
         except json.JSONDecodeError as exc:
-            raise ValueError(f"{path}: not JSON ({exc.msg})") from exc
+            raise NotAnExport(f"{path}: not JSON ({exc.msg})") from exc
+        except UnicodeDecodeError as exc:
+            raise NotAnExport(f"{path}: not UTF-8 text") from exc
     if not isinstance(doc, dict) or doc.get("format") != EXPORT_FORMAT:
-        raise ValueError(f"{path}: not a {EXPORT_FORMAT} file")
+        raise NotAnExport(f"{path}: not a {EXPORT_FORMAT} file")
     fv = doc.get("format_version")
     if not isinstance(fv, str) or fv != EXPORT_VERSION:
         raise ValueError(f"{path}: unsupported export version {str(fv)[:40]!r}")

@@ -32,6 +32,36 @@ def scope_is_write(scope: str) -> bool:
     return bool(_WRITE.search(scope or ""))
 
 
+MAX_DEPTH = 64      # far past any real export; keeps every later step (asdict, json.dumps) clear of Python's own limit
+
+
+class TooDeep(ValueError):
+    """Nested past the limit. A caller that ignores files it cannot read must not ignore this one silently."""
+
+
+def check_depth(doc: Any, where: str, limit: int = MAX_DEPTH) -> Any:
+    """Return `doc`, or raise ValueError when its lists and objects nest more than `limit` deep."""
+    level = [doc]
+    for _ in range(limit + 1):
+        level = [v for o in level if isinstance(o, (dict, list)) for v in (o.values() if isinstance(o, dict) else o)]
+        if not level:
+            return doc
+    raise TooDeep(f"{where}: JSON nested too deeply")
+
+
+def parse_json(text: str, where: str, limit: int = MAX_DEPTH) -> Any:
+    """json.loads that answers deep nesting with ValueError, never RecursionError, and names the source."""
+    try:
+        doc = json.loads(text)
+    except RecursionError:
+        raise TooDeep(f"{where}: JSON nested too deeply") from None
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        raise
+    except ValueError as exc:       # a number with more digits than Python converts
+        raise ValueError(f"{where}: {exc}") from None
+    return check_depth(doc, where, limit)
+
+
 @dataclass
 class Asset:
     id: str
@@ -164,4 +194,4 @@ class AIBOM:
     @classmethod
     def load(cls, path: str) -> "AIBOM":
         with open(path, encoding="utf-8") as fh:
-            return cls.from_dict(json.load(fh))
+            return cls.from_dict(parse_json(fh.read(), path, 2 * MAX_DEPTH))     # an inventory wraps what an export held

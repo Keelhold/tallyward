@@ -595,7 +595,7 @@ def add_parsers(sub) -> None:
                                     "not independent proof)")
     dk.add_argument("--at", help="verify the bundle as of this UTC time (YYYY-MM-DDTHH:MM:SSZ)")
     dk.add_argument("--title", help="your own title, shown with a ring as chosen by the presenter (no digits, no "
-                                    "certification words such as certified, compliant, SOC, ISO, audited, guaranteed)")
+                                    "certification words such as certified, compliant, SOC, ISO, audited)")
     dk.set_defaults(func=cmd_deck)
 
     an = sub.add_parser("answers", help="answer cards for the AI-governance part of a security questionnaire, "

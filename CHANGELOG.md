@@ -28,8 +28,19 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   file prints one clear line and exits with code 2; it used to print a Python traceback.
 - `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
   list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
+- The scanner refuses a file nested more than 64 deep with a clear error; it used to raise `RecursionError`, sometimes
+  only in a later step. **Behavior change:** a folder scan skips only files that are not exports. A file nested too
+  deeply, or an export with an unsupported version, an unknown platform or a number too long to read, now stops the scan
+  and is named; it used to be left out without a message. A saved inventory nested too deeply stops a re-scan, so its
+  first-seen dates are kept. `--repo-dir` and `--github`
+  list an MCP config that is not readable JSON under `mcp_configs_unreadable` and print a warning; a workflow nested too
+  deeply counts as unparsed. The live connectors record a response they cannot read as an evidence gap.
+  `tests/test_scanner_hardening.py` swaps every field of every example export for thirteen wrong-typed values and holds
+  the inventory step to `ValueError`.
 
 ### Changed
+- Wording: two documents no longer state a coverage percentage without its date (they point at the CI setting
+  instead), "guarantees" is gone from the signing notes, and a probe's sample text carries no made-up figure.
 - `KEL_LIB_VERSION` changes whenever the bytes of `core.py` change; `tests/test_kel_blob_hardening.py` enforces it. The
   copies of `core.py` in tag v0.3.0 and on main were both labeled 0.2.1 while differing on the copyright line.
 

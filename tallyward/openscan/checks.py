@@ -22,7 +22,7 @@ from typing import Callable
 
 from .. import __version__
 from ..kel import core as kel
-from .aibom import AIBOM, SENSITIVE, STALE_DAYS
+from .aibom import AIBOM, SENSITIVE, STALE_DAYS, parse_json
 
 PRODUCER = "tallyward"
 ISO_NOTE = "ISO/IEC 42001 Annex A ids inferred from the NIST crosswalk (Annex B numbering); not verified."
@@ -143,7 +143,7 @@ def _chain_head(out_dir: str, restart_chain: bool) -> tuple[list, str | None]:
                              "--restart-chain to start a new chain on purpose (verifiers will report the restart).")
         return [], None
     with open(chain_path, encoding="utf-8") as fh:
-        chain = json.load(fh)
+        chain = parse_json(fh.read(), chain_path)
     if not chain:
         return [], None
     last = chain[-1]

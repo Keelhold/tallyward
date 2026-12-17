@@ -25,6 +25,7 @@ import os
 from typing import Any
 
 from ..openscan import checks, exports
+from ..openscan.aibom import parse_json
 from ..openscan.scan import store_evidence
 from . import manifest as tam
 from . import preflight as pf
@@ -193,7 +194,7 @@ def load_policy(path: str | None) -> dict | None:
     from .. import miniyaml
     if path.endswith(".json"):
         with open(path, encoding="utf-8") as fh:
-            doc = json.load(fh)
+            doc = parse_json(fh.read(), path)
     else:
         doc = miniyaml.load_file(path)
     if not isinstance(doc, dict):
@@ -204,9 +205,9 @@ def load_policy(path: str | None) -> dict | None:
 def check_log_files(out: str) -> list[str]:
     """Offline: does out/call-log.json stay within out/access-manifest.json?"""
     with open(os.path.join(out, "access-manifest.json"), encoding="utf-8") as fh:
-        m = json.load(fh)
+        m = parse_json(fh.read(), fh.name)
     with open(os.path.join(out, "call-log.json"), encoding="utf-8") as fh:
-        log = json.load(fh)
+        log = parse_json(fh.read(), fh.name)
     return tam.check_call_log(m, log)
 
 

@@ -22,7 +22,7 @@ honest. It is a disclosure, not a certification.
 
 | Risk with AI-written code | Control |
 |---|---|
-| Code that looks right but is wrong | unit, adversarial and randomized tests; KEL conformance vectors with known answers; RFC 6962 known-answer roots for the transparency log; CI on Python 3.10 and 3.12 plus an 85 % line and branch coverage floor |
+| Code that looks right but is wrong | unit, adversarial and randomized tests; KEL conformance vectors with known answers; RFC 6962 known-answer roots for the transparency log; CI on Python 3.10 and 3.12 plus a line and branch coverage floor that fails the build (`--fail-under=85` in `.github/workflows/ci.yml`) |
 | Security bugs | CodeQL (`security-extended`) on every pull request and weekly; OpenSSF Scorecard; strict parsers with size and depth limits; a threat model per component ([THREAT_MODEL.md](THREAT_MODEL.md)) |
 | Invented facts in documents (standards ids, vendor APIs, counts) | ids not checked against the published text are marked "unverified"; vendor payload fields that were not confirmed are listed as such ([VANTA.md](VANTA.md), [MAPPING_PACKS.md](MAPPING_PACKS.md)); `tests/test_docs_claims.py` fails on stated test counts, stale statements, versions that differ from the code and broken links |
 | Over-claiming compliance | mappings say `basis: judgment`; coverage levels are full, partial, evidence-only or not covered, and checks that do not verify a requirement are not mapped to it (for example, recorded activity is not mapped to EU AI Act Art. 12) |

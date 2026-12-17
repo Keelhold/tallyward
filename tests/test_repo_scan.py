@@ -212,6 +212,17 @@ class RepoScanTest(unittest.TestCase):
                             sleep=slept.append)
         self.assertEqual([r.full_url.split("/")[4] for r in self.requests], ["two"])
         self.assertEqual((ix["repos_scanned"], ix["results_reused_from_earlier_run"]), (2, 1))
+        # a config that could not be read is named in the log, for a reused result too
+        cached = os.path.join(out, "repos", "octo__one.json")
+        with open(cached, encoding="utf-8") as fh:
+            old = json.load(fh)
+        old["details"]["mcp_configs_unreadable"] = [".mcp.json"]
+        with open(cached, "w", encoding="utf-8") as fh:
+            json.dump(old, fh)
+        said = []
+        repo.run_batch(["octo/one", "octo/two"], out, opener=self.opener, sleep=slept.append, log=said.append)
+        self.assertEqual([m for m in said if "warning" in m],
+                         ["warning: octo/one: '.mcp.json' is not readable JSON; its MCP servers are not counted"])
         # a cached result of another analysis version is not reused; --fresh ignores the cache
         cached = os.path.join(out, "repos", "octo__one.json")
         with open(cached, encoding="utf-8") as fh:
