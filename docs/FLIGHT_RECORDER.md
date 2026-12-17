@@ -296,7 +296,7 @@ Reads each shell command an agent wants to run (bash, zsh, sh, PowerShell) and a
 confirms first) or **deny**, with a signed receipt for every ask and deny.
 
 It is a guard against an agent's mistakes, not a sandbox: it reads the command text, so a determined program can
-still do harm in a form it does not recognise. Run agents with least privilege as well.
+still do harm in a form it does not recognize. Run agents with least privilege as well.
 
 What it stops: recursive deletes of roots or home, disk formats, dropped databases, deleted cloud volumes, buckets,
 clusters and stacks, `terraform destroy`, HTTP DELETEs against APIs (the 2026 PocketOS incident was one `curl -X DELETE`),
