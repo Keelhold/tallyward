@@ -217,6 +217,22 @@ def cmd_demo10x(a) -> int:
     return demo10x.run(a.out, a.with_products)
 
 
+def cmd_missing(a) -> int:
+    from . import missing
+    try:
+        m = missing.find(a.scan_dir)
+        for path, text in ((a.md, missing.to_markdown(m)), (a.json_out, json.dumps(m, indent=2, sort_keys=True) + "\n")):
+            if path:
+                with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+    except (OSError, ValueError, KeyError) as exc:
+        return _err(str(exc))
+    for q in m["must_fix"] + m["must_confirm"]:
+        print(("FIX      " if q in m["must_fix"] else "CONFIRM  ") + q["ask"])
+    print(f"{len(m['given'])} inputs read, {len(m['must_fix'])} to fix, {len(m['must_confirm'])} to confirm")
+    return 1 if m["must_fix"] else 0
+
+
 def cmd_readiness_check(a) -> int:
     from . import readiness
     from ..kel import core as kel
@@ -326,6 +342,13 @@ def add_parsers(sub) -> None:
     r.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: verify the bundle while generating")
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
+
+    ms = sub.add_parser("missing", help="what the scan was not given: things the inputs point to that no input "
+                                        "describes, empty or old exports, platforms to confirm; writes a sign-off sheet")
+    ms.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    ms.add_argument("--md", help="sign-off sheet to write (Markdown)")
+    ms.add_argument("--json", dest="json_out", help="JSON file with the same findings")
+    ms.set_defaults(func=cmd_missing)
 
     rc = sub.add_parser("readiness-check", help="rebuild a readiness report from its scan folder and fail "
                                                 "if any figure in the report differs")
