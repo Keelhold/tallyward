@@ -14,7 +14,7 @@ python -m tallyward demo-10x --with-products ../   # use real Keydue / agent-led
 The demo: fake org with 40 AI assets on six platforms; `scan` in well under a second; the graph finds the 3
 planted ghost-agent candidates (and does not flag 3 near-misses); Tallyward's hub works with zero connected
 products; Keydue, agent-ledger and ai-vendor-kit each run their own `kel-export --demo` as separate processes
-that never import Tallyward (if a product is not installed, a bundle labelled SIMULATED stands in, as in public
+that never import Tallyward (if a product is not installed, a bundle labeled SIMULATED stands in, as in public
 CI); the hub ingests all four; a combined auditor package verifies offline; a tampered bundle, a replayed
 bundle and a tampered package are all refused; the usage meter counts 40 monitored assets.
 
@@ -41,7 +41,7 @@ bundle and a tampered package are all refused; the usage meter counts 40 monitor
 | Export parsers for Entra/Agent 365, Okta, GitHub, AWS Bedrock, Azure AI Foundry, Vertex | Real code over documented export shapes | Export field names are modelled on public API docs and **not checked against live tenants** |
 | Live API adapters (all 12 connectors) | | Stubs: `fetch_live()` raises and lists the calls and read-only scopes it would use |
 | Purview/Defender for Cloud Apps, Google Workspace, OpenAI and Anthropic compliance logs, Salesforce, Wiz | | Specs only (scopes, calls); no parser yet |
-| The organisation in the demo | | Fake ("Acme Fabrication (demo)"), every name and date invented |
+| The organization in the demo | | Fake ("Acme Fabrication (demo)"), every name and date invented |
 | AI-BOM merge (first seen, added/removed/changed) | Real | "Live" = per scan; no hosted polling |
 | Toxic-combinations graph and ghost-agent rule | Real fixed rules, no AI | ASI tags are the maintainers' judgment |
 | Control checks + framework mappings | Real | Mappings are judgment; ISO 42001 ids unverified |
@@ -51,7 +51,7 @@ bundle and a tampered package are all refused; the usage meter counts 40 monitor
 | CycloneDX 1.6 ML-BOM export | Real | Not validated against the CycloneDX schema in CI yet |
 | OCSF, Vanta, Sentinel, Jira, Slack, Teams | Payload builders | Delivery is a stub; OCSF `ai_agent` attribute names, Vanta built-in types and the Sentinel stream must be checked against vendor schemas |
 | Usage meter | Real counting (hashed asset ids) | No payments, by design |
-| Keydue / agent-ledger / ai-vendor-kit bundles | Real exporters in each product's repo | In Tallyward's public CI they are SIMULATED (private repos) and labelled so |
+| Keydue / agent-ledger / ai-vendor-kit bundles | Real exporters in each product's repo | In Tallyward's public CI they are SIMULATED (private repos) and labeled so |
 
 ## Ghost-agent rule
 

@@ -52,6 +52,10 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ### Changed
 
+- Printed text uses American spelling. The TW-DATA-01 control title changed with it, so the id of the full
+  11-control catalogue (`rule_version`) changes from `tallyward-controls@sha256:ea67ce37dfde4c20` to
+  `tallyward-controls@sha256:de24092e84b3bef6`. The checks themselves are the same, and scans signed earlier still
+  verify. Check a readiness report made by 0.3.0 with 0.3.0: this build words some of its text differently.
 - The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then
   Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
   `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the
