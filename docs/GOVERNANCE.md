@@ -71,7 +71,7 @@ Also on `main` (open parts are Apache-2.0):
 - **Findings lifecycle** ([docs/FINDINGS.md](FINDINGS.md)): stable ids, open/acknowledged/suppressed/resolved, owners, tamper-evident history, suppressions with expiry and a second-person approver signed into KEL, per-rule thresholds.
 - **Mapping packs** ([docs/MAPPING_PACKS.md](MAPPING_PACKS.md)): AIUC-1, EU AI Act Art. 12/19/26 logging, AICPA TQA 9561 topics, with coverage levels and unverified ids marked.
 - **Vanta integration library** ([docs/VANTA.md](VANTA.md)): OAuth 2.0 and an hourly sync of findings as Vanta vulnerability resources, tested on fixtures only; unconfirmed payload fields are listed.
-- **Live read-only connectors v0.1** ([docs/CONNECTORS.md](CONNECTORS.md)): `tallyward connect` for AWS (Bedrock Agents, AgentCore, Agent Registry, agent IAM roles, CloudTrail), Microsoft (Entra Agent ID, service principals, audit logs; opt-in Defender and Agent 365), GitHub, Okta and Google (Agent Platform, Gemini Enterprise, Workspace audit). Each emits the same `tallyward-export` files `scan` reads, refuses calls outside its access manifest, logs every call without payloads, and signs manifest plus call log into KEL; `tallyward connect preflight` checks permissions, logging, licences, region and terms. **Not yet tested against a live tenant**: synthetic fixtures only.
+- **Live read-only connectors v0.1** ([docs/CONNECTORS.md](CONNECTORS.md)): `tallyward connect` for AWS (Bedrock Agents, AgentCore, Agent Registry, agent IAM roles, CloudTrail), Microsoft (Entra Agent ID, service principals, audit logs; opt-in Defender and Agent 365), GitHub, Okta and Google (Agent Platform, Gemini Enterprise, Workspace audit). Each emits the same `tallyward-export` files `scan` reads, refuses calls outside its access manifest, logs every call without payloads, and signs manifest plus call log into KEL; `tallyward connect preflight` checks permissions, logging, licenses, region and terms. **Not yet tested against a live tenant**: synthetic fixtures only.
 - Listing assets: a draft A2A Agent Card ([docs/agent-card.json](agent-card.json)), an SSDF self-assessment ([docs/SSDF.md](SSDF.md)) and an AI-assisted development disclosure ([docs/AI_DEVELOPMENT.md](AI_DEVELOPMENT.md)).
 
 ## Planned, not built
@@ -250,12 +250,12 @@ Many AI governance platforms build their inventory from connected platforms and 
 5. Egress and proxy logs, OpenTelemetry GenAI traces.
 6. A hosted tier for scheduled collection and history.
 
-## Licences in detail
+## Licenses in detail
 
-Tallyward has three licences; [LICENSING.md](../LICENSING.md) lists which file is under which.
+Tallyward has three licenses; [LICENSING.md](../LICENSING.md) lists which file is under which.
 
 - **KEL specification** (`tallyward/kel/*.md`): [CC-BY-4.0](../tallyward/kel/LICENSE-SPEC).
 - **KEL schema, reference library, offline verifier, transparency log and receipt importer** (`tallyward/kel/`), the **open offline scan** (`tallyward/openscan/`, the `tallyward-scan` command), the **MCP server** (`tallyward/openmcp/`), the **flight recorder** (`tallyward/recorder/`) and the **GitHub Action** (`action.yml`): [Apache-2.0](../tallyward/kel/LICENSE).
 - **Everything else**: source-available under the [PolyForm Small Business License 1.0.0](../LICENSE): free for companies with fewer than 100 people and less than USD 1M revenue, and for personal and research use. Larger companies need a commercial license; see [COMMERCIAL.md](../COMMERCIAL.md). Pricing for hosted plans is separate.
 
-The KEL specification, schema, test vectors and verifier will never be moved to a narrower licence. Copyright S.V., trading as Invictra.
+The KEL specification, schema, test vectors and verifier will never be moved to a narrower license. Copyright S.V., trading as Invictra.

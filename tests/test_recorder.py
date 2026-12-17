@@ -18,7 +18,7 @@ from tallyward.recorder.bundle import export_bundle, is_flight_bundle, verify_bu
 from tallyward.recorder.signer import RemoteSink, SignerServer, serve_stream, parse_address
 from tallyward.recorder.store import RecorderCore, RunSealed, StoreLocked, check_record
 
-from recorder_fakes import FakeTSA, TempDir, fake_token, keys, trust
+from recorder_fakes import FakeCA, FakeTSA, TempDir, fake_token, keys, trust
 
 
 def _read(path, mode="rb", **kw):
@@ -381,6 +381,31 @@ class AnchorTest(unittest.TestCase):
             tsa.verify_token(bytes(tok), dg, tsa.load_roots())
         with self.assertRaisesRegex(tsa.TSAError, "CMS SignedData"):
             tsa.verify_token(fake_token(dg), dg, tsa.load_roots())
+
+    def test_a_non_ca_certificate_cannot_vouch_for_a_tsa(self):
+        # someone with an ordinary TLS leaf under a trusted root issues themselves a "TSA" certificate
+        import datetime as dt
+        from cryptography import x509
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+        dg, fc = b"\x09" * 32, FakeCA("Leaf Abuse")
+        root, now = fc.ca, dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc)
+        self.assertIn("Leaf Abuse TSA", tsa.verify_token(fc.token(dg), dg, [root])["tsa"])   # control
+        name = lambda cn: x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, cn)])  # noqa: E731
+        leaf_key = ec.generate_private_key(ec.SECP256R1())
+        base = lambda b: b.not_valid_before(now).not_valid_after(now + dt.timedelta(days=365))  # noqa: E731
+        leaf = (base(x509.CertificateBuilder()).subject_name(name("shop.example")).issuer_name(root.subject)
+                .public_key(leaf_key.public_key()).serial_number(77)
+                .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+                .sign(fc.ca_key, hashes.SHA256()))
+        fc.cert = (base(x509.CertificateBuilder()).subject_name(name("Forged TSA")).issuer_name(leaf.subject)
+                   .public_key(fc.key.public_key()).serial_number(78)
+                   .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.TIME_STAMPING]), critical=True)
+                   .sign(leaf_key, hashes.SHA256()))
+        fc.ca = leaf                                          # the token now carries forged TSA + leaf
+        with self.assertRaisesRegex(tsa.TSAUntrusted, "not a CA"):
+            tsa.verify_token(fc.token(dg), dg, [root])
 
     def _verify(self, d, timestamper, n=6, **kw):
         rec = _run(os.path.join(d, "r"), n=n, timestamper=timestamper, **kw)

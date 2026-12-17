@@ -20,8 +20,8 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
   `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the
   option more than once.
-- `verify` checks each time-stamp token fully (imprint, CMS signature, time-stamping certificate, chain to
-  `tallyward/recorder/tsa-roots.pem` or `--tsa-ca`) and reports `anchored at <time> by <TSA>` or `not anchored:
+- `verify` checks each time-stamp token fully (imprint, CMS signature, a time-stamping certificate whose critical EKU
+  names timeStamping only, a chain of CA certificates to `tallyward/recorder/tsa-roots.pem` or `--tsa-ca`) and reports `anchored at <time> by <TSA>` or `not anchored:
   history could have been rewritten by the key holder`. Reports gain `anchor` and `anchor_status`.
 - The README covers the recorder only; the AI governance features and the Governance Index moved to
   [docs/GOVERNANCE.md](docs/GOVERNANCE.md).

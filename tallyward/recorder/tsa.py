@@ -211,8 +211,8 @@ def _gen_time(text: str):
 def verify_token(token: bytes, digest: bytes, roots: list) -> dict:
     """Check an RFC 3161 TimeStampToken fully: its TSTInfo is over `digest`, the CMS signature
     (RFC 5652 signed attributes) verifies with the signer certificate, that certificate has the
-    timeStamping EKU, and it chains through the token's certificates to one of `roots`, every
-    certificate valid at genTime. Returns {gen_time (ISO 8601), tsa (signer subject)}; raises
+    timeStamping EKU (critical, the only purpose), and it chains through CA certificates in the
+    token to one of `roots`, every certificate valid at genTime. Returns {gen_time (ISO 8601), tsa (signer subject)}; raises
     TSAUntrusted for an unknown root and TSAError for anything else.
     shortcut: the ESS signing-certificate attribute and revocation are not checked; add them if a
     verifier must reject a token from a TSA key that was later revoked."""
@@ -259,14 +259,18 @@ def verify_token(token: bytes, digest: bytes, roots: list) -> dict:
     if _kids(si[4][2], 0x30)[0][1] == OID_RSA_PSS:
         raise TSAError("RSASSA-PSS signer info is not supported")
     if sid[0] == 0x30:                                       # issuerAndSerialNumber
-        serial = int.from_bytes(_kids(sid[2])[1][1], "big", signed=True)
-        signer = next((x for x in certs if x.serial_number == serial), None)
+        ias = _kids(sid[2])
+        serial = int.from_bytes(ias[1][1], "big", signed=True)
+        signer = next((x for x in certs if x.serial_number == serial and x.issuer.public_bytes() == ias[0][2]), None)
     else:                                                    # [0] subjectKeyIdentifier
         signer = next((x for x in certs if _ski(x) == sid[1]), None)
     if signer is None:
         raise TSAError("token does not carry its signer certificate")
     signed = b"\x31" + si[3][2][1:]                          # signature is over the attributes as a SET
-    pub = signer.public_key()
+    try:
+        pub = signer.public_key()
+    except Exception:  # noqa: BLE001 - UnsupportedAlgorithm or a malformed key: never let a token crash verify
+        raise TSAError("TSA certificate key cannot be read") from None
     try:
         if isinstance(pub, rsa.RSAPublicKey):
             pub.verify(si[5][1], signed, padding.PKCS1v15(), h())
@@ -277,10 +281,11 @@ def verify_token(token: bytes, digest: bytes, roots: list) -> dict:
     except InvalidSignature:
         raise TSAError("TSA signature does not verify (token altered or forged)") from None
     try:
-        eku = signer.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value
+        eku = signer.extensions.get_extension_for_class(x509.ExtendedKeyUsage)
     except x509.ExtensionNotFound:
-        eku = []
-    if x509.oid.ExtendedKeyUsageOID.TIME_STAMPING not in eku:
+        eku = None
+    # RFC 3161 section 2.3: the EKU is critical and names timeStamping only
+    if eku is None or not eku.critical or list(eku.value) != [x509.oid.ExtendedKeyUsageOID.TIME_STAMPING]:
         raise TSAError("signer certificate is not a time-stamping certificate")
     _chain(signer, certs, roots, gen)
     return {"gen_time": gen.strftime("%Y-%m-%dT%H:%M:%SZ"), "tsa": signer.subject.rfc4514_string()}
@@ -298,6 +303,7 @@ def _chain(cert, certs: list, roots: list, at) -> None:
     from cryptography.hazmat.primitives import serialization as ser
     spki = lambda x: x.public_key().public_bytes(ser.Encoding.DER, ser.PublicFormat.SubjectPublicKeyInfo)  # noqa: E731
     root_keys = {spki(r) for r in roots}
+    depth = 0                                                # CA certificates between `cert` and the TSA
     for _ in range(8):
         if spki(cert) in root_keys:                          # a root, or a cross-signed copy of one
             return
@@ -310,11 +316,30 @@ def _chain(cert, certs: list, roots: list, at) -> None:
                 cert.verify_directly_issued_by(parent)
             except Exception:  # noqa: BLE001 - InvalidSignature, or an algorithm we cannot check
                 continue
-            cert = parent
+            if not _may_issue(parent, depth):
+                raise TSAUntrusted(f"{parent.subject.rfc4514_string()[:80]} is not a CA allowed to issue "
+                                   "this certificate (a TLS or code-signing certificate cannot vouch for a TSA)")
+            cert, depth = parent, depth + 1
             break
         else:
             raise TSAUntrusted(f"TSA {cert.subject.rfc4514_string()[:80]} does not chain to a trusted root")
     raise TSAUntrusted("certificate chain too long")
+
+
+def _may_issue(ca, below: int) -> bool:
+    """RFC 5280 4.2.1.3, 4.2.1.9: an issuer must be a CA with keyCertSign, and `below` intermediates
+    may sit under it only if its path length allows."""
+    from cryptography import x509
+    try:
+        bc = ca.extensions.get_extension_for_class(x509.BasicConstraints).value
+    except x509.ExtensionNotFound:
+        return False
+    if not bc.ca or (bc.path_length is not None and below > bc.path_length):
+        return False
+    try:
+        return ca.extensions.get_extension_for_class(x509.KeyUsage).value.key_cert_sign
+    except x509.ExtensionNotFound:
+        return True
 
 
 DEFAULT_TSAS = ("http://timestamp.digicert.com", "http://timestamp.sectigo.com")

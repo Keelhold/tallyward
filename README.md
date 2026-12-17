@@ -8,8 +8,8 @@ public key.
 Each action becomes a receipt signed with Ed25519 and chained to the one before it. Every 256 receipts, every 5
 seconds and at the end of a run, the recorder signs a Merkle checkpoint over all receipts so far with Ed25519 and
 ML-DSA-65. By default it also sends the hash of the latest checkpoint to a public RFC 3161 time-stamp authority
-(DigiCert, then Sectigo if DigiCert fails), so whoever holds the signing key cannot rewrite the run later without
-it showing.
+(DigiCert, then Sectigo if DigiCert fails). The authority's signed time shows the run existed in that form by then;
+if the key holder rewrites it later, the rewrite can only carry a later time.
 
 ## Quickstart
 
@@ -64,14 +64,14 @@ model: [docs/FLIGHT_RECORDER.md](docs/FLIGHT_RECORDER.md#threat-model), the outs
 Status: v0.3.0 (see [CHANGELOG.md](CHANGELOG.md)), pre-1.0. Python 3.10+; the recorder needs `cryptography>=44`
 (the `kel` extra).
 
-## Licence
+## License
 
 The recorder (`tallyward/recorder/`), its verifier and the KEL receipt format (`tallyward/kel/`) are Apache-2.0;
 the KEL specification text is CC-BY-4.0. Most of the rest of the repository is source-available under the
 PolyForm Small Business License 1.0.0 (free for companies under 100 people and USD 1M revenue), and contributions
 to those parts are under a [CLA](CLA.md). Tallyward as a whole is not open source. [LICENSING.md](LICENSING.md)
-lists the licence of each file. The KEL specification, schema, test vectors and verifier will never be moved to a
-narrower licence.
+lists the license of each file. The KEL specification, schema, test vectors and verifier will never be moved to a
+narrower license.
 
 ## More
 
