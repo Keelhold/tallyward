@@ -270,6 +270,18 @@ class ReadinessTest(unittest.TestCase):
         open(paths[1], "w", encoding="utf-8", newline="\n").write(re.sub(r"FAILED: [^\n]*", "FAILED: nothing much", t))
         self.assertEqual(len(readiness.check(d, paths[1], trust_path=self.trust)), 2)   # an edited failure line is caught
 
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_a_report_made_after_expiry_matches_in_every_form(self):
+        d = os.path.join(self.tmp, "expired")
+        os.makedirs(d, exist_ok=True)
+        r = readiness.build(self.signed, title="Audit FAILED: last year")
+        r["evidence"].update(verified=False, problems=["expired at 2027-03-10T00:00:00Z (verify with --at <time> & check)"])
+        for name, text in (("r.md", readiness.to_markdown(r)), ("r.html", readiness.to_html(r)),
+                           ("r.json", json.dumps(r, indent=2, sort_keys=True))):
+            p = os.path.join(d, name)
+            open(p, "w", encoding="utf-8", newline="\n").write(text)
+            self.assertEqual(readiness.check(self.signed, p, title="Audit FAILED: last year"), [], name)
+
     def test_cli_writes_html_md_json(self):
         out = os.path.join(self.tmp, "cli")
         buf = io.StringIO()

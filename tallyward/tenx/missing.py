@@ -42,7 +42,7 @@ def find(scan_dir: str, today: dt.date | None = None) -> dict:
         assets = list(assets.values()) if isinstance(assets, dict) else assets
         ids = {a["id"] for a in assets}
         sources = [{"platform": str(s["platform"]), "file": str(s["file"]), "sha256": str(s.get("sha256") or ""),
-                    "exported_at": s.get("exported_at"), "assets": int(s.get("assets") or 0)} for s in bom.get("sources", [])]
+                    "exported_at": s.get("exported_at"), "assets": max(0, int(s.get("assets") or 0))} for s in bom.get("sources", [])]
         refs = sorted((str(a["id"]), r) for a in assets for r in set(_strs(a.get("uses")) + _strs(a.get("delegates_to"))) - ids)
     except (ValueError, TypeError, AttributeError, KeyError, OverflowError) as exc:
         raise ValueError(f"{path}: not a Tallyward inventory ({type(exc).__name__}: {exc})") from None
