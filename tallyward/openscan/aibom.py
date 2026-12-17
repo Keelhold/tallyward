@@ -21,6 +21,7 @@ FORMAT_VERSION = "0.1"
 KINDS = ("agent", "model", "tool", "mcp_server", "vendor")
 SENSITIVE = {"pii", "phi", "pci", "secrets", "financial", "credentials", "customer"}
 STALE_DAYS = 90
+OPTIONAL = ("owner_left_on", "co_owners", "granted_by")
 
 # A scope grants write if its name says so. Deliberately broad: a false "write"
 # costs a review, a missed one hides risk.
@@ -55,9 +56,17 @@ class Asset:
     source: str = ""
     first_seen: str | None = None
     last_seen: str | None = None
+    # Person facts, written only when known so unchanged inventories keep the same bytes.
+    owner_left_on: str | None = None       # YYYY-MM-DD the owner left, when the export says
+    co_owners: list[dict] = field(default_factory=list)   # {owner, owner_status, left_on}
+    granted_by: list[dict] = field(default_factory=list)  # {who, how: admin|user|unknown, scope}
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        for k in OPTIONAL:
+            if not d[k]:
+                del d[k]
+        return d
 
     @classmethod
     def from_dict(cls, d: dict) -> "Asset":
@@ -96,6 +105,7 @@ class AIBOM:
     def __init__(self, org: str = "", as_of: str | None = None):
         self.org = org
         self.as_of = as_of or dt.date.today().isoformat()
+        self.org_domains: list[str] = []
         self.assets: dict[str, Asset] = {}
         self.sources: list[dict] = []
         self.changes: dict[str, list] = {"added": [], "removed": [], "changed": []}
@@ -125,7 +135,7 @@ class AIBOM:
     def merge_previous(self, prev: "AIBOM") -> None:
         """Carry first_seen and record what changed since the previous AI-BOM."""
         watched = ("owner", "owner_status", "scopes", "uses", "delegates_to", "external", "verified",
-                   "capabilities", "data_classes")
+                   "capabilities", "data_classes") + OPTIONAL
         for aid, a in self.assets.items():
             old = prev.assets.get(aid)
             if old is None:
@@ -138,10 +148,12 @@ class AIBOM:
         self.changes["removed"] = sorted(set(prev.assets) - set(self.assets))
 
     def to_dict(self) -> dict:
-        return {"format": FORMAT, "format_version": FORMAT_VERSION, "org": self.org, "as_of": self.as_of,
-                "summary": {"assets": len(self.assets), "by_kind": self.by_kind(), "by_platform": self.by_platform()},
+        d = {"format": FORMAT, "format_version": FORMAT_VERSION, "org": self.org, "as_of": self.as_of}
+        if self.org_domains:
+            d["org_domains"] = self.org_domains
+        return d | {"summary": {"assets": len(self.assets), "by_kind": self.by_kind(), "by_platform": self.by_platform()},
                 "sources": self.sources, "changes": self.changes,
-                "assets": [self.assets[k].to_dict() for k in sorted(self.assets)]}
+                    "assets": [self.assets[k].to_dict() for k in sorted(self.assets)]}
 
     def save(self, path: str) -> bytes:
         data = (json.dumps(self.to_dict(), indent=2, sort_keys=False) + "\n").encode("utf-8")
@@ -156,6 +168,7 @@ class AIBOM:
             raise ValueError("not a tallyward-aibom document")
         b = cls(d.get("org", ""), d.get("as_of"))
         b.sources = d.get("sources", [])
+        b.org_domains = d.get("org_domains", [])
         for x in d.get("assets", []):
             a = Asset.from_dict(x)
             b.assets[a.id] = a

@@ -11,6 +11,7 @@ simplified. They have NOT been checked against live tenants.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 from urllib.parse import urlparse
@@ -59,6 +60,36 @@ def _vendor_assets(platform: str, models: list[Asset]) -> list[Asset]:
     return list(seen.values())
 
 
+def _day(v) -> str | None:
+    """YYYY-MM-DD from an ISO date or timestamp, else None."""
+    try:
+        return dt.date.fromisoformat(str(v)[:10]).isoformat() if v else None
+    except ValueError:
+        return None
+
+
+def _entra_owner(o: dict) -> dict:
+    gone = o.get("deletedDateTime")
+    return {"owner": o.get("userPrincipalName"),
+            "owner_status": "active" if o.get("accountEnabled") and not gone else "departed",
+            "left_on": _day(o.get("employeeLeaveDateTime") or gone)}
+
+
+# Entra consentType: AllPrincipals = admin consent for the tenant, Principal = one user's consent.
+_CONSENT = {"allprincipals": "admin", "principal": "user", "admin": "admin", "end_user": "user"}
+
+
+def _granted_by(grants: list[dict], scope_key: str, how_key: str, who) -> list[dict]:
+    """Who consented to each grant; grants that say nothing about it are left out (no bytes change)."""
+    out = []
+    for g in grants:
+        how, w = g.get(how_key), who(g)
+        if how or w:
+            out.append({"who": w or None, "how": _CONSENT.get(str(how).lower(), "unknown"),
+                        "scope": g.get(scope_key) or ""})
+    return out
+
+
 def _ref(platform: str, kind: str, ids) -> list[str]:
     return [f"{platform}:{kind}:{i}" for i in ids or []]
 
@@ -70,14 +101,17 @@ def _entra(doc: dict, dom: list[str]) -> list[Asset]:
     models = [_model_asset("entra", m["id"], m.get("displayName", m["id"]), m.get("publisher"))
               for m in doc.get("models", [])]
     for a in doc.get("agents", []):
-        owners = a.get("owners") or []
-        owner = owners[0].get("userPrincipalName") if owners else None
-        status = "unknown" if not owners else ("active" if owners[0].get("accountEnabled") else "departed")
+        owners = [_entra_owner(o) for o in a.get("owners") or []]
+        # The agent has an owner if ANY owner is active: the first active one is the owner, the rest co-owners.
+        lead = next((o for o in owners if o["owner_status"] == "active"), owners[0] if owners else None)
+        co = [o for o in owners if o is not lead]
         last = (a.get("signInActivity") or {}).get("lastSignInDateTime")
         grants = a.get("oauth2PermissionGrants") or []
         out.append(Asset(
             id=f"entra:agent:{a['id']}", kind="agent", name=a.get("displayName", a["id"]), platform="entra",
-            owner=owner, owner_status=status,
+            owner=lead and lead["owner"], owner_status=lead["owner_status"] if lead else "unknown",
+            owner_left_on=lead and lead["left_on"], co_owners=co,
+            granted_by=_granted_by(grants, "scope", "consentType", lambda g: g.get("principalId")),
             scopes=[s for g in grants for s in str(g.get("scope", "")).split()],
             data_classes=list(a.get("dataClassifications", [])),
             uses=_ref("entra", "tool", a.get("tools")) + _ref("entra", "model", a.get("models")),
@@ -96,11 +130,16 @@ def _okta(doc: dict, dom: list[str]) -> list[Asset]:
         owner = (a.get("profile") or {}).get("owner") or {}
         login = owner.get("login")
         st = str(owner.get("status", "")).upper()
-        status = "unknown" if not login else ("departed" if st in ("DEPROVISIONED", "SUSPENDED") else "active")
+        gone = st in ("DEPROVISIONED", "SUSPENDED")
+        status = "unknown" if not login else ("departed" if gone else "active")
         grants = a.get("grants") or []
         out.append(Asset(
             id=f"okta:agent:{a['id']}", kind="agent", name=a.get("label", a["id"]), platform="okta",
-            owner=login, owner_status=status, scopes=[g.get("scopeId", "") for g in grants],
+            owner=login, owner_status=status, owner_left_on=_day(owner.get("statusChanged")) if gone else None,
+            # Okta OAuth2ScopeConsentGrant: source ADMIN | END_USER; userId for a user's consent, else createdBy.
+            granted_by=_granted_by(grants, "scopeId", "source",
+                                   lambda g: g.get("userId") or (g.get("createdBy") or {}).get("id")),
+            scopes=[g.get("scopeId", "") for g in grants],
             data_classes=list(a.get("dataClasses", [])), uses=_ref("okta", "tool", a.get("tools")),
             human_approval=a.get("requiresApproval"),
             credentials=[{"id": g.get("id", f"grant-{i}"), "type": "oauth", "created": g.get("created"),

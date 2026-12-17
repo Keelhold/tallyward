@@ -66,6 +66,7 @@ def inventory(paths: list[str], out: str, *, org: str | None = None,
     as_of = as_of or max(str(d.get("exported_at", ""))[:10] for _, d, _ in docs) or None
     org = org or next((d.get("tenant") for _, d, _ in docs if d.get("tenant")), "unknown")
     bom = AIBOM(org, as_of)
+    bom.org_domains = sorted({str(x).lower() for _, d, _ in docs for x in d.get("org_domains") or []})
     for f, doc, digest in docs:
         assets = exports.normalize(doc)
         for a in assets:

@@ -317,5 +317,16 @@ class OutputsTest(unittest.TestCase):
         self.assertIsNone(outputs.kel_ref(bundle, "TW-NOPE-01")["record_id"])
 
 
+class FakeOrgPersonFactsTest(unittest.TestCase):
+    def test_fake_org_carries_person_facts(self):
+        a = fake_bom().assets
+        self.assertEqual(a["entra:agent:finance-recon"].owner_left_on, "2026-05-15")
+        sales = a["entra:agent:sales-summary"]
+        self.assertEqual((sales.owner, sales.owner_status), ("bob@acme.example", "active"))
+        self.assertEqual(sales.co_owners, [{"owner": "mia@acme.example", "owner_status": "departed",
+                                            "left_on": "2026-09-30"}])
+        self.assertEqual(a["okta:agent:survey-analyzer"].owner_left_on, "2026-10-01")
+
+
 if __name__ == "__main__":
     unittest.main()

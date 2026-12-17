@@ -9,6 +9,7 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+- AI-BOM keeps the facts a leaver check needs: `owner_left_on`, `co_owners` and `granted_by` on agents (written only when the export carries them), and top-level `org_domains`. An Entra agent with several owners is owned while any owner is active. Format stays 0.1: the change is additive and unchanged inventories keep the same bytes.
 - `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
 - `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
 

@@ -11,6 +11,7 @@ from contextlib import redirect_stderr, redirect_stdout
 
 from tallyward.kel import core as kel
 from tallyward.openscan import checks, cli, exports, scan
+from tallyward.openscan.aibom import AIBOM
 
 EXPORT = {
     "format": "tallyward-export", "format_version": "0.1", "platform": "entra", "tenant": "example-org",
@@ -154,6 +155,78 @@ class OpenScanTest(unittest.TestCase):
         with self.assertRaises(checks.ChainError):
             scan.run([self.export], self.out, key_dir=keys)
         self.assertTrue(scan.run([self.export], self.out, key_dir=keys, restart_chain=True)["bundle"])
+
+
+def _doc(platform: str, **body) -> dict:
+    return {"format": "tallyward-export", "format_version": "0.1", "platform": platform, **body}
+
+
+class PersonFactsTest(unittest.TestCase):
+    """Leaver facts survive normalisation: leave dates, co-owners, who granted access, org domains."""
+
+    def _agent(self, doc, aid):
+        return next(a for a in exports.normalize(doc) if a.id == aid)
+
+    def test_entra_any_active_owner_keeps_the_agent_owned(self):
+        a = self._agent(_doc("entra", agents=[{"id": "x", "owners": [
+            {"userPrincipalName": "gone@example.org", "accountEnabled": False,
+             "employeeLeaveDateTime": "2026-09-30T00:00:00Z"},
+            {"userPrincipalName": "here@example.org", "accountEnabled": True}]}]), "entra:agent:x")
+        self.assertEqual((a.owner, a.owner_status, a.owner_left_on), ("here@example.org", "active", None))
+        self.assertEqual(a.co_owners, [{"owner": "gone@example.org", "owner_status": "departed",
+                                        "left_on": "2026-09-30"}])
+
+    def test_entra_leave_date_and_deleted_owner(self):
+        a = self._agent(_doc("entra", agents=[{"id": "x", "owners": [
+            {"userPrincipalName": "d@example.org", "accountEnabled": True,
+             "deletedDateTime": "2026-08-01T10:00:00Z"}]}]), "entra:agent:x")
+        self.assertEqual((a.owner_status, a.owner_left_on, a.co_owners), ("departed", "2026-08-01", []))
+
+    def test_entra_granted_by(self):
+        a = self._agent(_doc("entra", agents=[{"id": "x", "oauth2PermissionGrants": [
+            {"id": "g1", "scope": "Mail.Send", "consentType": "AllPrincipals", "principalId": None},
+            {"id": "g2", "scope": "Files.Read", "consentType": "Principal", "principalId": "u-1"},
+            {"id": "g3", "scope": "User.Read"}]}]), "entra:agent:x")
+        self.assertEqual(a.granted_by, [{"who": None, "how": "admin", "scope": "Mail.Send"},
+                                        {"who": "u-1", "how": "user", "scope": "Files.Read"}])
+
+    def test_okta_leave_date_and_granted_by(self):
+        a = self._agent(_doc("okta", apps=[{"id": "x", "profile": {"owner": {
+            "login": "p@example.org", "status": "SUSPENDED", "statusChanged": "2026-10-01T09:00:00.000Z"}},
+            "grants": [{"id": "g1", "scopeId": "okta.users.read", "source": "ADMIN", "createdBy": {"id": "00u-a"}},
+                       {"id": "g2", "scopeId": "drive.write", "source": "END_USER", "userId": "00u-p"},
+                       {"id": "g3", "scopeId": "x.read"}]}]), "okta:agent:x")
+        self.assertEqual((a.owner_status, a.owner_left_on), ("departed", "2026-10-01"))
+        self.assertEqual(a.granted_by, [{"who": "00u-a", "how": "admin", "scope": "okta.users.read"},
+                                        {"who": "00u-p", "how": "user", "scope": "drive.write"}])
+        active = self._agent(_doc("okta", apps=[{"id": "y", "profile": {"owner": {
+            "login": "q@example.org", "status": "ACTIVE", "statusChanged": "2026-10-01T09:00:00.000Z"}}}]),
+            "okta:agent:y")
+        self.assertIsNone(active.owner_left_on)  # statusChanged on an active user is not a leave date
+
+    def test_unknown_facts_are_omitted_and_org_domains_reach_the_aibom(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        for i, dom in enumerate((["Example.org", "b.example"], ["example.org"])):
+            with open(os.path.join(d, f"e{i}.json"), "w", encoding="utf-8") as fh:
+                json.dump(dict(EXPORT, org_domains=dom), fh)
+        bom, raw, _ = scan.inventory([d], os.path.join(d, "out"))
+        doc = json.loads(raw)
+        self.assertEqual(doc["org_domains"], ["b.example", "example.org"])
+        for a in doc["assets"]:
+            self.assertFalse({"owner_left_on", "co_owners", "granted_by"} & set(a), a["id"])
+        self.assertEqual(AIBOM.from_dict(doc).org_domains, doc["org_domains"])
+        self.assertNotIn("org_domains", AIBOM("o", "2026-12-01").to_dict())
+
+    def test_merge_reports_new_person_facts_as_changes(self):
+        prev = AIBOM("o", "2026-12-01")
+        prev.add(exports.normalize(EXPORT)[1])
+        cur = AIBOM("o", "2026-12-02")
+        a = exports.normalize(EXPORT)[1]
+        a.owner_left_on = "2026-11-30"
+        cur.add(a)
+        cur.merge_previous(AIBOM.from_dict(json.loads(json.dumps(prev.to_dict()))))
+        self.assertEqual(cur.changes["changed"], [{"id": a.id, "fields": ["owner_left_on"]}])
 
 
 if __name__ == "__main__":
