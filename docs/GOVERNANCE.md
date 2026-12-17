@@ -29,7 +29,7 @@ Tallyward starts from what the code, configs and logs show, compares that with w
 
 ## What works today
 
-Everything in this table is covered by the unit tests in `tests/` (including the adversarial cases in `tests/test_adversarial.py`; CI runs the whole suite on every change) and exercised by `tallyward demo`. [docs/ASSURANCE.md](ASSURANCE.md) lists how each claim is tested.
+Everything in this table is covered by the unit tests in `tests/` (including the adversarial cases in `tests/test_adversarial.py`; CI runs the whole suite on every change) and exercised by `tallyward demo`. [docs/HOW_CLAIMS_ARE_TESTED.md](HOW_CLAIMS_ARE_TESTED.md) lists how each claim is tested.
 
 | Area | Works now |
 |---|---|
@@ -59,12 +59,12 @@ Offline prototype of the next Tallyward, built on fakes; see [docs/TENX.md](TENX
 - `tallyward review`: a person signs each readiness report, or an owner's policy seals routine ones until a person reviews them: one signature over the report's Merkle root (or a whole batch), a written opinion in the reviewer's words, an owner-signed delegation policy for routine reports, a weekly random sample seeded by the proof log, reviewer roles and conflict-of-interest declarations ([docs/REVIEW.md](REVIEW.md)).
 - `tallyward missing <scan-dir>`: what the scan was not given. Names anything an export points to that no export describes, empty, undated or old exports (exit 1), and supported platforms nobody exported (to confirm), and with `--md` writes a sign-off sheet with one line per platform for its owner. It cannot know about a system no input mentions; the sheet has a line where a person says so.
 - `tallyward readiness-check <scan-dir> <report>`: rebuilds the report from the scan folder, on the machine that holds the scan, and exits 1 naming each part of the report that differs (an edited figure, or a scan that changed after the report was made). With `--trust` it also verifies the bundle signature as of now; without it the signature is not tested. A report made by another Tallyward version is refused (exit 2), not judged.
-- `tallyward seal-check <scan-dir> <report> <countersignature> --key <office-key.json>`: checks a countersignature from a signing office: that it was signed by the key you hold, for the organisation the inventory names, and for this exact inventory and report. Fetch the office's public key yourself from its published address; the address written inside the countersignature is not used. Exits 0 when every line holds, 1 when any does not (a countersignature from a test payment does not hold unless `--allow-test` is given), 2 for a file it cannot read.
+- `tallyward seal-check <scan-dir> <report> <countersignature> --key <office-key.json>`: checks a countersignature from a signing office: that it was signed by the key you hold, for the organization the inventory names, and for this exact inventory and report. Fetch the office's public key yourself from its published address; the address written inside the countersignature is not used. Exits 0 when every line holds, 1 when any does not (a countersignature from a test payment does not hold unless `--allow-test` is given), 2 for a file it cannot read.
 - `tallyward-scan --github owner/repo` / `--github-list repos.txt` (Apache-2.0): static AI-agent governance scan of public repositories (agent configs, MCP servers, workflow token permissions, CODEOWNERS coverage) and an aggregate "AI Agent Governance Index" with local shields.io endpoint badges. Unauthenticated download, nothing extracted or executed; heuristics, not an audit. Demo: [examples/index-demo/](../examples/index-demo/).
 - **AI Agent Governance Index** ([index/INDEX.md](../index/INDEX.md), method: [docs/INDEX_METHOD.md](INDEX_METHOD.md)): the repository scan run over 200 popular public AI-agent, MCP and LLM-app repositories (197 scanned on 2026-12-10, 3 skipped as archives over 300 MiB; list and selection criteria in [index/repos.txt](../index/repos.txt)). Automated heuristic checks, not an audit; owners can request a correction via an issue in this repo.
 - Hub: ingests KEL bundles from any producer. Keydue, agent-ledger and ai-vendor-kit are separate products that each export KEL on their own; Tallyward works with none of them connected.
 - Auditor package (zip, offline verify), public trust page, CycloneDX/OCSF/Vanta/Sentinel/Jira/Slack/Teams payloads, usage meter for partner billing.
-- `python -m tallyward demo-10x` runs all of it on a fake organisation with 40 AI assets.
+- `python -m tallyward demo-10x` runs all of it on a fake organization with 40 AI assets.
 
 Also on `main` (open parts are Apache-2.0):
 

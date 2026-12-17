@@ -40,7 +40,7 @@ FIX = {
     "TW-A2A-01": "Authenticate agent-to-agent calls (signed tokens or mutual TLS).",
     "TW-MEM-01": "Stop writing agent memory from external sources, or validate and isolate what is written.",
     "TW-CRED-01": "Give each agent its own credential and rotate the shared one.",
-    "TW-DATA-01": "Block tools outside the organisation for agents that handle sensitive data, or route them "
+    "TW-DATA-01": "Block tools outside the organization for agents that handle sensitive data, or route them "
                   "through an approved gateway.",
     "TW-LOG-01": "Turn on activity logging for agents with no recorded activity and include it in the export.",
 }
@@ -181,7 +181,7 @@ def build(scan_dir: str, *, trust_path: str | None = None, title: str | None = N
     ctl_list = list(results.values())
     failed = [r for r in ctl_list if r["result"] == "fail"]
     ev = _evidence(scan_dir, trust_path)
-    org = bom.get("org") or "unknown organisation"
+    org = bom.get("org") or "unknown organization"
     summary = {"org": org, "as_of": bom.get("as_of"), "assets": len(assets), "agents": len(agents),
                "models": len(models), "other": other, "platforms": sorted({a.get("platform") for a in assets.values()
                                                                            if a.get("platform")}),

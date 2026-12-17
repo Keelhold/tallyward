@@ -37,9 +37,9 @@ def add_parser(sub) -> None:
     c.add_argument("--dry-run", action="store_true", help="send nothing; the call log is the plan")
     c.add_argument("--policy", help="customer policy profile (YAML/JSON): forbidden_platforms, "
                                     "forbidden_permissions, allowed_regions")
-    c.add_argument("--domain", action="append", default=[], help="your organisation's domains (repeatable)")
+    c.add_argument("--domain", action="append", default=[], help="your organization's domains (repeatable)")
     c.add_argument("--module", action="append", default=[], help="enable an opt-in module (see the manifest)")
-    c.add_argument("--org", help="organisation name for the KEL subject")
+    c.add_argument("--org", help="organization name for the KEL subject")
     g = c.add_argument_group("aws")
     g.add_argument("--role-arn")
     g.add_argument("--external-id")

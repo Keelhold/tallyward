@@ -89,7 +89,7 @@ def build_manifest() -> AccessManifest:
                          "audit-log request bodies and IP addresses"],
         egress=["api.github.com"],
         notes=["Audit log needs GitHub Enterprise Cloud; elsewhere it is recorded as an evidence gap.",
-               "No AI or LLM is used to collect, normalise or judge anything."])
+               "No AI or LLM is used to collect, normalize or judge anything."])
 
 
 def app_jwt(app_id: str, pem: bytes, now: float | None = None) -> str:

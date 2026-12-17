@@ -38,7 +38,7 @@ GRAPH_CONTROLS = [
      "fw": {"eu_ai_act": ["Art. 15"], "iso_42001": ["A.6.2.6"], "nist_ai_rmf": ["MEASURE 2.7"], "owasp_asi": ["ASI06"]}},
     {"id": "TW-CRED-01", "title": "No credential is shared between agents", "severity": "medium",
      "fw": {"eu_ai_act": ["Art. 15"], "iso_42001": ["A.6.2.6"], "nist_ai_rmf": ["MEASURE 2.7"], "owasp_asi": ["ASI03"]}},
-    {"id": "TW-DATA-01", "title": "Agents that handle sensitive data cannot call tools outside the organisation",
+    {"id": "TW-DATA-01", "title": "Agents that handle sensitive data cannot call tools outside the organization",
      "severity": "high",
      "fw": {"eu_ai_act": ["Art. 15"], "iso_42001": [], "nist_ai_rmf": ["MEASURE 2.10"],
             "owasp_asi": ["ASI02"]}},

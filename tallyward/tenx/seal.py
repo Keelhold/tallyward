@@ -79,7 +79,7 @@ def check(scan_dir: str, report: str, countersignature: str, key: str) -> tuple[
     if seal["report_sha256"] != _sha(report):
         bad.append("the report is not the one countersigned")
     if not _name(seal["issued_to"]) or not _name(org):
-        bad.append("the countersignature or the inventory names no organisation")
+        bad.append("the countersignature or the inventory names no organization")
     elif _name(org) != _name(seal["issued_to"]):
         bad.append(f"issued to {seal['issued_to']!r}, but the inventory names {org!r}")
     if seal["test"]:

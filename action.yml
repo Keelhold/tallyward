@@ -33,7 +33,7 @@ inputs:
     required: false
     default: "false"
   org:
-    description: Organisation name to record (default taken from the exports).
+    description: Organization name to record (default taken from the exports).
     required: false
     default: ""
   python-version:

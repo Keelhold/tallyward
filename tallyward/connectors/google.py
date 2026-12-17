@@ -101,7 +101,7 @@ def build_manifest() -> AccessManifest:
                 "cloudresourcemanager.googleapis.com", "iam.googleapis.com", "sts.googleapis.com (WIF)",
                 "admin.googleapis.com (workspace module)"],
         notes=["Google Agent Registry (agentregistry.viewer) is not read in v0.1: its REST paths were not verified.",
-               "No AI or LLM is used to collect, normalise or judge anything."])
+               "No AI or LLM is used to collect, normalize or judge anything."])
 
 
 class GoogleAuth:

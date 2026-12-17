@@ -305,6 +305,8 @@ class SampleReportTest(unittest.TestCase):
             h = fh.read()
         with open(os.path.join(SAMPLE, "readiness-report.md"), encoding="utf-8") as fh:
             md = fh.read()
+        for name in ("readiness-report.html", "readiness-report.md"):
+            self.assertEqual(readiness.check(os.path.join(SAMPLE, "scan"), os.path.join(SAMPLE, name)), [], name)
         self.assertIn(readiness.headline(rep), md)
         self.assertIn(rep["evidence"]["sha256"], h)
         self.assertIn(rep["evidence"]["sha256"], md)
