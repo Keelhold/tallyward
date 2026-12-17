@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
 trust-page, export, meter, connectors, readiness-report, deck, demo-10x."""
 from __future__ import annotations
@@ -234,6 +234,37 @@ def cmd_demo10x(a) -> int:
     return demo10x.run(a.out, a.with_products)
 
 
+def cmd_missing(a) -> int:
+    from . import missing
+    try:
+        m = missing.find(a.scan_dir)
+        for path, text in ((a.md, missing.to_markdown(m)), (a.json_out, json.dumps(m, indent=2, sort_keys=True) + "\n")):
+            if path:
+                with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+    except (OSError, ValueError, KeyError) as exc:
+        return _err(str(exc))
+    for q in m["must_fix"] + m["must_confirm"]:    # ascii(): a hostile export cannot break or forge console lines
+        print(("FIX      " if q in m["must_fix"] else "CONFIRM  ") + ascii(q["ask"])[1:-1])
+    print(f"{len(m['given'])} inputs read, {len(m['must_fix'])} to fix, {len(m['must_confirm'])} to confirm")
+    return 1 if m["must_fix"] else 0
+
+
+def cmd_readiness_check(a) -> int:
+    from . import readiness
+    from ..kel import core as kel
+    try:
+        bad = readiness.check(a.scan_dir, a.report, trust_path=a.trust, title=a.title)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, kel.KELError) as exc:
+        return _err(f"{type(exc).__name__}: {exc}" if isinstance(exc, (KeyError, TypeError, AttributeError)) else str(exc))
+    if bad:
+        print("report does NOT match the scan: " + ", ".join(bad))
+        return 1
+    print("report matches the scan" + ("; signature verified" if a.trust else
+                                      "; signature NOT checked, and any 'verified' line in the report is untested: pass --trust"))
+    return 0
+
+
 def add_parsers(sub) -> None:
     s = sub.add_parser("scan", help="free offline scan of exported platform configs: AI-BOM, ghost agents, evidence")
     s.add_argument("paths", nargs="+", help="tallyward-export JSON files or folders of them")
@@ -344,8 +375,23 @@ def add_parsers(sub) -> None:
                                     "not independent proof)")
     dk.add_argument("--at", help="verify the bundle as of this UTC time (YYYY-MM-DDTHH:MM:SSZ)")
     dk.add_argument("--title", help="your own title, shown with a ring as chosen by the presenter (no digits, no "
-                                    "assurance words such as certified, compliant, SOC, ISO, audited, guaranteed)")
+                                    "certification words such as certified, compliant, SOC, ISO, audited, guaranteed)")
     dk.set_defaults(func=cmd_deck)
+
+    ms = sub.add_parser("missing", help="what the scan was not given: things the inputs point to that no input "
+                                        "describes, empty or old exports, platforms to confirm; --md writes a sign-off sheet")
+    ms.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    ms.add_argument("--md", help="sign-off sheet to write (Markdown)")
+    ms.add_argument("--json", dest="json_out", help="JSON file with the same findings")
+    ms.set_defaults(func=cmd_missing)
+
+    rc = sub.add_parser("readiness-check", help="rebuild a readiness report from its scan folder and fail "
+                                                "if any figure in the report differs")
+    rc.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    rc.add_argument("report", help="the report to check (.json data file, .html or .md)")
+    rc.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: also verify the bundle signature")
+    rc.add_argument("--title", help="the --title the report was made with")
+    rc.set_defaults(func=cmd_readiness_check)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
     d.add_argument("--out", default="tallyward-demo-10x-out")

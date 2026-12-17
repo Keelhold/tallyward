@@ -49,7 +49,7 @@ the offline verify command.
   `{"text", "by", "date"}` that the company declares on its own word. Claims never get a seal and never change a
   figure.
 - `--title` is shown with a ring as "title chosen by the presenter". Because it is not sealed, a title with digits
-  or with assurance words (certified, compliant, SOC, ISO, audited, guaranteed) is refused. Without `--title` the
+  or with certification words (certified, compliant, SOC, ISO, audited, guaranteed) is refused. Without `--title` the
   heading is "Proof deck:" and the sealed organisation name.
 - Headings and the fix guidance are wording, not facts. Rule thresholds in that wording ("ninety days or more",
   "ten minutes") describe Tallyward's rules and the check, not company figures, and are spelled out in words.

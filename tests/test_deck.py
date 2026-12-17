@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Proof deck: every figure is sealed to a signed scan file, claims are rings and never seals, tampering stops
 the build, audiences change wording only, self-contained escaped HTML, Markdown twin, CLI."""
 import contextlib

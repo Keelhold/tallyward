@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """REUSE-style licensing checks: every source file names its licence, the open
 parts are Apache-2.0 / CC-BY-4.0, and the open parts never import closed code."""
 import ast

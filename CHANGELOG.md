@@ -29,10 +29,12 @@ Fields and formats are removed only after at least 6 months' notice here; securi
     with it. Every signed record must reference both `aibom.json` and `graph.json`.
   - Each source file is read once (hashed bytes are the parsed bytes); missing values show as "absent" with no
     seal; ghost-agent rows are sealed to `graph.json`; severity buckets gain "other or no severity" when needed.
-  - `--title` is ringed as "title chosen by the presenter" and may hold no digits or assurance words.
+  - `--title` is ringed as "title chosen by the presenter" and may hold no digits and no certification words.
   - Markdown twin escapes inline syntax and fences code longer than any backtick run; control characters are
     refused; malformed input is a clean error (exit 2); both outputs are written via temporary files and replaced
     only once both are written. Bank preset headings: "Control check results", "Statements by management".
+- `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
 
 ## [0.3.0] - 2026-12-13
 

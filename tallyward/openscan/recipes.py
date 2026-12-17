@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Export recipes: turn the output of your own read-only CLI calls into
 `tallyward-export` files for `tallyward-scan`.
 

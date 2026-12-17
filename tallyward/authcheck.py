@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """mcp-authcheck: conformance checks for an MCP server's HTTP authorization.
 
 Runs only under a signed-off engagement that enables the `mcp-authcheck` probe set and names the

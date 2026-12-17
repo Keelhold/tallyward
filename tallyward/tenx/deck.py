@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """`tallyward deck`: the Proof deck. A slide deck for a customer's security
 review, built from a signed `tallyward scan` folder, where every figure on a
 slide carries a seal: the scan file it was read from (relative path), the path
@@ -173,7 +173,7 @@ def _clean(v, what: str = "a value") -> str:
 
 
 def check_title(title: str | None) -> str | None:
-    """A presenter's own title: shown with a ring, never sealed, so it may state no figure and no assurance."""
+    """A presenter's own title: shown with a ring, never sealed, so it may state no figure and no certification."""
     if title is None:
         return None
     if not isinstance(title, str) or not title.strip():
@@ -185,7 +185,7 @@ def check_title(title: str | None) -> str | None:
         raise DeckError("--title may not contain digits: a title is not sealed, so it may state no figure")
     m = _OVERCLAIM.search(t)
     if m:
-        raise DeckError(f"--title may not claim an assurance the deck does not give ({m.group(0)!r}): the deck "
+        raise DeckError(f"--title may not claim what the deck does not give ({m.group(0)!r}): the deck "
                         "is indicative, not an audit opinion or a certification")
     return t
 

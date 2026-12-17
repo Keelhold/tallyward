@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Microsoft live read-only connector: Entra Agent ID (agent identities and
 blueprints), service principals and their permissions, owners, sign-in and
 directory audit logs; opt-in Defender advanced hunting `AgentsInfo`

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Structural validation of the standard-format outputs: CycloneDX 1.6 (report
 and 10x exporter), OSCAL 1.1.x assessment results, OCSF Detection Finding
 events and SARIF 2.1.0 (report and open scan).
