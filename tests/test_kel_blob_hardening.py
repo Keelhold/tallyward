@@ -18,7 +18,7 @@ from tallyward.openscan import exports
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Bump KEL_LIB_VERSION whenever core.py's bytes change, then set this pair to the new version and hash.
-PIN = ("0.2.2", "554d7d6f1c1327e0b5ee63f998384cfc70a1cab613b0d3fdf1b0017f730e3ce2")
+PIN = ("0.2.2", "89dcd559c7e6078e09d1003cc7509d58166a0d8f380f67d3302ffeaa15a3d811")
 
 
 def _keys(**kw):
@@ -130,6 +130,20 @@ class BlobHardening(unittest.TestCase):
         for at in ("soon", "2026-13-40T00:00:00Z", "2026-01-15", 5, ["2026-01-15T00:00:00Z"], "2026-01-15T00:00:00Z\n"):
             out = self.check(self.good, at=at)
             self.assertTrue(any("cannot be dated" in p for p in out), (at, out))
+
+    def test_regression_review_the_given_time_is_compared_as_given_and_only_ascii_digits_are_a_time(self):
+        """Second review 2026-12-17: re-printing `at` can drop a year's leading zeros on glibc, which sorts 0999 after 2026.
+        Proves the given text is never re-printed, that digits from other scripts are refused, and that a long producer
+        cannot make a megabyte problem line."""
+        from unittest import mock
+        with mock.patch.object(kel, "ts", side_effect=AssertionError("at was re-printed")):
+            self.check(self.good, at="0999-01-01T00:00:00Z")
+        for odd in ("\u0662\u0660\u0662\u0666-01-15T00:00:00Z", "2026-01-15T00:00:0\uff10Z"):
+            self.assertRaises(kel.KELError, kel.parse_ts, odd)
+            self.assertRaises(kel.KELError, kel.parse_ts_ms, odd)
+            self.assertTrue(any("cannot be dated" in p for p in self.check(self.good, at=odd)))
+        out = kel.verify_blob(b"x", dict(self.good), self.trust if hasattr(self, "trust") else None, "p" * 100000)
+        self.assertLess(len(out[0]), 300)
 
     def test_a_key_without_an_expiry_still_verifies_and_verifying_stays_fast(self):
         self.assertEqual(self.check(self.good), [])

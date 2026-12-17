@@ -1153,14 +1153,17 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str, *, a
         return ["unsupported kel_version in blob signature"]
     if sigdoc["producer"] != producer:
         named = sigdoc["producer"][:40] if isinstance(sigdoc["producer"], str) else "(not text)"
-        return [f"blob signature names producer {named!r}, expected {producer!r}"]
+        return [f"blob signature names producer {named!r}, expected {producer[:40]!r}"]
     name = sigdoc["name"]
     if not isinstance(name, str) or not name or len(name) > 200 or _CTRL.search(name):
         return ["blob signature name must be a non-empty string of at most 200 characters"]
     if not _is_text(name):    # a lone surrogate cannot be hashed or signed, so it cannot be a signed name
         return ["blob signature name is not valid Unicode text"]
     try:
-        at = ts(parse_ts(at)) if at is not None else ts()
+        if at is None:
+            at = ts()
+        else:
+            parse_ts(at)    # checked, then compared as given: re-printing a year below 1000 drops its zeros on some systems
     except KELError as exc:
         return [f"blob signature cannot be dated: {exc}"]
     if not isinstance(sigdoc["sha256"], str) or not _HEX64.fullmatch(sigdoc["sha256"]):

@@ -206,7 +206,8 @@ A blob signature carries no time of its own, so its keys must be valid (`created
 time the caller checks "as of": the time the signed content states when it has one (a tree head's
 `timestamp`, a recorder manifest's `exported_at`, a custody event's `at`), otherwise the verification time.
 A `name` that is not Unicode text (a lone surrogate) and a `format_version` too large to print are refused
-with a problem instead of an exception. Conformance vector `blob-13` covers an expired key and `blob-14` a
+with a problem instead of an exception. Timestamps are ASCII digits only: digits from other scripts, which
+earlier library versions let through, are refused. Conformance vector `blob-13` covers an expired key and `blob-14` a
 lone-surrogate `name`. As with a bundle's `issued_at`, the stated time is signed by the key it is judged
 against, so a holder of an expired key can back-date it: a stolen key must be revoked, and revocation is
 checked whatever the time.

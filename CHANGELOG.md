@@ -18,10 +18,12 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   change:** an auditor package whose signing key has since expired verifies only with `--at` set to a time
   inside the key's life; recorder bundles, custody events and tree heads are judged by their own signed time.
   A holder of an expired key can back-date that time, exactly as with a bundle's `issued_at`: revoke a stolen key.
-- `verify_blob` returns a problem instead of raising on a `name` holding a lone surrogate
-  or `producer` (`UnicodeEncodeError`) and on a `format_version`, `producer` or field name too large to print
-  (`ValueError`). `parse_ts` raises `KELError`, not a bare `ValueError`, on a well-shaped time that names no real
-  day (month 13, 31 February), so a tree head or keys file carrying one is a clean problem.
+- `verify_blob` returns a problem instead of raising on a `name` or `producer` holding a lone surrogate
+  (`UnicodeEncodeError`) and on a `format_version`, `producer` or field name too large to print (`ValueError`).
+  `parse_ts` and `parse_ts_ms` raise `KELError`, not a bare `ValueError`, on a well-shaped time that names no real
+  day (month 13, 31 February), so a tree head or keys file carrying one is a clean problem. **Behaviour change:**
+  both now refuse digits that are not ASCII (Arabic-Indic or full-width), which Python's `\d` used to let through;
+  a keys file whose `expires` was written with such digits loaded before and is refused now.
 - `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
   list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
 

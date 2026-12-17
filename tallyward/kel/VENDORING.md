@@ -25,10 +25,13 @@ Rules:
 (new keyword `at`, default now), and refuses a `name` holding a lone surrogate or a `format_version` too
 large to print with a problem instead of raising. The version now changes whenever the bytes of `core.py`
 change, and `tests/test_kel_blob_hardening.py` fails the build if they change without it: two different files were both
-labelled 0.2.1 (the copy in tag v0.3.0 and the copy on main differ on the copyright line).
+labelled 0.2.1 (the copy in tag v0.3.0 and the copy on main differ on the copyright line). Two more changes
+a copy inherits: `verify_blob` refuses a `producer` argument that is not text, and `parse_ts` / `parse_ts_ms`
+refuse digits that are not ASCII and raise `KELError` (still a `ValueError`) for a date that does not exist.
 
 State of the copies on 2026-12-17: Keydue, agent-ledger and ai-vendor-kit still vendor **0.2.0** (checked in
-their working trees that day). They should copy 0.2.2 and pin it in their tests.
+their working trees that day), and antidote (`antidote/kel.py`) carries **0.2.1**. They should copy 0.2.2 and pin
+it in their tests.
 
 ## Version note (KEL library 0.2.1, 2026-12-10)
 

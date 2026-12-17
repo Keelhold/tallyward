@@ -242,12 +242,12 @@ def load_export(path: str) -> dict:
 
 
 def normalize(doc: dict) -> list[Asset]:
-    dom = doc.get("org_domains", [])
-    if not isinstance(dom, list) or not all(isinstance(d, str) for d in dom):
-        raise ValueError(f"{doc.get('platform')} export: org_domains must be a list of text")
-    dom = [d.lower() for d in dom]
     if not isinstance(doc.get("platform"), str) or doc["platform"] not in NORMALIZERS:
         raise ValueError(f"unknown platform {str(doc.get('platform'))[:40]!r}; known: {', '.join(NORMALIZERS)}")
+    dom = doc.get("org_domains", [])
+    if not isinstance(dom, list) or not all(isinstance(d, str) for d in dom):
+        raise ValueError(f"{doc['platform']} export: org_domains must be a list of text")
+    dom = [d.lower() for d in dom]
     try:
         return NORMALIZERS[doc["platform"]](doc, dom)
     except (KeyError, TypeError, AttributeError) as exc:
