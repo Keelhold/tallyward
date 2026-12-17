@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
 # Copyright (c) 2026 S.V., trading as Invictra
 """CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
-trust-page, export, meter, connectors, demo-10x."""
+trust-page, export, meter, connectors, readiness-report, answers, demo-10x."""
 from __future__ import annotations
 
 import json
@@ -212,6 +212,28 @@ def cmd_readiness(a) -> int:
     return 0
 
 
+def cmd_answers(a) -> int:
+    from . import answers
+    from ..kel import core as kel
+    if not (a.html or a.md or a.csv):
+        a.html = os.path.join(a.scan_dir, "answers.html")
+    try:
+        rep = answers.write(a.scan_dir, questions_path=a.questions, declared_path=a.declared, trust_path=a.trust,
+                            out_csv=a.csv, out_md=a.md, out_html=a.html, title=a.title)
+    except (OSError, ValueError, kel.KELError) as exc:
+        return _err(str(exc))
+    print(answers.headline(rep))
+    if rep["proof"].get("trust_in_scan"):
+        print(f"warning: --trust is inside the scan folder: {answers.TRUST_IN_SCAN}; use keys obtained "
+              "independently", file=sys.stderr)
+    print("wrote " + ", ".join(p for p in (a.csv, a.md, a.html) if p))
+    # a bundle exists and --trust was given, but nothing could be proved (bad signature, wrong producer, tampered
+    # source file or controls.json): fail, so a pipeline does not ship unproved answers by accident
+    if a.trust and rep["proof"]["bundle"] and not rep["proof"]["ok"]:
+        return 1
+    return 0
+
+
 def cmd_demo10x(a) -> int:
     from . import demo10x
     return demo10x.run(a.out, a.with_products)
@@ -360,6 +382,20 @@ def add_parsers(sub) -> None:
     r.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: verify the bundle while generating")
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
+
+    an = sub.add_parser("answers", help="answer cards for the AI-governance part of a security questionnaire, "
+                                         "proved from signed scan evidence (CSV, Markdown, HTML)")
+    an.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    an.add_argument("--questions", help="the buyer's questionnaire CSV, comma or semicolon (columns id,question; "
+                                        "optional bank_id to confirm a mapping; others kept)")
+    an.add_argument("--declared", help="JSON: question id -> {answer, by, date} for answers a person declares")
+    an.add_argument("--trust", help="the producer's kel-public-keys.json or a kel-trust.json, obtained independently "
+                                    "(not from the scan folder); without it nothing is proved")
+    an.add_argument("--csv", help="CSV file to write")
+    an.add_argument("--md", help="Markdown file to write")
+    an.add_argument("--html", help="HTML file to write (default: <scan_dir>/answers.html)")
+    an.add_argument("--title")
+    an.set_defaults(func=cmd_answers)
 
     ms = sub.add_parser("missing", help="what the scan was not given: things the inputs point to that no input "
                                         "describes, empty or old exports, platforms to confirm; --md writes a sign-off sheet")

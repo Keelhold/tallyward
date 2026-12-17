@@ -34,8 +34,8 @@ days, recorded activity), `evidence/`, and with `--keys` a hybrid-signed KEL bun
 graph-based checks (ghost agents, unverified MCP with write, code execution without approval, unauthenticated
 agent delegation, memory written from external sources, shared credentials, sensitive data reachable by external
 tools) and the optional usage meter. Those additions are
-under PolyForm Small Business, as is `tallyward readiness-report` (`tallyward/tenx/readiness.py`, sample in
-`examples/readiness-report/`).
+under PolyForm Small Business, as are `tallyward readiness-report` (`tallyward/tenx/readiness.py`, sample in
+`examples/readiness-report/`) and `tallyward answers` (`tallyward/tenx/answers.py` and its question bank).
 
 ## Our promise
 
