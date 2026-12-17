@@ -48,6 +48,9 @@ unknown and says why. Examples: no bundle, no `--trust`, no bundle verifies, a b
 producer (even one the trust file trusts), or a source file or `controls.json` that disagrees with it. A proved
 answer takes precedence over a declared one, and the card notes that a declaration exists.
 
+The producer name is written by whoever holds the signing key, so this check only separates producers whose
+keys you already trust. Put in `--trust` only keys you obtained from the company itself.
+
 ### Which bundle is used
 
 Every `*.kel.json` file in `<scan-dir>/bundles/` is checked. A bundle is used only if it verifies, is signed by
@@ -101,7 +104,7 @@ Each row is mapped to one bank question, in this order:
 
 The keyword rules:
 
-1. The question is lower-cased (after NFKC normalisation) and split into words on anything that is not a
+1. The question is lower-cased (after NFKC normalization) and split into words on anything that is not a
    letter or digit, so "third-party" becomes "third party".
 2. A question containing a word on the bank's `stop` list (such as login, sign in, MFA, SSO, encryption,
    ownership, employees, support agents, subprocessors, mTLS) matches nothing: those topics are outside what the

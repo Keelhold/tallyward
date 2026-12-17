@@ -10,7 +10,7 @@
   "stop": ["login", "logins", "log in", "log on", "logon", "sign in", "signin", "sign on", "mfa", "2fa", "multi factor", "multifactor", "sso", "single sign on", "encrypt", "encrypts", "encrypted", "encrypting", "encryption", "ownership", "employee", "employees", "support agent", "support agents", "human agent", "human agents", "customer service agent", "customer service agents", "subprocessor", "subprocessors", "sub processor", "sub processors", "mtls", "mutual tls"],
   "questions": [
     {"id": "AIG-01", "topic": "Inventory",
-     "question": "Do you keep an inventory of the AI systems, models and agents used in your organisation, across every platform that hosts them?",
+     "question": "Do you keep an inventory of the AI systems, models and agents used in your organization, across every platform that hosts them?",
      "controls": ["TW-INV-01"], "findings": ["UNREGISTERED_AI_ASSET"], "facts": ["inventory"],
      "frameworks": ["aiuc-1:E012", "aicpa-tqa-9561:9561/scoping", "aicpa-tqa-9561:9561/system-description"],
      "scope": "This shows only that the exports that were scanned list AI assets; it does not show that every platform that hosts AI was exported.",
@@ -71,7 +71,7 @@
      "frameworks": ["aiuc-1:A008"],
      "match": [["secret|secrets", "config|configs|configuration|configurations"], ["secret|secrets", "@ai"], ["hardcoded|hard coded", "secret|secrets|credential|credentials"], ["plaintext|plain text", "secret|secrets|credential|credentials"]]},
     {"id": "AIG-12", "topic": "Data",
-     "question": "Can AI agents that handle sensitive data send it to tools outside your organisation?",
+     "question": "Can AI agents that handle sensitive data send it to tools outside your organization?",
      "controls": ["TW-DATA-01"], "findings": [], "facts": [],
      "frameworks": ["aiuc-1:A003", "aiuc-1:E009"],
      "match": [["sensitive data|confidential data", "@ai", "@tool"], ["sensitive data|confidential data", "@ai", "external|outside"], ["customer data", "@ai", "@tool"], ["exfiltration|exfiltrate|exfiltrated", "@ai"]]},

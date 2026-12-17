@@ -87,9 +87,9 @@ CONTROL_WORDING = {
                   "fail": "some agent memory is written from external sources"},
     "TW-CRED-01": {"pass": "no credential shared between agents was found in the scanned exports",
                    "fail": "some credentials are shared between agents"},
-    "TW-DATA-01": {"pass": "no agent that handles sensitive data can call a tool outside the organisation in the "
+    "TW-DATA-01": {"pass": "no agent that handles sensitive data can call a tool outside the organization in the "
                            "scanned exports",
-                   "fail": "some agents that handle sensitive data can call tools outside the organisation"},
+                   "fail": "some agents that handle sensitive data can call tools outside the organization"},
     "TW-LOG-01": {"pass": "activity was recorded in the export for every agent",
                   "fail": "some agents have no activity recorded in the export"},
 }
@@ -738,7 +738,7 @@ def build(scan_dir: str, *, questions_path: str | None = None, declared_path: st
         frameworks.append({"id": pid, "name": pack_names[pid], "cards": ids})
     frameworks.append({"id": NO_FRAMEWORK, "name": "No framework topic", "cards":
                        [c["n"] for c in cards if not c["frameworks"]]})
-    org = bom.get("org") or "unknown organisation"
+    org = bom.get("org") or "unknown organization"
     return {"format": "tallyward-answer-cards", "format_version": 1, "generator": f"tallyward {__version__}",
             "title": title or f"AI governance answers: {org}", "org": org, "as_of": bom.get("as_of"),
             "mode": mode, "fields": fields, "cards": cards, "counts": counts, "proof": pf,
