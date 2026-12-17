@@ -4,11 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tallyward Flight Recorder · Keelhold</title>
+<title>Tallyward Flight Recorder · Invictra</title>
 <meta name="description" content="Know exactly what your AI agents did. Every action signed the moment it happens, verifiable by anyone, offline. Recorder and verifier are Apache-2.0.">
 <meta name="theme-color" content="#f7f8f6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hTWMSAaMozMY+irGzevbpKurRaQlVyo/eTqFyHiECPs='; style-src 'sha256-jIb2oUgP4Whwpst2psk2uksN7sFjZbdXC5N+fc9X7X4='; img-src 'self'; base-uri 'none'; form-action 'none'">
 <style>
-/* Keelhold system. Hull White, Deepwater, Keel Verdigris; Signal Red is reserved for failures. */
+/* Invictra system. Hull White, Deepwater, Keel Verdigris; Signal Red is reserved for failures. */
 :root {
   --hull:#f7f8f6; --mist:#dde5e2; --deep:#0f2a2e; --dim:#5b6f71; --keel:#2f7d6d; --keel-dark:#246357;
   --sans:-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
@@ -84,7 +85,7 @@ footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:
 <body>
 <header>
   <div class="wrap">
-    <a class="brand" href="./"><b>Keelhold</b><span>Tallyward</span></a>
+    <a class="brand" href="./"><b>Invictra</b><span>Tallyward</span></a>
     <nav aria-label="Main">
       <a href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Docs</a>
       <a href="https://github.com/Keelhold/tallyward">GitHub</a>
@@ -100,7 +101,7 @@ footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:
     <p class="lead">Every action is signed the moment it happens. Anyone with the public key can verify the record offline. If a single line is changed or removed, it shows.</p>
     <div class="actions">
       <a class="btn solid" href="#start">Get started, free</a>
-      <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Read the docs →</a>
+      <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">Read the docs →︎</a>
     </div>
   </section>
 
@@ -117,15 +118,15 @@ footer .wrap { display:flex; justify-content:space-between; gap:24px; flex-wrap:
   <section class="facts wrap" aria-label="Facts">
     <div><strong>0 servers</strong><p>needed to verify. The proof travels with the record.</p></div>
     <div><strong>2 signatures</strong><p>on every checkpoint: Ed25519 and post-quantum ML-DSA-65.</p></div>
-    <div><strong>5 minutes</strong><p>from install to your first verified record.</p></div>
+    <div><strong>5 commands</strong><p>from install to your first verified record, all of them below.</p></div>
   </section>
 
   <section class="start wrap" id="start">
     <div>
       <h2>Get started</h2>
-      <p>Runs on your laptop, in CI or on a server. Nothing leaves your machine.</p>
+      <p>Runs on your laptop, in CI or on a server. Records and keys stay on your machine. When checkpoints are time-stamped, only a 32-byte hash of each one goes to a public time-stamp service.</p>
       <p>What it proves: the record was not edited after it was signed. What it does not prove: that the record is complete or true. Whoever holds the signing key can write a different history, so keep keys away from the agent and time-stamp or publish checkpoints.</p>
-      <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All integrations →</a>
+      <a class="link" href="https://github.com/Keelhold/tallyward/blob/main/docs/FLIGHT_RECORDER.md">All integrations →︎</a>
     </div>
     <div class="term">
       <button class="copy" type="button" aria-label="Copy commands">Copy</button>
@@ -157,7 +158,7 @@ tallyward-recorder verify --trust keys/kel-public-keys.json proof</pre>
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2026 Keelhold</span><span>Recorder code is Apache-2.0 · Receipts in the open KEL format</span></div>
+  <div class="wrap"><span>© 2026 Invictra</span><span>Recorder code is Apache-2.0 · Receipts in the open KEL format</span></div>
 </footer>
 
 <script>
