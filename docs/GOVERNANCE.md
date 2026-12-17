@@ -29,7 +29,7 @@ Tallyward starts from what the code, configs and logs show, compares that with w
 
 ## What works today
 
-Everything in this table is covered by the unit tests in `tests/` (including the adversarial cases in `tests/test_adversarial.py`; CI runs the whole suite on every change) and exercised by `tallyward demo`. [docs/ASSURANCE.md](ASSURANCE.md) lists how each claim is tested.
+Everything in this table is covered by the unit tests in `tests/` (including the adversarial cases in `tests/test_adversarial.py`; CI runs the whole suite on every change) and exercised by `tallyward demo`. [docs/VERIFICATION.md](VERIFICATION.md) lists how each claim is tested.
 
 | Area | Works now |
 |---|---|
