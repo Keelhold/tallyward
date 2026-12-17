@@ -65,7 +65,7 @@ or INFO per item (overall verdict = worst item; exit code 1 on BLOCK). With `--k
 * **terms**: a static advisory per platform (below); not legal advice;
 * **manifest**: how many names are still `verified: false`.
 
-Denied calls never stop a run: they are recorded as `evidence_gaps` in the export and in the call log.
+Denied calls and unreadable responses never stop a run: they are recorded as `evidence_gaps` in the export and in the call log.
 Retries cover 429 and 5xx with exponential backoff; `Retry-After` and the GitHub/Okta rate-limit reset headers
 are honoured, and CloudTrail `LookupEvents` is paced at 2 calls per second.
 

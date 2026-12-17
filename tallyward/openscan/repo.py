@@ -146,11 +146,12 @@ def _pkg_name(pkg: str) -> str:
     return p.split("@", 1)[0]
 
 
-def mcp_servers(text: str, repo_name: str | None = None) -> list[dict]:
+def mcp_servers(text: str, repo_name: str | None = None) -> list[dict] | None:
+    """The servers an MCP config defines, or None when the file cannot be read as JSON."""
     try:
         doc = parse_json(text, "MCP config")
-    except ValueError:    # a file nested too deeply is not an MCP config
-        return []
+    except ValueError:
+        return None
     if not isinstance(doc, dict):
         return []
     servers = doc.get("mcpServers", doc.get("servers"))
@@ -348,7 +349,7 @@ def workflow_model(text: str, builtin: bool = False) -> dict | None:
     if _pyyaml is not None and not builtin:
         try:
             return _model_pyyaml(text)
-        except _pyyaml.YAMLError:
+        except (_pyyaml.YAMLError, RecursionError):
             return None  # GitHub rejects a workflow that is not valid YAML; it is reported as unparsed
     return _model_builtin(text)
 
@@ -477,10 +478,12 @@ def analyze(files: dict[str, str], repo: str, commit: str | None = None, builtin
     agent_files = [p for p in all_agent if not is_example(p)]
     all_mcp = sorted(p for p in files if is_mcp_file(p))
     mcp_files = [p for p in all_mcp if not is_example(p)]
-    servers, example_servers = [], 0
+    servers, example_servers, unreadable = [], 0, []
     for p in all_mcp:
         found = mcp_servers(files[p], repo.split("/")[-1])
-        if is_example(p):
+        if found is None:
+            unreadable.append(p)
+        elif is_example(p):
             example_servers += len(found)
         else:
             servers += [dict(s, file=p) for s in found]
@@ -517,7 +520,8 @@ def analyze(files: dict[str, str], repo: str, commit: str | None = None, builtin
             "yaml_parser": yaml_parser_name(builtin_yaml), "counts": counts, "issues": issues,
             "details": {"agent_config_files": agent_files,
                         "agent_config_files_in_examples": [p for p in all_agent if is_example(p)],
-                        "mcp_servers": servers, "workflows_unparsed": [p for p, w in wfs.items() if not w["parsed"]],
+                        "mcp_servers": servers, "mcp_configs_unreadable": unreadable,
+                        "workflows_unparsed": [p for p, w in wfs.items() if not w["parsed"]],
                         "workflows_default_token_permissions": {p: parsed[p]["default_token_jobs"]
                                                                 for p in default_token},
                         "workflows_reusable_inheriting": [p for p in no_top if parsed[p]["reusable_only"]],
@@ -762,6 +766,8 @@ def run_batch(repos: list[str], out: str, *, delay: float = 2.0, opener=urllib.r
         _dump(os.path.join(out, "badges", _safe_name(repo) + ".json"), badge(r))
         if log:
             log(f"{repo}: {r['issues']} finding(s)")
+            for p in r["details"]["mcp_configs_unreadable"]:
+                log(f"warning: {repo}: {p!r} is not readable JSON; its MCP servers are not counted")
     for r in results:  # badges of reused results too (the badge format may have changed)
         _dump(os.path.join(out, "badges", _safe_name(r["repo"]) + ".json"), badge(r))
     ix = build_index(results, errors, generated_on or time.strftime("%Y-%m-%d", time.gmtime()),
@@ -827,6 +833,8 @@ def main(argv: list[str]) -> int:
     except (ValueError, OSError, RateLimited, tarfile.TarError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+    for p in r["details"]["mcp_configs_unreadable"]:
+        print(f"warning: {p!r} is not readable JSON; its MCP servers are not counted", file=sys.stderr)
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         _dump(os.path.join(a.out, "repo-scan.json"), r)

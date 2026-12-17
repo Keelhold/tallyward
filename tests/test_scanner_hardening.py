@@ -5,17 +5,21 @@
 Found by the test lab on 2026-12-17: JSON nested a few thousand deep raised RecursionError out of the scanner, and an
 export whose platform was a list or a dict raised TypeError.
 """
+import base64
+import contextlib
 import copy
 import glob
+import io
 import json
 import os
 import shutil
 import tempfile
 import time
 import unittest
+from unittest import mock
 
-from tallyward.connectors import aws, base, microsoft, runner
-from tallyward.openscan import exports, recipes, repo, scan
+from tallyward.connectors import aws, base, microsoft, okta, runner
+from tallyward.openscan import cli, exports, recipes, repo, scan
 from tallyward.openscan.aibom import AIBOM
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,7 +49,7 @@ class ScannerHardening(unittest.TestCase):
                 exports.load_export(self.write(text))
             with self.assertRaisesRegex(ValueError, "nested too deeply"):
                 recipes.read_json_docs(self.write(text))
-            self.assertEqual(repo.mcp_servers(text), [])
+            self.assertIsNone(repo.mcp_servers(text))
         self.assertLess(time.perf_counter() - start, 5.0, "nine refusals of a 200 KB deep file take under five seconds")
 
     def test_nesting_the_parser_accepts_is_still_refused(self):
@@ -63,10 +67,59 @@ class ScannerHardening(unittest.TestCase):
         self.assertIsNone(base._json_or_none(deep.encode()))
         self.assertEqual(aws.policy_actions('{"Statement": ' + deep + "}"), [])
         self.assertEqual(microsoft._as_list(deep), [])
-        self.assertEqual(repo.mcp_servers('{"mcpServers": ' + deep + "}"), [])
+        self.assertIsNone(repo.mcp_servers('{"mcpServers": ' + deep + "}"))
+        token = "h." + base64.urlsafe_b64encode(DEEP.encode()).decode().rstrip("=") + ".s"
+        self.assertEqual(microsoft.jwt_claims(token), {})
         for read in (AIBOM.load, runner.load_policy):
             with self.assertRaisesRegex(ValueError, "nested too deeply"):
                 read(self.write(deep))
+
+    def test_regression_a_folder_with_a_deep_export_stops_the_scan_and_names_the_file(self):
+        """Proves one extra field cannot drop a whole platform from the inventory without a word."""
+        folder = os.path.join(self.d, "exports")
+        os.mkdir(folder)
+        for p in EXAMPLES:
+            shutil.copy(p, folder)
+        self.write("{}", os.path.join("exports", "unrelated.json"))
+        self.assertEqual(len(scan.collect([folder])), len(EXAMPLES), "a JSON file that is not an export is still skipped")
+        with open(OKTA, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        doc["note"] = json.loads("[" * 70 + "]" * 70)
+        name = os.path.basename(OKTA)
+        self.write(json.dumps(doc), os.path.join("exports", name))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = cli.main([folder, "--out", os.path.join(self.d, "out")])
+        self.assertEqual(rc, 2)
+        self.assertIn(name, err.getvalue())
+        self.assertIn("nested too deeply", err.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(self.d, "out", "aibom.json")))
+
+    def test_regression_a_repo_file_that_cannot_be_read_is_reported(self):
+        """Proves an unreadable MCP config is named, in the result and on stderr, and a deep workflow is unparsed."""
+        os.makedirs(os.path.join(self.d, ".github", "workflows"))
+        self.write('{"mcpServers": {"a": {"command": "npx", "args": ["some-pkg"]}}, "x": ' + "[" * 70 + "]" * 70 + "}", ".mcp.json")
+        self.write("on: push\njobs: " + "[" * 2000 + "]" * 2000 + "\n", os.path.join(".github", "workflows", "w.yml"))
+        for extra in ([], ["--builtin-yaml"]):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.assertEqual(cli.main(["--repo-dir", self.d, *extra]), 0)
+            r = json.loads(out.getvalue())
+            self.assertEqual(r["details"]["mcp_configs_unreadable"], [".mcp.json"])
+            self.assertEqual(r["details"]["workflows_unparsed"], [".github/workflows/w.yml"])
+            self.assertIn("warning: '.mcp.json' is not readable JSON", err.getvalue())
+
+    def test_regression_a_response_that_cannot_be_read_is_recorded_as_a_gap(self):
+        """Proves a 200 whose body is too deep, or is not JSON, shows up in the call log's gaps; an empty one does not."""
+        for raw, gaps in (("[" * 70 + "1" + "]" * 70, 1), ("<html>", 1), ("", 0), ("null", 0), ("{}", 0)):
+            reply = mock.MagicMock(status=200)
+            reply.__enter__.return_value = reply
+            reply.read.return_value = raw.encode()
+            reply.headers.items.return_value = []
+            s = base.Session(okta.build_manifest(), http=base.HttpTransport())
+            with self.subTest(raw=raw[:10]), mock.patch.object(base.urllib.request, "urlopen", return_value=reply):
+                s.http_call("logs", "GET", "https://acme.okta.com/api/v1/logs")
+                self.assertEqual([g["error"] for g in s.call_log()["gaps"]], ["unreadable-body"] * gaps)
 
     def test_an_export_at_the_depth_limit_is_read_back_from_its_own_inventory(self):
         with open(OKTA, encoding="utf-8") as fh:

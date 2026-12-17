@@ -13,7 +13,7 @@ import json
 import os
 
 from . import checks, exports
-from .aibom import AIBOM
+from .aibom import AIBOM, TooDeep
 
 
 def collect(paths: list[str]) -> list[str]:
@@ -25,6 +25,8 @@ def collect(paths: list[str]) -> list[str]:
                     full = os.path.join(p, name)
                     try:
                         exports.load_export(full)
+                    except TooDeep:     # it may be an export: skipping it would hide a platform
+                        raise
                     except ValueError:
                         continue
                     files.append(full)

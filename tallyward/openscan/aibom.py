@@ -35,6 +35,10 @@ def scope_is_write(scope: str) -> bool:
 MAX_DEPTH = 64      # far past any real export; keeps every later step (asdict, json.dumps) clear of Python's own limit
 
 
+class TooDeep(ValueError):
+    """Nested past the limit. A caller that skips files it does not recognize must not skip this one silently."""
+
+
 def check_depth(doc: Any, where: str, limit: int = MAX_DEPTH) -> Any:
     """Return `doc`, or raise ValueError when its lists and objects nest more than `limit` deep."""
     level = [doc]
@@ -42,7 +46,7 @@ def check_depth(doc: Any, where: str, limit: int = MAX_DEPTH) -> Any:
         level = [v for o in level if isinstance(o, (dict, list)) for v in (o.values() if isinstance(o, dict) else o)]
         if not level:
             return doc
-    raise ValueError(f"{where}: JSON nested too deeply")
+    raise TooDeep(f"{where}: JSON nested too deeply")
 
 
 def parse_json(text: str, where: str, limit: int = MAX_DEPTH) -> Any:
@@ -50,7 +54,7 @@ def parse_json(text: str, where: str, limit: int = MAX_DEPTH) -> Any:
     try:
         doc = json.loads(text)
     except RecursionError:
-        raise ValueError(f"{where}: JSON nested too deeply") from None
+        raise TooDeep(f"{where}: JSON nested too deeply") from None
     return check_depth(doc, where, limit)
 
 

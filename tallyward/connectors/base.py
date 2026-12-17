@@ -126,7 +126,9 @@ class HttpTransport:
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as r:  # noqa: S310 (https enforced above)
                 raw = r.read(MAX_BODY_BYTES + 1)
-                return Response(r.status, _json_or_none(raw), dict(r.headers.items()))
+                body = _json_or_none(raw)
+                unread = body is None and raw.strip() not in (b"", b"null")
+                return Response(r.status, body, dict(r.headers.items()), "unreadable-body" if unread else None)
         except urllib.error.HTTPError as e:
             raw = e.read(64 * 1024) if e.fp else b""
             body = _json_or_none(raw)
@@ -250,7 +252,7 @@ class Session:
                 continue
             if resp.ok:
                 self._respect_quota(resp)
-            else:
+            if not resp.ok or resp.error:       # a 200 whose body cannot be read is a gap too
                 self.gaps.append({"call_id": call_id, "endpoint": endpoint, "status": resp.status,
                                   "error": resp.error or f"http-{resp.status}"})
             return resp

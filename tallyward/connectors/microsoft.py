@@ -150,7 +150,7 @@ def jwt_claims(token: str) -> dict:
     """Payload of a JWT, unverified (used only to read our own token's `roles` and `tid`)."""
     try:
         part = token.split(".")[1]
-        return json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+        return parse_json(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)), "token")
     except (IndexError, ValueError):
         return {}
 
