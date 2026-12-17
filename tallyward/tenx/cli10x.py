@@ -238,14 +238,18 @@ def cmd_missing(a) -> int:
     from . import missing
     try:
         m = missing.find(a.scan_dir, docs=a.docs)
+        missing.save(a.scan_dir, m)
         for path, text in ((a.md, missing.to_markdown(m)), (a.json_out, json.dumps(m, indent=2, sort_keys=True) + "\n")):
             if path:
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(text)
-    except (OSError, ValueError, KeyError) as exc:
+    except (OSError, ValueError, KeyError, RecursionError) as exc:
         return _err(str(exc))
     for q in m["must_fix"] + m["must_confirm"]:    # ascii(): a hostile export cannot break or forge console lines
         print(("FIX      " if q in m["must_fix"] else "CONFIRM  ") + ascii(q["ask"])[1:-1])
+    if m["documents"]:
+        d = m["documents"]
+        print(f"{d['read']} documents read: {d['named_a_platform']} name a platform, {d['no_text']} held no text, {d['unread']} could not be read")
     print(f"{len(m['given'])} inputs read, {len(m['must_fix'])} to fix, {len(m['must_confirm'])} to confirm")
     return 1 if m["must_fix"] else 0
 
@@ -266,9 +270,9 @@ def cmd_signoff(a) -> int:
             return 1 if r["open"] or r["must_fix"] else 0
         if not (a.platform and a.name and a.role and a.keys):
             return _err("signoff needs --platform, --name, --role and --keys (or --check --trust)")
-        print("wrote " + missing.sign_off(a.scan_dir, a.platform, a.name, a.role, a.keys, none=a.none))
+        print("wrote " + missing.sign_off(a.scan_dir, a.platform, a.name, a.role, a.keys, none=a.none, replace=a.replace))
         return 0
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, kel.KELError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, kel.KELError, RecursionError) as exc:
         return _err(str(exc))
 
 
@@ -404,10 +408,11 @@ def add_parsers(sub) -> None:
     so = sub.add_parser("signoff", help="a platform owner signs that its list is complete (or that no AI runs there), "
                                         "bound to this inventory; --check lists what is signed and what is open")
     so.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
-    so.add_argument("--platform", help="the platform signed for, or 'anything-else' for what no input mentions")
+    so.add_argument("--platform", help="the line signed for: a platform, a line id shown on the sheet, or 'anything-else'")
     so.add_argument("--name")
     so.add_argument("--role")
     so.add_argument("--none", action="store_true", help="sign that no AI runs on a platform that was not exported")
+    so.add_argument("--replace", action="store_true", help="sign a line again, over an earlier sign-off")
     so.add_argument("--keys", help="the signer's KEL key folder (see `tallyward kel keygen`)")
     so.add_argument("--check", action="store_true", help="verify every sign-off against this inventory; exit 1 if any is open")
     so.add_argument("--trust", help="kel-public-keys.json or kel-trust.json holding the signers' public keys")

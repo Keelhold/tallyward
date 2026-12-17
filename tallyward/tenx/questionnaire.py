@@ -9,18 +9,23 @@ needing a written answer: that list is the honest part of the output.
 """
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import os
 import re
+import urllib.parse
 import zipfile
-from xml.etree import ElementTree as ET
+import zlib
+from xml.parsers import expat
 
 FORMAT = "tallyward-questionnaire-sort"
-MAX_BYTES = 32 * 1024 * 1024
+MAX_BYTES = 32 * 1024 * 1024        # one file as given
+MAX_UNPACKED = 64 * 1024 * 1024     # everything one file unpacks to
+MAX_PIECES = 300_000                # cells, paragraphs or lines kept from one file
 MAX_QUESTIONS = 5000
-# shortcut: diagram files are read as plain text, so a compressed .drawio shows nothing; inflate it when one turns up
-TEXT = (".txt", ".md", ".drawio", ".xml", ".mmd", ".puml", ".svg", ".html", ".json", ".yaml", ".yml")
+TEXT = (".txt", ".md", ".drawio", ".xml", ".mmd", ".puml", ".svg", ".html", ".htm", ".json", ".yaml", ".yml", ".tf", ".toml", ".ini", ".env")
+KINDS = ".xlsx, .docx, .pptx, .vsdx, .pdf, .csv, .tsv, " + ", ".join(TEXT)
 
 # control -> words that mean a question is about what that control checks
 TOPICS = {
@@ -39,62 +44,128 @@ TOPICS = {
 _TOPIC = {k: re.compile(v, re.I) for k, v in TOPICS.items()}
 _ASK = re.compile(r"^(do|does|did|is|are|was|were|has|have|can|could|will|would|should|how|what|which|who|when|where|why|"
                   r"describe|explain|list|provide|please|identify|confirm|detail|specify|outline|state|attach|indicate)\b", re.I)
-_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-
-
 class QuestionnaireError(ValueError):
     pass
 
 
-def _xml(z: zipfile.ZipFile, name: str):
-    info = z.getinfo(name)
-    if info.file_size > MAX_BYTES:
-        raise QuestionnaireError(f"{name}: larger than {MAX_BYTES} bytes once unpacked")
-    data = z.read(info)
-    if b"<!DOCTYPE" in data[:4096] or b"<!ENTITY" in data[:4096]:      # no entity tricks from a file we did not write
+class _Out(list):
+    def add(self, text: str) -> None:
+        if len(self) >= MAX_PIECES:
+            raise QuestionnaireError(f"more than {MAX_PIECES} cells or lines; split the file")
+        self.append(text)
+
+
+def _units(data: bytes, name: str, unit: str, leaves: set, keep) -> None:
+    """Call keep(attrs, text) for every <unit>, with the text inside its <leaves>, by local name.
+
+    No tree is built, and a document type declaration anywhere, in any encoding, stops the read:
+    that is the only way an XML file can define entities, so none can expand."""
+    st = {"attrs": None, "buf": None, "in": 0}
+
+    def no(*_):
         raise QuestionnaireError(f"{name}: document type declarations are not accepted")
-    return ET.fromstring(data)
+
+    def start(n, a):
+        n = n.rsplit("}", 1)[-1]
+        if n == unit:
+            st["attrs"], st["buf"], st["in"] = a, [], 0
+        if n in leaves and st["buf"] is not None:
+            st["in"] += 1
+
+    def end(n):
+        n = n.rsplit("}", 1)[-1]
+        if n in leaves and st["in"]:
+            st["in"] -= 1
+        if n == unit and st["buf"] is not None:
+            keep(st["attrs"], "".join(st["buf"]))
+            st["buf"] = None
+
+    def chars(t):
+        if st["in"]:
+            st["buf"].append(t)
+
+    p = expat.ParserCreate(namespace_separator="}")
+    p.buffer_text = True
+    p.StartDoctypeDeclHandler = p.EntityDeclHandler = no
+    p.StartElementHandler, p.EndElementHandler, p.CharacterDataHandler = start, end, chars
+    try:
+        p.Parse(data, True)
+    except expat.ExpatError:
+        raise QuestionnaireError(f"{name}: not well-formed XML") from None
+
+
+class _Zip:
+    """A zip read under one budget for everything it unpacks to."""
+    def __init__(self, path: str):
+        self.z, self.left = zipfile.ZipFile(path), MAX_UNPACKED
+
+    def names(self, pattern: str) -> list[str]:
+        return sorted(n for n in self.z.namelist() if re.fullmatch(pattern, n))
+
+    def read(self, name: str) -> bytes:
+        self.left -= self.z.getinfo(name).file_size
+        if self.left < 0:
+            raise QuestionnaireError(f"unpacks to more than {MAX_UNPACKED} bytes")
+        return self.z.read(name)
+
+
+def _office(path: str, pattern: str, unit: str, leaves: set) -> list[str]:
+    z, out = _Zip(path), _Out()
+    with z.z:
+        names = z.names(pattern)
+        if not names:
+            raise QuestionnaireError("not the kind of file its name says: the parts that hold its text are absent")
+        for n in names:
+            _units(z.read(n), n, unit, leaves, lambda _a, t: out.add(t))
+    return out
 
 
 def _xlsx(path: str) -> list[str]:
-    with zipfile.ZipFile(path) as z:
-        names = set(z.namelist())
-        shared = []
-        if "xl/sharedStrings.xml" in names:
-            shared = ["".join(t.text or "" for t in si.iter(_NS + "t")) for si in _xml(z, "xl/sharedStrings.xml").iter(_NS + "si")]
-        out = []
-        for n in sorted(x for x in names if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", x)):
-            for c in _xml(z, n).iter(_NS + "c"):
-                v = c.find(_NS + "v")
-                if c.get("t") == "s" and v is not None and (v.text or "").isdigit() and int(v.text) < len(shared):
-                    out.append(shared[int(v.text)])
-                elif c.get("t") == "inlineStr":
-                    out.append("".join(t.text or "" for t in c.iter(_NS + "t")))
-                elif c.get("t") == "str" and v is not None:
-                    out.append(v.text or "")
-        return out
+    z, shared, out = _Zip(path), _Out(), _Out()
 
-
-def _docx(path: str) -> list[str]:
-    with zipfile.ZipFile(path) as z:
-        return ["".join(t.text or "" for t in p.iter(_W + "t")) for p in _xml(z, "word/document.xml").iter(_W + "p")]
+    def cell(a, t):
+        kind = a.get("t")
+        if kind == "s" and t.isascii() and t.isdigit() and len(t) < 10 and int(t) < len(shared):
+            out.add(shared[int(t)])
+        elif kind in ("inlineStr", "str"):
+            out.add(t)
+    with z.z:
+        for n in z.names(r"xl/sharedStrings\.xml"):
+            _units(z.read(n), n, "si", {"t"}, lambda _a, t: shared.add(t))
+        sheets = z.names(r"xl/worksheets/[^/]+\.xml")
+        if not sheets:
+            raise QuestionnaireError("not a spreadsheet: it holds no worksheets")
+        for n in sheets:
+            _units(z.read(n), n, "c", {"v", "t"}, cell)
+    return out
 
 
 def _pdf(path: str) -> list[str]:
     try:
         from pypdf import PdfReader
     except ImportError:
-        raise QuestionnaireError(f"{path}: reading PDF needs `pip install pypdf`; or save the questionnaire as text, "
-                                 "Word or a spreadsheet") from None
-    try:
-        return [line for page in PdfReader(path).pages for line in (page.extract_text() or "").splitlines()]
-    except Exception as exc:        # pypdf raises many types on a damaged file
-        raise QuestionnaireError(f"{path}: could not read this PDF ({type(exc).__name__})") from None
+        raise QuestionnaireError(f"{path}: reading PDF needs `pip install pypdf`; or save it as text, Word or a spreadsheet") from None
+    out = _Out()
+    for page in PdfReader(path).pages:
+        for line in (page.extract_text() or "").splitlines():
+            out.add(line)
+    return out
+
+
+def _drawio(text: str) -> str:
+    """draw.io stores a page deflated and base64-coded unless told not to; open those so their labels can be read."""
+    out = [text]
+    for m in re.finditer(r"<diagram\b[^>]*>([A-Za-z0-9+/=\s]{16,})</diagram>", text):
+        d = zlib.decompressobj(-15)
+        raw = d.decompress(base64.b64decode(m.group(1)), MAX_UNPACKED)
+        if d.unconsumed_tail:
+            raise QuestionnaireError(f"a diagram page unpacks to more than {MAX_UNPACKED} bytes")
+        out.append(urllib.parse.unquote(raw.decode("utf-8", "replace")))
+    return "\n".join(out)
 
 
 def read(path: str) -> list[str]:
-    """Every piece of text in the file, in order."""
+    """Every piece of text in the file, in order. Any file that cannot be read safely raises QuestionnaireError, nothing else."""
     if os.path.getsize(path) > MAX_BYTES:
         raise QuestionnaireError(f"{path}: larger than {MAX_BYTES} bytes")
     ext = os.path.splitext(path)[1].lower()
@@ -102,26 +173,54 @@ def read(path: str) -> list[str]:
         if ext == ".xlsx":
             return _xlsx(path)
         if ext == ".docx":
-            return _docx(path)
+            return _office(path, r"word/(document|footnotes|endnotes|header\d*|footer\d*)\.xml", "p", {"t"})
+        if ext == ".pptx":
+            return _office(path, r"ppt/(slides|notesSlides)/[^/]+\.xml", "p", {"t"})
+        if ext == ".vsdx":
+            return _office(path, r"visio/pages/[^/]+\.xml", "Text", {"Text"})
         if ext == ".pdf":
             return _pdf(path)
         if ext in (".csv", ".tsv"):
+            out = _Out()
             with open(path, encoding="utf-8-sig", newline="") as fh:
-                return [cell for row in csv.reader(fh, delimiter="\t" if ext == ".tsv" else ",") for cell in row]
+                for row in csv.reader(fh, delimiter="\t" if ext == ".tsv" else ","):
+                    for c in row:
+                        out.add(c)
+            return out
         if ext in TEXT:
             with open(path, encoding="utf-8-sig") as fh:
-                return fh.read().splitlines()
-    except (zipfile.BadZipFile, KeyError, ET.ParseError, UnicodeDecodeError, csv.Error) as exc:
+                text = fh.read()
+            out = _Out()
+            for line in (_drawio(text) if ext in (".drawio", ".xml") else text).splitlines():
+                out.add(line)
+            return out
+    except QuestionnaireError as exc:
+        raise QuestionnaireError(str(exc) if str(exc).startswith(path) else f"{path}: {exc}") from None
+    except (Exception, MemoryError) as exc:     # damaged, encrypted or odd files raise many types; none may reach the caller raw
         raise QuestionnaireError(f"{path}: could not read this file ({type(exc).__name__})") from None
-    raise QuestionnaireError(f"{path}: unknown file type {ext or '(none)'}; give .xlsx, .docx, .pdf, .csv, .tsv, .txt or .md")
+    raise QuestionnaireError(f"{path}: unknown file type {ext or '(none)'}; give one of {KINDS}")
 
 
-def questions(texts: list[str]) -> list[str]:
+_AI = re.compile(r"\b(ai|a\.i\.|artificial intelligence|ml|machine learning|llms?|models?|agents?|agentic|gen ?ai|generative|"
+                 r"copilots?|chatbots?|bots?|assistants?|automat\w*|prompts?|mcp)\b", re.I)
+_YN = re.compile(r"\((y(es)?\s*/\s*n(o)?|yes or no)\)\s*$", re.I)
+
+
+def _question(t) -> str | None:
+    q = " ".join(str(t).split())
+    q = re.sub(r"^(\(?[0-9A-Za-z]{1,4}[.)]|[0-9]+(\.[0-9]+)*|Q\d+[:.)]?|[A-Z]{1,5}[-.]?\d+(\.\d+)*[:.)]?|[-*\u2022])\s+", "", q)   # "3.2 ", "a) ", "Q1: ", "CC6.1 "
+    return q if 15 <= len(q) <= 600 and (q.endswith("?") or _ASK.match(q) or _YN.search(q)) else None
+
+
+def questions(texts: list[str], skipped: list | None = None) -> list[str]:
+    """The lines that ask something, once each. Lines of sentence length that do not are put in `skipped`, never dropped unseen."""
     seen, out = set(), []
     for t in texts:
-        q = " ".join(str(t).split())
-        q = re.sub(r"^(\(?[0-9A-Za-z]{1,4}[.)]|[0-9]+(\.[0-9]+)*|[-*•])\s+", "", q)      # "3.2 ", "a) ", "- "
-        if 15 <= len(q) <= 600 and (q.endswith("?") or _ASK.match(q)) and q.lower() not in seen:
+        q = _question(t)
+        if q is None:
+            if skipped is not None and len(" ".join(str(t).split())) >= 25:
+                skipped.append(" ".join(str(t).split())[:200])
+        elif q.lower() not in seen:
             seen.add(q.lower())
             out.append(q)
     if len(out) > MAX_QUESTIONS:
@@ -132,25 +231,30 @@ def questions(texts: list[str]) -> list[str]:
 def sort(path: str, scan_dir: str) -> dict:
     with open(os.path.join(scan_dir, "controls.json"), encoding="utf-8") as fh:
         results = {r["control"]: r for r in json.load(fh).get("results", [])}
-    rows = []
-    for q in questions(read(path)):
+    rows, skipped = [], []
+    for q in questions(read(path), skipped):
         hits = [c for c, rx in _TOPIC.items() if rx.search(q) and c in results]
-        ev = [{"control": c, "result": results[c]["result"], "summary": results[c].get("summary", "")} for c in hits]
-        state = "needs_written_answer" if not ev else "evidence" if any(e["result"] == "pass" for e in ev) else "gap"
+        # a scan of AI systems is no evidence for a question about visitor logs: the question must be about AI or automation
+        ev = [{"control": c, "result": results[c]["result"], "summary": results[c].get("summary", "")} for c in hits] if _AI.search(q) else []
+        # one failing control is a gap, whatever else passes
+        state = "needs_written_answer" if not ev else "gap" if any(e["result"] != "pass" for e in ev) else "evidence"
         rows.append({"question": q, "state": state, "evidence": ev})
     count = {s: sum(1 for r in rows if r["state"] == s) for s in ("evidence", "gap", "needs_written_answer")}
     return {"format": FORMAT, "format_version": 1, "file": os.path.basename(path), "questions": rows, "count": count,
+            "not_read_as_questions": {"count": len(skipped), "first": skipped[:20]},
             "note": "Sorted by keyword rules. A person reads every line before anything is sent to a customer."}
 
 
 def headline(s: dict) -> str:
     c = s["count"]
     return (f"{len(s['questions'])} questions in {s['file']}: {c['evidence']} the scan has evidence for, "
-            f"{c['gap']} where the evidence shows a gap, {c['needs_written_answer']} that need a written answer")
+            f"{c['gap']} where the evidence shows a gap, {c['needs_written_answer']} that need a written answer; "
+            f"{s['not_read_as_questions']['count']} other lines were not read as questions")
 
 
 def _c(v) -> str:
-    return " ".join(str(v).replace("|", "/").replace("`", "'").replace("#", "").replace("<", "&lt;").split())
+    s = str(v).replace("|", "/").replace("`", "'").replace("#", "").replace("<", "&lt;")
+    return " ".join(s.replace("[", "(").replace("]", ")").replace("*", "").split())     # no table cell, code, link or image
 
 
 def to_markdown(s: dict) -> str:
@@ -160,4 +264,7 @@ def to_markdown(s: dict) -> str:
     for i, r in enumerate(s["questions"], 1):
         ev = "; ".join(f"{e['control']} {e['result']}: {_c(e['summary'])}" for e in r["evidence"])
         L.append(f"| {i} | {_c(r['question'])} | {label[r['state']]} | {ev} |")
+    if s["not_read_as_questions"]["count"]:
+        L += ["", "## Lines not read as questions", "", "Check these by eye: a requirement written as a statement is still a question."] + \
+             [f"- {_c(t)}" for t in s["not_read_as_questions"]["first"]]
     return "\n".join(L) + "\n"

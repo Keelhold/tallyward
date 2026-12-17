@@ -73,6 +73,65 @@ class QuestionnaireTest(unittest.TestCase):
         self.assertEqual(sum(1 for l in md.splitlines() if l.startswith("| ")), 1 + len(s["questions"]))
         self.assertIn("A person reads every line", md)
 
+    def test_hostile_and_damaged_files_are_refused_cleanly_and_cheaply(self):
+        W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        bomb = ("<?xml version='1.0'?><!--" + "x" * 6000 + "--><!DOCTYPE d [<!ENTITY a '" + "A" * 100000 + "'>]>"
+                f"<w:document xmlns:w='{W}'><w:body><w:p><w:r><w:t>" + "&a;" * 300 + "</w:t></w:r></w:p></w:body></w:document>")
+        cases = {"late-doctype.docx": {"word/document.xml": bomb}, "utf16.docx": {"word/document.xml": bomb.replace("<?xml version='1.0'?>", "").encode("utf-16")},
+                 "enc.docx": {"word/document.xml": "<?xml version='1.0' encoding='x-nope'?><a/>"},
+                 "idx.xlsx": {"xl/worksheets/s.xml": '<worksheet><c t="s"><v>' + "9" * 5000 + '</v></c><c t="s"><v>\u00b2</v></c></worksheet>'}}
+        for name, parts in cases.items():
+            p = os.path.join(self.tmp, name)
+            with zipfile.ZipFile(p, "w") as z:
+                for n, t in parts.items():
+                    z.writestr(n, t)
+            if name == "idx.xlsx":
+                self.assertEqual(qn.read(p), [], name)                 # cells that point nowhere are skipped, not crashed on
+            else:
+                with self.assertRaises(qn.QuestionnaireError, msg=name):
+                    qn.read(p)
+        p = os.path.join(self.tmp, "cut.docx")
+        with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("word/document.xml", "<a>" + "text " * 5000 + "</a>")
+        raw = bytearray(open(p, "rb").read())
+        raw[60:80] = b"\xff" * 20                                      # a corrupted deflate stream
+        open(p, "wb").write(raw)
+        with self.assertRaises(qn.QuestionnaireError):
+            qn.read(p)
+        old, qn.MAX_UNPACKED = qn.MAX_UNPACKED, 1000                   # many sheets share one budget
+        try:
+            p = os.path.join(self.tmp, "wide.xlsx")
+            with zipfile.ZipFile(p, "w", zipfile.ZIP_DEFLATED) as z:
+                for i in range(4):
+                    z.writestr(f"xl/worksheets/sheet{i}.xml", "<worksheet>" + '<c t="str"><v>a</v></c>' * 20 + "</worksheet>")
+            with self.assertRaises(qn.QuestionnaireError):
+                qn.read(p)
+        finally:
+            qn.MAX_UNPACKED = old
+
+    def test_gaps_win_statements_are_counted_and_off_topic_questions_get_no_evidence(self):
+        p = os.path.join(self.tmp, "mixed.txt")
+        lines = ["Do you log every use of credentials by AI agents?", "Do you keep visitor logs at your office reception?",
+                 "Q1: Describe your logging for agent actions.", "CC6.1 Describe key rotation for AI service accounts.",
+                 "The vendor maintains an inventory of all AI systems (Y/N)", "Our company was founded in 1999 and has many offices.",
+                 "Is this safe? [Open](http://e.example/x) ![p](http://e.example/b.png)"]
+        open(p, "w", encoding="utf-8").write("\n".join(lines))
+        s = qn.sort(p, self.scan)
+        by = {r["question"]: r for r in s["questions"]}
+        results = {r["control"]: r["result"] for r in json.load(open(os.path.join(self.scan, "controls.json")))["results"]}
+        both = by["Do you log every use of credentials by AI agents?"]
+        self.assertEqual({e["control"] for e in both["evidence"]}, {"TW-CRED-01", "TW-LOG-01"})
+        self.assertEqual(both["state"], "gap" if "fail" in (results["TW-CRED-01"], results["TW-LOG-01"]) else "evidence")
+        self.assertEqual(by["Do you keep visitor logs at your office reception?"]["state"], "needs_written_answer")
+        self.assertIn("Describe your logging for agent actions.", by)
+        self.assertIn("Describe key rotation for AI service accounts.", by)
+        self.assertIn("The vendor maintains an inventory of all AI systems (Y/N)", by)
+        self.assertEqual(s["not_read_as_questions"], {"count": 1, "first": ["Our company was founded in 1999 and has many offices."]})
+        self.assertIn("1 other lines were not read as questions", qn.headline(s))
+        md = qn.to_markdown(s)
+        self.assertNotIn("](", md)
+        self.assertIn("Our company was founded", md)
+
     def test_cli_and_refusals(self):
         out = io.StringIO()
         md = os.path.join(self.tmp, "sort.md")
