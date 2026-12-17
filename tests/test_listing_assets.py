@@ -43,7 +43,7 @@ class ListingAssetsTest(unittest.TestCase):
 
     def test_ai_development_disclosure(self):
         text = _read("docs", "AI_DEVELOPMENT.md")
-        self.assertIn("Co-Authored-By", text)
+        self.assertIn("treat any change as\n  AI-assisted", text)
         self.assertIn("same gates", text)
 
 
