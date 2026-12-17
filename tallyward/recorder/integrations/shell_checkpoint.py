@@ -33,8 +33,9 @@ ORDER = {"allow": 0, "ask": 1, "deny": 2}
 CMD = r"(?:^|[;&|\n]\s*|`|\$\(\s*)"   # where a command starts: so text that merely mentions a word (srv.shutdown()) does not match
 
 _ROOT = r"\bfind\s+[\"']?(?:/|/\*|~|~/|\$home|[a-z]:[\\/]?)[\"']?\s"
-_ARGS = r"(?:(?!%s)(?:[^|;&\n]|\\;|';'|>&))*"   # the rest of one command; stops at the next find, so long input stays fast
-_KILL = r"(?:(?<!-)-delete\b|-(?:exec|ok)(?:dir)?\s+(?:\S*/)?rm\b)"
+# the rest of one command, quoted text and line continuations included; stops at the next find, so long input stays fast
+_ARGS = r"(?:(?!\\?%s)(?:'[^'\n]*'|\"[^\"\n]*\"|\\(?:\r\n|[\s\S])|[^|;&\n'\"\\]|>&))*"
+_KILL = r"(?:(?<=\s)-delete\b|-(?:exec|ok)(?:dir)?\s+(?:\S*/)?rm\b)"
 
 # (id, verdict, pattern, reason). Patterns are case-insensitive and run on the command with hidden characters removed.
 RULES = [
@@ -44,7 +45,7 @@ RULES = [
     ("rm-recursive", "ask", r"\brm\s+(-[a-z]*\s+)*-[a-z]*r", "recursive delete"),
     ("find-delete-root", "deny", _ROOT + _ARGS % _ROOT + _KILL, "deletes everything found under a root or home folder"),
     ("find-delete", "ask", r"\bfind\b" + _ARGS % r"\bfind\b" + _KILL, "deletes every file a search finds"),
-    ("script-delete", "ask", r"\brmtree\b|\bos\s*\.\s*removedirs\b|\.\s*(rm|rmdir)(sync)?\s*\(.*recursive|\brimraf\b"
+    ("script-delete", "ask", r"\brmtree\b|\bos\s*\.\s*removedirs\b|\.\s*(rm|rmdir)(sync)?\s*\([\s\S]{0,300}recursive|\brimraf\b"
      r"|\bfileutils\s*\.\s*(rm_rf|rm_r|remove_dir)\b|\bremove_dir_all\b", "a recursive delete written in a script language"),
     ("ps-remove-recurse", "ask", r"\bremove-item\b.*-recurse|\b(rd|rmdir)\s+/s\b|\bdel\s+/[sq]", "recursive delete (Windows)"),
     # the target may come before or after -Recurse, with or without -Path, quotes or a trailing \*
