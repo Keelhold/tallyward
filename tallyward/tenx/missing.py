@@ -97,3 +97,77 @@ def to_markdown(m: dict) -> str:
     L += ["", "| Anything else that runs or calls AI and is not in this table | | | Named here, or none (name, role, date): |", "",
           "The scan maps what it is given. A system no input mentions is not in the report until someone names it here.", ""]
     return "\n".join(L)
+
+
+# ------------------------------------------------------------------ signed sign-off
+SIGNOFF_FORMAT = "tallyward-signoff"
+SAYS = {"complete": "The list of AI on this platform is complete.", "none": "We run no AI on this platform."}
+OTHER = "anything-else"     # the line for what no input mentions
+
+
+def _safe(platform: str) -> str:
+    if not isinstance(platform, str) or not platform or any(not (ch.isalnum() or ch in "_-") for ch in platform) or len(platform) > 64:
+        raise ValueError(f"platform name {platform!r}: letters, digits, _ and - only")
+    return platform
+
+
+def sign_off(scan_dir: str, platform: str, name: str, role: str, key_dir: str, *, none: bool = False,
+             producer: str = "tallyward", at: str | None = None) -> str:
+    """One owner signs for one platform, bound to this exact inventory. The key proves who held the key, not who typed."""
+    from ..kel import core as kel
+    m = find(scan_dir)
+    given = {g["platform"] for g in m["given"]}
+    _safe(platform)
+    if platform != OTHER and platform not in NORMALIZERS:
+        raise ValueError(f"unknown platform {platform!r}; known: {', '.join(sorted(NORMALIZERS))}, {OTHER}")
+    if none and platform in given:
+        raise ValueError(f"{platform} was exported and has assets on file; it cannot be signed as running no AI")
+    if not none and platform != OTHER and platform not in given:
+        raise ValueError(f"no {platform} export was given; add one, or sign with --none")
+    if not name.strip() or not role.strip():
+        raise ValueError("a sign-off needs a name and a role")
+    st = {"format": SIGNOFF_FORMAT, "format_version": 1, "org": m["org"], "inventory_sha256": m["inventory_sha256"],
+          "platform": platform, "says": "none" if none else "complete", "name": " ".join(name.split())[:120],
+          "role": " ".join(role.split())[:120], "at": at or kel.ts()}
+    data = kel.canonical_json(st)
+    doc = {"statement": st, "signature": kel.sign_blob(data, kel.load_signers(key_dir), producer, f"signoff-{platform}")}
+    d = os.path.join(scan_dir, "signoffs")
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, f"{platform}.json")
+    with open(path, "wb") as fh:
+        fh.write(kel.dumps(doc))
+    return path
+
+
+def check_signoffs(scan_dir: str, trust_path: str, *, producer: str = "tallyward") -> dict:
+    """Which lines of the sheet carry a valid signature over THIS inventory, and which are still open."""
+    from ..kel import core as kel
+    m = find(scan_dir)
+    trust = kel.TrustStore.load(trust_path)
+    need = [g["platform"] for g in m["given"]] + [q["subject"] for q in m["must_confirm"]] + [OTHER]
+    signed, open_ = [], []
+    for platform in dict.fromkeys(need):
+        path = os.path.join(scan_dir, "signoffs", f"{_safe(platform)}.json")
+        why = None
+        try:
+            with open(path, "rb") as fh:
+                doc = kel.strict_loads(fh.read(1024 * 1024))
+            st = doc["statement"]
+            if kel.verify_blob(kel.canonical_json(st), doc["signature"], trust, producer):
+                why = "signature does not verify"
+            elif doc["signature"].get("name") != f"signoff-{platform}" or st.get("platform") != platform or st.get("format") != SIGNOFF_FORMAT:
+                why = "signed for something else"
+            elif st.get("inventory_sha256") != m["inventory_sha256"]:
+                why = "signed for an earlier inventory; the scan changed since"
+            elif st.get("says") != ("complete" if platform in {g["platform"] for g in m["given"]} or platform == OTHER else "none"):
+                why = "says the wrong thing for this platform"
+        except FileNotFoundError:
+            why = "not signed"
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            why = "unreadable sign-off file"
+        if why:
+            open_.append({"platform": platform, "why": why})
+        else:
+            signed.append({"platform": platform, "says": st["says"], "name": st["name"], "role": st["role"], "at": st["at"]})
+    return {"format": "tallyward-signoff-check", "inventory_sha256": m["inventory_sha256"], "signed": signed, "open": open_,
+            "must_fix": len(m["must_fix"])}

@@ -114,5 +114,69 @@ class MissingTest(unittest.TestCase):
         self.assertEqual(sorted(q["kind"] for q in m["must_fix"]), ["old_export", "undated_export"])
         self.assertIn("not happened yet", " ".join(q["ask"] for q in m["must_fix"]))
 
+from tallyward.kel import core as kel  # noqa: E402
+
+
+@unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+class SignoffTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="tw-signoff-")
+        ex = [p for p in fakeorg.write_exports(os.path.join(self.tmp, "ex")) if "okta" not in p]
+        self.scan = os.path.join(self.tmp, "scan")
+        scan.run(ex, self.scan)
+        self.keys = os.path.join(self.tmp, "keys")
+        kel.keygen(self.keys, "tallyward")
+        self.trust = os.path.join(self.keys, kel.PUBLIC_FILE)
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def _all(self):
+        m = missing.find(self.scan)
+        for g in m["given"]:
+            missing.sign_off(self.scan, g["platform"], "Ada L", "Platform owner", self.keys)
+        missing.sign_off(self.scan, "okta", "Bo K", "IT lead", self.keys, none=True)
+        missing.sign_off(self.scan, missing.OTHER, "Cy M", "CISO", self.keys)
+
+    def test_every_line_signed_is_clean_and_a_changed_scan_reopens_them(self):
+        r = missing.check_signoffs(self.scan, self.trust)
+        self.assertEqual((r["signed"], len(r["open"])), ([], 7))
+        self._all()
+        r = missing.check_signoffs(self.scan, self.trust)
+        self.assertEqual((len(r["signed"]), r["open"]), (7, []))
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(cli.main(["signoff", self.scan, "--check", "--trust", self.trust]), 0)
+        self.assertIn("7 signed, 0 open", buf.getvalue())
+        with open(os.path.join(self.scan, "aibom.json"), "ab") as fh:
+            fh.write(b" ")                                    # the inventory is no longer the one that was signed
+        r = missing.check_signoffs(self.scan, self.trust)
+        self.assertEqual({x["why"] for x in r["open"]}, {"signed for an earlier inventory; the scan changed since"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["signoff", self.scan, "--check", "--trust", self.trust]), 1)
+
+    def test_forged_moved_and_foreign_signoffs_stay_open(self):
+        self._all()
+        d = os.path.join(self.scan, "signoffs")
+        doc = json.load(open(os.path.join(d, "github.json")))
+        doc["statement"]["name"] = "Someone Else"
+        json.dump(doc, open(os.path.join(d, "github.json"), "w"))
+        shutil.copy(os.path.join(d, "entra.json"), os.path.join(d, "bedrock.json"))
+        other = os.path.join(self.tmp, "other-keys")
+        kel.keygen(other, "tallyward")
+        missing.sign_off(self.scan, "vertex", "Mallory", "Nobody", other)
+        open(os.path.join(d, "azure_ai.json"), "w").write("{")
+        why = {x["platform"]: x["why"] for x in missing.check_signoffs(self.scan, self.trust)["open"]}
+        self.assertEqual(why, {"github": "signature does not verify", "bedrock": "signed for something else",
+                               "vertex": "signature does not verify", "azure_ai": "unreadable sign-off file"})
+
+    def test_wrong_claims_are_refused_at_signing(self):
+        for args, kw in ((("entra", "A", "B"), {"none": True}), (("okta", "A", "B"), {}), (("slack", "A", "B"), {}),
+                         (("../x", "A", "B"), {}), (("entra", " ", "B"), {})):
+            with self.assertRaises(ValueError, msg=str(args)):
+                missing.sign_off(self.scan, *args, self.keys, **kw)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.main(["signoff", self.scan, "--platform", "entra"]), 2)
+            self.assertEqual(cli.main(["signoff", self.scan, "--check"]), 2)
+            self.assertEqual(cli.main(["signoff", self.scan, "--platform", "entra", "--name", "Ada", "--role", "Owner", "--keys", self.keys]), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

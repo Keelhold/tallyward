@@ -217,6 +217,23 @@ def cmd_demo10x(a) -> int:
     return demo10x.run(a.out, a.with_products)
 
 
+def cmd_questionnaire(a) -> int:
+    from . import questionnaire
+    try:
+        q = questionnaire.sort(a.file, a.scan_dir)
+        for path, text in ((a.md, questionnaire.to_markdown(q)), (a.json_out, json.dumps(q, indent=2, sort_keys=True) + "\n")):
+            if path:
+                with open(path, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(text)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return _err(str(exc))
+    print(questionnaire.headline(q))
+    for r in q["questions"]:
+        if r["state"] == "needs_written_answer":
+            print("WRITE    " + ascii(r["question"])[1:-1])
+    return 0
+
+
 def cmd_missing(a) -> int:
     from . import missing
     try:
@@ -231,6 +248,28 @@ def cmd_missing(a) -> int:
         print(("FIX      " if q in m["must_fix"] else "CONFIRM  ") + ascii(q["ask"])[1:-1])
     print(f"{len(m['given'])} inputs read, {len(m['must_fix'])} to fix, {len(m['must_confirm'])} to confirm")
     return 1 if m["must_fix"] else 0
+
+
+def cmd_signoff(a) -> int:
+    from . import missing
+    from ..kel import core as kel
+    try:
+        if a.check:
+            if not a.trust:
+                return _err("signoff --check needs --trust")
+            r = missing.check_signoffs(a.scan_dir, a.trust)
+            for x in r["signed"]:
+                print("SIGNED   " + ascii(f"{x['platform']}: {missing.SAYS[x['says']]} {x['name']}, {x['role']}, {x['at']}")[1:-1])
+            for x in r["open"]:
+                print(f"OPEN     {x['platform']}: {x['why']}")
+            print(f"{len(r['signed'])} signed, {len(r['open'])} open, {r['must_fix']} inputs still to fix")
+            return 1 if r["open"] or r["must_fix"] else 0
+        if not (a.platform and a.name and a.role and a.keys):
+            return _err("signoff needs --platform, --name, --role and --keys (or --check --trust)")
+        print("wrote " + missing.sign_off(a.scan_dir, a.platform, a.name, a.role, a.keys, none=a.none))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, kel.KELError) as exc:
+        return _err(str(exc))
 
 
 def cmd_readiness_check(a) -> int:
@@ -344,12 +383,32 @@ def add_parsers(sub) -> None:
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
 
+    qs = sub.add_parser("questionnaire", help="read a customer's questionnaire (.xlsx, .docx, .pdf, .csv, .txt) and sort "
+                        "its questions: evidence in the scan, evidence shows a gap, needs a written answer")
+    qs.add_argument("file", help="the questionnaire as it was sent")
+    qs.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    qs.add_argument("--md", help="table to write (Markdown)")
+    qs.add_argument("--json", dest="json_out", help="JSON file with the same sort")
+    qs.set_defaults(func=cmd_questionnaire)
+
     ms = sub.add_parser("missing", help="what the scan was not given: things the inputs point to that no input "
                                         "describes, empty or old exports, platforms to confirm; writes a sign-off sheet")
     ms.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
     ms.add_argument("--md", help="sign-off sheet to write (Markdown)")
     ms.add_argument("--json", dest="json_out", help="JSON file with the same findings")
     ms.set_defaults(func=cmd_missing)
+
+    so = sub.add_parser("signoff", help="a platform owner signs that its list is complete (or that no AI runs there), "
+                                        "bound to this inventory; --check lists what is signed and what is open")
+    so.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    so.add_argument("--platform", help="the platform signed for, or 'anything-else' for what no input mentions")
+    so.add_argument("--name")
+    so.add_argument("--role")
+    so.add_argument("--none", action="store_true", help="sign that no AI runs on a platform that was not exported")
+    so.add_argument("--keys", help="the signer's KEL key folder (see `tallyward kel keygen`)")
+    so.add_argument("--check", action="store_true", help="verify every sign-off against this inventory; exit 1 if any is open")
+    so.add_argument("--trust", help="kel-public-keys.json or kel-trust.json holding the signers' public keys")
+    so.set_defaults(func=cmd_signoff)
 
     rc = sub.add_parser("readiness-check", help="rebuild a readiness report from its scan folder and fail "
                                                 "if any figure in the report differs")
