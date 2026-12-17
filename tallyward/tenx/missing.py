@@ -44,11 +44,11 @@ def find(scan_dir: str, today: dt.date | None = None) -> dict:
         sources = [{"platform": str(s["platform"]), "file": str(s["file"]), "sha256": str(s.get("sha256") or ""),
                     "exported_at": s.get("exported_at"), "assets": int(s.get("assets") or 0)} for s in bom.get("sources", [])]
         refs = sorted((str(a["id"]), r) for a in assets for r in set(_strs(a.get("uses")) + _strs(a.get("delegates_to"))) - ids)
-    except (ValueError, TypeError, AttributeError, KeyError) as exc:
+    except (ValueError, TypeError, AttributeError, KeyError, OverflowError) as exc:
         raise ValueError(f"{path}: not a Tallyward inventory ({type(exc).__name__}: {exc})") from None
     given = {s["platform"] for s in sources}
     dates = [d for d in (_day(s["exported_at"]) for s in sources) if d]
-    today = today or dt.date.today()
+    today = today or dt.datetime.now(dt.timezone.utc).date()    # exports are stamped in UTC
     past = [d for d in dates if d <= today]
     as_of = _day(bom.get("as_of")) or (max(past) if past else None)    # no scan date: judge age against the newest input
     hard, ask = [], []
@@ -68,7 +68,7 @@ def find(scan_dir: str, today: dt.date | None = None) -> dict:
             hard.append({"kind": "undated_export", "subject": s["file"],
                          "ask": f"{s['file']} carries no export date, so its age cannot be shown."})
         elif d > today:
-            hard.append({"kind": "undated_export", "subject": s["file"],
+            hard.append({"kind": "future_export", "subject": s["file"],
                          "ask": f"{s['file']} is dated {d}, which has not happened yet. Export it again."})
         elif as_of and (as_of - d).days >= STALE_DAYS:
             hard.append({"kind": "old_export", "subject": s["file"],
@@ -81,8 +81,9 @@ def find(scan_dir: str, today: dt.date | None = None) -> dict:
 
 
 def _t(v) -> str:
-    """Export-controlled text for the sheet: one line, and unable to start a heading, a table cell or code."""
-    return " ".join(str("" if v is None else v).replace("|", "/").replace("`", "'").replace("#", "").replace("<", "&lt;").split())
+    """Export-controlled text for the sheet: one line, and unable to start a heading, a table cell, code, a link or an image."""
+    s = str("" if v is None else v).replace("|", "/").replace("`", "'").replace("#", "").replace("<", "&lt;")
+    return " ".join(s.replace("[", "(").replace("]", ")").replace("*", "").split())
 
 
 def to_markdown(m: dict) -> str:
