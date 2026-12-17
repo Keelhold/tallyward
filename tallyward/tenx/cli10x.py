@@ -345,7 +345,7 @@ def add_parsers(sub) -> None:
     r.set_defaults(func=cmd_readiness)
 
     ms = sub.add_parser("missing", help="what the scan was not given: things the inputs point to that no input "
-                                        "describes, empty or old exports, platforms to confirm; writes a sign-off sheet")
+                                        "describes, empty or old exports, platforms to confirm; --md writes a sign-off sheet")
     ms.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
     ms.add_argument("--md", help="sign-off sheet to write (Markdown)")
     ms.add_argument("--json", dest="json_out", help="JSON file with the same findings")
@@ -356,7 +356,7 @@ def add_parsers(sub) -> None:
     rc.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
     rc.add_argument("report", help="the report to check (.json data file, .html or .md)")
     rc.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: also verify the bundle signature")
-    rc.add_argument("--title", help="the --title the report was made with (.html and .md only)")
+    rc.add_argument("--title", help="the --title the report was made with")
     rc.set_defaults(func=cmd_readiness_check)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")

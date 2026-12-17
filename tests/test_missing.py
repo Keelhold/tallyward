@@ -111,8 +111,25 @@ class MissingTest(unittest.TestCase):
             bom["sources"][1]["exported_at"] = "2099-01-01T00:00:00Z"
             bom["assets"][0]["uses"] = "okta:tool:x"          # a string, not a list: ignored, not crashed on
         m = missing.find(self._edit("dates", fn), today=__import__("datetime").date(2026, 12, 17))
-        self.assertEqual(sorted(q["kind"] for q in m["must_fix"]), ["old_export", "undated_export"])
+        self.assertEqual(sorted(q["kind"] for q in m["must_fix"]), ["future_export", "old_export"])
         self.assertIn("not happened yet", " ".join(q["ask"] for q in m["must_fix"]))
+
+    def test_utc_evening_exports_are_not_future_and_odd_numbers_do_not_crash(self):
+        import datetime as dt
+        now = dt.datetime.now(dt.timezone.utc)
+
+        def fn(bom):
+            for s in bom["sources"]:
+                s["exported_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+            bom["org"] = "Acme [ok](http://x.example) ![p](http://x.example/p.png) *bold*"
+        m = missing.find(self._edit("utc", fn))                   # default clock: must be the UTC day, not the local one
+        self.assertEqual(m["must_fix"], [])
+        head = missing.to_markdown(m).splitlines()[0]
+        self.assertNotIn("](", head)
+        self.assertNotIn("*", head)
+        d = self._edit("inf", lambda bom: bom["sources"][0].update(assets=float("inf")))
+        with self.assertRaises(ValueError):
+            missing.find(d)
 
 if __name__ == "__main__":
     unittest.main()

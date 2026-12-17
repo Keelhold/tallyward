@@ -241,6 +241,35 @@ class ReadinessTest(unittest.TestCase):
         with self.assertRaises(readiness.ReportError):
             readiness.check(self.unsigned, j)
 
+    def test_check_never_says_verified_for_an_unsigned_scan(self):
+        j = os.path.join(self.tmp, "unsigned.json")
+        readiness.write(self.unsigned, out_json=j)
+        self.assertEqual(readiness.check(self.unsigned, j), [])
+        if self.signed:
+            self.assertEqual(readiness.check(self.unsigned, j, trust_path=self.trust),
+                             ["evidence signature (the scan is not signed, so there is nothing to verify)"])
+            with contextlib.redirect_stdout(io.StringIO()) as buf:
+                self.assertEqual(cli.main(["readiness-check", self.unsigned, j, "--trust", self.trust]), 1)
+            self.assertNotIn("signature verified", buf.getvalue())
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_a_report_made_while_the_signature_failed_still_matches_its_text(self):
+        d = os.path.join(self.tmp, "late")
+        shutil.copytree(self.signed, d)
+        edir = os.path.join(d, "evidence")
+        open(os.path.join(edir, sorted(os.listdir(edir))[0]), "ab").write(b" ")
+        paths = [os.path.join(d, "r." + k) for k in ("html", "md", "json")]
+        readiness.write(d, *paths, trust_path=self.trust)         # the report truthfully says FAILED
+        self.assertIn("FAILED: ", open(paths[1], encoding="utf-8").read())
+        for p in paths:
+            self.assertEqual(readiness.check(d, p), [], p)        # its figures are still the scan's
+            bad = readiness.check(d, p, trust_path=self.trust)    # and --trust still names the failure
+            self.assertEqual(len(bad), 1, bad)
+            self.assertTrue(bad[0].startswith("evidence signature ("), bad)
+        t = open(paths[1], encoding="utf-8").read()
+        open(paths[1], "w", encoding="utf-8", newline="\n").write(re.sub(r"FAILED: [^\n]*", "FAILED: nothing much", t))
+        self.assertEqual(len(readiness.check(d, paths[1], trust_path=self.trust)), 2)   # an edited failure line is caught
+
     def test_cli_writes_html_md_json(self):
         out = os.path.join(self.tmp, "cli")
         buf = io.StringIO()
