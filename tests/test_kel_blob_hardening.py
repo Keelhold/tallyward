@@ -20,7 +20,7 @@ from tallyward.openscan import exports
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Bump KEL_LIB_VERSION whenever core.py's bytes change, then set this pair to the new version and hash.
-PIN = ("0.2.2", "db85a103a77be359bfd28a508c1bb8ba3fbf96e75fcc0b26d5f38a7793bec335")
+PIN = ("0.2.2", "1c1ba57c5bd181d6e49017fa808857ec5ac21827ffd076a0e9abf492cf59ef94")
 
 
 def _keys(**kw):

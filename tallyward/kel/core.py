@@ -1127,7 +1127,7 @@ def _is_text(s: Any) -> bool:
 def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str, *, at: str | None = None) -> list[str]:
     """Verify a detached `kel-blob-signature` over `data`. Returns a list of problems (empty = valid).
 
-    Since library 0.2.2 a key's published `created` and `expires` times are honoured. A blob signature
+    Since library 0.2.2 a key's published `created` and `expires` times are honored. A blob signature
     carries no time of its own, so the keys must be valid at `at` (a KEL timestamp; default: now). Pass
     the time the signed content itself states when it has one, the way a bundle is judged by `issued_at`.
 
