@@ -13,8 +13,8 @@ honest. It is a disclosure, not a certification.
   and approves what is merged to `main`.
 - The assistant writes code, tests and documents on a branch, runs the tests locally, opens a pull request and
   waits for CI before anything reaches `main`.
-- Commits made with the assistant carry a `Co-Authored-By` trailer that names it, so the history shows which
-  changes were AI-assisted.
+- This page discloses the assistant's part for the project as a whole, not commit by commit: treat any change as
+  AI-assisted unless it says otherwise.
 - Every AI-written change meets the same gates as any other change: it reaches `main` only after the tests,
   security scans and checks below pass.
 

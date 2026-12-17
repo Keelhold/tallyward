@@ -282,6 +282,13 @@ class ReadinessTest(unittest.TestCase):
             open(p, "w", encoding="utf-8", newline="\n").write(text)
             self.assertEqual(readiness.check(self.signed, p, title="Audit FAILED: last year"), [], name)
 
+    def test_every_table_scrolls_in_its_own_box_on_a_phone(self):
+        h = readiness.to_html(readiness.build(self.signed))
+        self.assertIn(".scroll{overflow-x:auto}", h)
+        boxes = re.findall(r'<div class="scroll" role="region" tabindex="0" aria-label="[^"]+"><table>', h)
+        self.assertEqual(len(boxes), h.count("<table"))
+        self.assertGreater(len(boxes), 2)
+
     def test_cli_writes_html_md_json(self):
         out = os.path.join(self.tmp, "cli")
         buf = io.StringIO()
