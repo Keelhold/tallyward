@@ -96,7 +96,7 @@ REMEDIATION = {
                                        "through an approved gateway with data filtering.",
     "CODE_EXEC_WITHOUT_APPROVAL": "Require human approval for code execution, or remove the code-execution tool.",
     "UNAUTHENTICATED_AGENT_DELEGATION": "Authenticate agent-to-agent calls (signed tokens or mTLS).",
-    "MEMORY_WRITTEN_FROM_EXTERNAL": "Stop writing external content into agent memory, or sanitise and review it first.",
+    "MEMORY_WRITTEN_FROM_EXTERNAL": "Stop writing external content into agent memory, or sanitize and review it first.",
     "SHARED_AGENT_CREDENTIAL": "Give each agent its own credential and rotate the shared one.",
     "UNOWNED_AGENT_WITH_WRITE": "Assign an active human owner or remove the agent's write access.",
 }

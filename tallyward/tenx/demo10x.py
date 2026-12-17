@@ -76,7 +76,7 @@ def _run_product(product: str, out_dir: str, org: str, with_products: str | None
         shutil.rmtree(out_dir, ignore_errors=True)
         os.makedirs(out_dir)
     path = simulated.export(product, out_dir, org)
-    print(f"  {product}: not installed -> SIMULATED bundle (labelled as such) {os.path.basename(path)}")
+    print(f"  {product}: not installed -> SIMULATED bundle (labeled as such) {os.path.basename(path)}")
     return path, False
 
 
@@ -89,7 +89,7 @@ def run(out: str, with_products: str | None = None) -> int:
         checks.append((name, ok))
         print(f"  [{'ok' if ok else 'FAIL'}] {name}")
 
-    _step("1. fake organisation (every name and date is invented)")
+    _step("1. fake organization (every name and date is invented)")
     exports = fakeorg.write_exports(os.path.join(out, "exports"))
     print(f"  wrote {len(exports)} exports: " + ", ".join(os.path.basename(p) for p in exports))
 

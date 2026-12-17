@@ -71,7 +71,7 @@ def build_manifest() -> AccessManifest:
               LEARN + "directoryaudit-list"),
         _perm("ThreatHunting.Read.All", "Defender advanced hunting, AgentsInfo table only (opt-in; the permission "
               "itself reads every hunting table)", LEARN + "security-security-runhuntingquery", module="defender"),
-        _perm("CopilotPackages.Read.All", "Agent 365 package registry (needs an Agent 365 licence)",
+        _perm("CopilotPackages.Read.All", "Agent 365 package registry (needs an Agent 365 license)",
               "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/package/"
               "copilotpackages-list", module="agent365"),
     ]
@@ -119,7 +119,7 @@ def build_manifest() -> AccessManifest:
                       "managed identity on Azure hosts; client secrets are refused"],
         permissions=perms, calls=calls, forbidden_permissions=FORBIDDEN,
         modules={"defender": "Defender advanced hunting AgentsInfo (ThreatHunting.Read.All, tenant-wide hunting)",
-                 "agent365": "Agent 365 package registry (CopilotPackages.Read.All, Agent 365 licence)"},
+                 "agent365": "Agent 365 package registry (CopilotPackages.Read.All, Agent 365 license)"},
         fields_kept=["agent identity / blueprint / service principal ids, names, appId, enabled flag, tags",
                      "owner ids, userPrincipalName, accountEnabled",
                      "application permission names and delegated grant scopes with dates",
@@ -132,12 +132,12 @@ def build_manifest() -> AccessManifest:
                          "IP addresses, locations and device details of sign-ins",
                          "client secrets or certificates of other apps (keyCredentials are not selected)"],
         egress=["login.microsoftonline.com", "graph.microsoft.com", "169.254.169.254 (managed identity only)"],
-        notes=["Graph v1.0 first; beta is used only for sign-in data and is labelled as such.",
+        notes=["Graph v1.0 first; beta is used only for sign-in data and is labeled as such.",
                "Directory.Read.All is deliberately not requested; GET /oauth2PermissionGrants (tenant-wide) needs it, "
                "so per-client grants are read instead.",
                "Agent sign-in filtering by agent type is beta-only and its documented example value is not in the "
                "enum; sign-ins are filtered by signInEventTypes and the agent block is kept as returned.",
-               "No AI or LLM is used to collect, normalise or judge anything: plain API reads and fixed rules."])
+               "No AI or LLM is used to collect, normalize or judge anything: plain API reads and fixed rules."])
 
 
 # ------------------------------------------------------------------ token helpers
@@ -395,7 +395,7 @@ class MicrosoftConnector(Connector):
             items.append(pf.Item("licence-agent365", "licence", "PASS" if r.ok else "WARN",
                                  "Agent 365 registry readable" if r.ok else
                                  f"Agent 365 registry not readable ({r.error or r.status}); it needs an Agent 365 "
-                                 "licence and CopilotPackages.Read.All"))
+                                 "license and CopilotPackages.Read.All"))
         if "defender" in self.modules:
             items.append(pf.Item("permissions-hunting-scope", "permissions", "WARN",
                                  "ThreatHunting.Read.All can read every advanced hunting table; Tallyward queries "

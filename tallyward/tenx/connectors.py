@@ -86,7 +86,7 @@ SPECS: dict[str, ConnectorSpec] = {
         ["GET /api/v1/apps", "GET /api/v1/apps/{id}/grants", "GET /api/v1/users/{id}", "GET /api/v1/logs",
          "ISPM OAuth grant inventory with AI-agent flag (confirm endpoint)"],
         ["okta.*.manage scopes", "API tokens tied to a super-admin"],
-        "Core API is the fallback when the customer has no ISPM licence.", priority=3),
+        "Core API is the fallback when the customer has no ISPM license.", priority=3),
     "workspace": ConnectorSpec(
         "workspace", "Google Workspace OAuth tokens + Cloud Logging",
         ["https://www.googleapis.com/auth/admin.directory.user.security (tokens.list; confirm least scope)",
@@ -120,9 +120,9 @@ SPECS: dict[str, ConnectorSpec] = {
         ["Compliance API key with read-only log access (confirm)"], ["compliance logs list/download (confirm)"],
         ["admin keys that can change workspace settings"], priority=7, offline_normalizer=False),
     "anthropic_compliance": ConnectorSpec(
-        "anthropic_compliance", "Anthropic Compliance API (enterprise organisations)",
+        "anthropic_compliance", "Anthropic Compliance API (enterprise organizations)",
         ["Compliance API read access (confirm)"], ["activity / audit log listing (confirm)"],
-        ["admin keys that can change organisation settings"], priority=8, offline_normalizer=False),
+        ["admin keys that can change organization settings"], priority=8, offline_normalizer=False),
     "salesforce": ConnectorSpec(
         "salesforce", "Salesforce Event Monitoring (Agentforce activity)",
         ["View Event Log Files", "API Enabled (read-only integration user)"],
