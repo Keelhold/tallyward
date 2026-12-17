@@ -671,14 +671,14 @@ CSS = """
 --claim:#3d5a80}
 *{box-sizing:border-box}
 html{scroll-snap-type:y proximity;background:#e7e1d1}
-body{margin:0;color:var(--ink);font:17px/1.45 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
+body{margin:0;overflow-wrap:break-word;color:var(--ink);font:17px/1.45 Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif}
 .slide{min-height:100vh;scroll-snap-align:start;background:var(--paper);display:flex;flex-direction:column;
 padding:5vh 6vw 2.5vh;border-bottom:1px solid var(--rule)}
 .docket{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;
 color:var(--faint);border-bottom:2px solid var(--ink);padding-bottom:7px;display:flex;justify-content:space-between}
 h1,h2{font-weight:600;letter-spacing:-.01em;margin:3vh 0 1vh}h1{font-size:44px;line-height:1.1}h2{font-size:34px}
 .lead{max-width:62em;color:#3a372f;margin:0 0 3vh}
-.body{flex:1;overflow-wrap:break-word}
+.body{flex:1}
 .figs{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin:2vh 0}
 .fig{flex:1 1 160px;padding:14px 16px 12px;border-right:1px solid var(--rule)}.fig:last-child{border-right:0}
 .fig .big{display:block;font-size:52px;line-height:1;font-weight:600;font-variant-numeric:lining-nums tabular-nums}

@@ -298,7 +298,7 @@ def _verified_text(ev: dict) -> str:
 
 # ------------------------------------------------------------------ HTML
 CSS = """
-body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+body{overflow-wrap:break-word;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
 main{max-width:1100px;margin:0 auto;padding:32px 24px}
 h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 10px;border-bottom:1px solid #d8dde3;padding-bottom:4px}
 .muted{color:#57606a;font-size:13px}.note{background:#fff8e1;border-left:4px solid #c99a06;padding:8px 12px;font-size:13px}
@@ -313,7 +313,7 @@ pre{background:#fff;border:1px solid #d8dde3;padding:10px;overflow:auto;white-sp
 .sev{font-weight:600;border-radius:4px;padding:0 6px;color:#fff}
 .critical{background:#8b1a1a}.high{background:#c4321c}.medium{background:#a86400}.low{background:#4a6a8a}
 .none,.info{background:#5b6570}.gap{color:#b3261e;font-weight:600}.ok{color:#1a7f37}
-@media print{.scroll{overflow:visible}}
+@media screen{.scroll table{min-width:900px}}@media print{.scroll{overflow:visible}}
 .ghost{background:#fdecea}footer{margin-top:40px;font-size:12px;color:#57606a;border-top:1px solid #d8dde3;padding-top:10px}
 """
 
