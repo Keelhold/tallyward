@@ -256,6 +256,126 @@ def cmd_demo10x(a) -> int:
     return demo10x.run(a.out, a.with_products)
 
 
+def _review_report(d: str, ref: str):
+    """A report by path, or by id in the review folder (approved first, then queue)."""
+    from . import review as rv
+    if os.path.isfile(ref):
+        return ref, rv._read(ref)
+    rv.check_id(ref)
+    for f in ("approved", "queue"):
+        p = os.path.join(d, f, ref + ".json")
+        if os.path.isfile(p):
+            return p, rv._read(p)
+    raise rv.ReviewError("E_QUEUE", f"no report {ref!r} (give a path or an id in {d})")
+
+
+def cmd_review(a) -> int:
+    from . import readiness
+    from . import review as rv
+    d, tp = a.dir, os.path.join(a.dir, "trust.json")
+    try:
+        if a.review_cmd in ("enroll", "enrol"):
+            if not os.path.exists(a.key):
+                rv.LocalEd25519Signer.generate(a.key)
+            pub = rv.LocalEd25519Signer.load(a.key, a.hint).public_pem()
+            trust = rv.load_trust(tp) if os.path.exists(tp) else rv.new_trust()
+            rv.enroll(trust, a.hint, pub, a.role, name=a.name, reviewer_id=a.id)
+            rv.save_trust(tp, trust)
+            print(f"enrolled {a.hint} as {a.role} in {tp} (private key {a.key}: keep it to yourself)")
+            return 0
+        trust = rv.load_trust(tp)
+        signer = rv.LocalEd25519Signer.load(a.key, a.hint) if getattr(a, "key", None) else None
+        if a.review_cmd == "declare":
+            clients = [dict(zip(("client", "relationship"), c.split("=", 1))) for c in a.client]
+            rv.declare(signer, trust, clients)
+            rv.save_trust(tp, trust)
+            print(f"declared {len(clients)} relationship(s) for {a.hint}" + ("" if clients else ": none"))
+        elif a.review_cmd == "add":
+            print(f"queued {rv.enqueue(d, a.scan_dir, kel_trust=a.kel_trust, custom_scope=a.custom_scope)}")
+        elif a.review_cmd == "queue":
+            rows = rv.queue_rows(d, trust)
+            print(rv.queue_text(rows))
+            if a.html:
+                with open(a.html, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(rv.queue_html(rows))
+                print(f"wrote {a.html}")
+        elif a.review_cmd == "outline":
+            print(rv.outline(_review_report(d, a.report)[1]))
+        elif a.review_cmd == "opinion":
+            text = a.text
+            if a.text_file:
+                with open(a.text_file, encoding="utf-8") as fh:
+                    text = fh.read()
+            op = rv.write_opinion(d, a.report, trust, a.by, text, voice=a.voice)
+            print(f"opinion saved for {a.report} ({op['label']})")
+        elif a.review_cmd == "sign":
+            done, skipped = rv.sign_queue(d, signer, a.ids or None)
+            print(f"signed {len(done)} report(s) with one signature" + (": " + ", ".join(done) if done else ""))
+            for k, why in skipped.items():
+                print(f"  waiting {k}: {why}")
+            return 0 if done else 1
+        elif a.review_cmd == "policy":
+            doc = rv.make_policy(signer, trust, delegate=a.delegate, subjects=a.subject, days=a.days,
+                                 max_risk=a.max_risk)
+            p = rv.open_policy(doc, trust)
+            rv._write(os.path.join(d, "policies", p["policy_id"] + ".json"), doc)
+            print(f"signed policy {p['policy_id']}: {a.delegate} may seal routine reports up to {a.max_risk} risk "
+                  f"for {', '.join(p['subjects'])} until {p['expires']}")
+        elif a.review_cmd == "seal":
+            done, skipped = rv.seal_queue(d, signer)
+            print(f"sealed {len(done)} report(s) under policy" + (": " + ", ".join(done) if done else ""))
+            for k, why in skipped.items():
+                print(f"  waiting for a person {k}: {why}")
+        elif a.review_cmd == "revoke":
+            rv.revoke(signer, trust, a.policy_id, a.reason)
+            rv.save_trust(tp, trust)
+            print(f"revoked {a.policy_id}; share the updated {tp} with everyone who verifies")
+        elif a.review_cmd == "sample":
+            draft_path = os.path.join(d, "samples", a.period + ".draft.json")
+            if not a.result:
+                if not a.log or not a.date:
+                    return _err("drawing a sample needs --log (the proof log) and --date (the day whose head seeds it)")
+                draft = rv.draw_sample(d, trust, a.period, a.log, a.date, a.size)
+                rv._write(draft_path, draft)
+                print(f"sample for {a.period} (seed {draft['seed']['head'][:16]}... from the proof log on {a.date}, "
+                      f"{len(draft['population'])} policy-sealed): " + (", ".join(draft["sample"]) or "none"))
+            else:
+                results = {}
+                for r in a.result:
+                    rid, _, rest = r.partition("=")
+                    outcome, _, note = rest.partition(":")
+                    results[rid] = (outcome, note)
+                rv.sign_sample(d, rv._read(draft_path), results, signer)
+                print(f"signed sample review {os.path.join(d, 'samples', a.period + '.json')}")
+        elif a.review_cmd == "verify":
+            if a.sample:
+                if not a.log:
+                    return _err("verifying a sample needs --log: without the proof log the seed cannot be checked")
+                r = rv.verify_sample(rv._read(a.report), trust, a.log, d)
+                print(f"{a.report}: {'VALID' if r['valid'] else 'INVALID'}"
+                      + (f"  sample of {len(r['sample'])} for {r['period']} reviewed by {r['reviewer']}" if r["valid"] else ""))
+                for e in r["errors"]:
+                    print(f"  error {e['code']}: {e['detail']}")
+                return 0 if r["valid"] else 1
+            path, rep = _review_report(d, a.report)
+            r = rv.verify_report(rep, trust)
+            print(f"{path}: {'VALID' if r['valid'] else 'INVALID'}  {r['status']}")
+            for e in r["signoffs"]:
+                print("  " + rv.signoff_line(e))
+            for e in r["errors"]:
+                print(f"  error {e['code']}: {e['detail']}")
+            for w in r["warnings"]:
+                print(f"  warning: {w}")
+            for out, fn in ((a.html, readiness.to_html), (a.md, readiness.to_markdown)):
+                if out:
+                    with open(out, "w", encoding="utf-8", newline="\n") as fh:
+                        fh.write(fn(rep, r))
+            return 0 if r["valid"] else 1
+    except (OSError, ValueError) as exc:
+        return _err(str(exc))
+    return 0
+
+
 def cmd_missing(a) -> int:
     from . import missing
     try:
@@ -400,6 +520,67 @@ def add_parsers(sub) -> None:
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
 
+    rv = sub.add_parser("review", help="human review of readiness reports: queue, batch sign-off, policies, "
+                                       "opinions, sampling, verify")
+    rv.add_argument("--dir", default="tallyward-review", help="review folder (trust.json, queue/, approved/ ...)")
+    rs = rv.add_subparsers(dest="review_cmd", required=True)
+
+    def signer_args(x, required=True):
+        x.add_argument("--key", required=required, help="private key PEM (local Ed25519)")
+        x.add_argument("--hint", required=required, help="the key's name in trust.json")
+
+    x = rs.add_parser("enroll", aliases=["enrol"], help="add a reviewer (owner, partner) or the system key to trust.json; makes the key "
+                                    "if the file does not exist")
+    signer_args(x)
+    x.add_argument("--role", required=True, choices=["owner", "partner", "machine"])
+    x.add_argument("--name", help="reviewer's display name, e.g. Dana Reyes")
+    x.add_argument("--id", help="reviewer id, e.g. reviewer:dana")
+    x = rs.add_parser("declare", help="sign your conflict-of-interest declaration (needed before you sign)")
+    signer_args(x)
+    x.add_argument("--client", action="append", default=[], metavar="CLIENT=RELATIONSHIP")
+    x = rs.add_parser("add", help="queue a readiness report built from a scan folder")
+    x.add_argument("scan_dir")
+    x.add_argument("--kel-trust", help="kel-public-keys.json: verify the scan's evidence while queueing")
+    x.add_argument("--custom-scope", help="describe a custom engagement scope (never sealed under a policy)")
+    x = rs.add_parser("queue", help="what is waiting: risk flags and what changed since the last approved version")
+    x.add_argument("--html", help="also write the queue as one HTML page")
+    x = rs.add_parser("outline", help="suggested headings and facts for your opinion (never the opinion itself)")
+    x.add_argument("report")
+    x = rs.add_parser("opinion", help="save your opinion on a report: typed, or the transcript of a voice note")
+    x.add_argument("report")
+    x.add_argument("--by", required=True, help="your key hint in trust.json")
+    x.add_argument("--text")
+    x.add_argument("--text-file", help="file with the opinion text (for example your reviewed transcript)")
+    x.add_argument("--voice", help="the voice note the text was transcribed from; its SHA-256 is signed")
+    x = rs.add_parser("sign", help="approve waiting reports with one signature (all, or the ids given)")
+    signer_args(x)
+    x.add_argument("ids", nargs="*")
+    x = rs.add_parser("policy", help="owner: sign a delegation policy for routine reports")
+    signer_args(x)
+    x.add_argument("--delegate", required=True, help="hint of the system key that may seal under it")
+    x.add_argument("--subject", action="append", required=True, help="client (organization) it covers; repeat")
+    x.add_argument("--days", type=int, default=90)
+    x.add_argument("--max-risk", default="medium", choices=["none", "low", "medium"])
+    x = rs.add_parser("seal", help="system: seal queued reports an active policy covers; the rest wait")
+    signer_args(x)
+    x = rs.add_parser("revoke", help="owner: revoke a delegation policy (one signed record)")
+    signer_args(x)
+    x.add_argument("policy_id")
+    x.add_argument("--reason", default="")
+    x = rs.add_parser("sample", help="draw this period's random sample from the proof log head, or sign its review")
+    signer_args(x, required=False)
+    x.add_argument("--period", required=True, help="ISO week, e.g. 2026-W51")
+    x.add_argument("--log", help="proof log, JSONL: one block per line with \"date\" and \"hash\"")
+    x.add_argument("--date", help="day whose head hash seeds the sample, YYYY-MM-DD")
+    x.add_argument("--size", type=int, default=3)
+    x.add_argument("--result", action="append", metavar="ID=ok|issue[:note]", help="sign: one per sampled report")
+    x = rs.add_parser("verify", help="check a report's sign-offs and name who signed (or a sample review)")
+    x.add_argument("report", help="report JSON path or id in the review folder")
+    x.add_argument("--sample", action="store_true", help="the file is a signed sample review")
+    x.add_argument("--log", help="with --sample: check the seed against this proof log")
+    x.add_argument("--html")
+    x.add_argument("--md")
+    rv.set_defaults(func=cmd_review)
     dk = sub.add_parser("deck", help="Proof deck: slides for a customer security review where every figure is "
                                       "sealed to the signed scan evidence (single-file HTML and Markdown)")
     dk.add_argument("scan_dir", help="the --out folder of a signed `tallyward scan`")

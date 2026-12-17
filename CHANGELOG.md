@@ -10,6 +10,18 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 ## [Unreleased]
 
 ### Added
+- `tallyward review` ([docs/REVIEW.md](docs/REVIEW.md)): every readiness report carries a person's signed review
+  and opinion. One reviewer signature covers the report's Merkle root (every KEL record plus the report body) and
+  its conclusion; one signature approves a whole batch (Merkle tree with an inclusion path per report). Review
+  queue with risk flags and what changed since the last approved version (text and one HTML page). Delegation
+  policy signed once by the owner (clients, routine classes, risk up to medium, expiry) under which the system
+  key seals routine reports whose scan evidence verified; revocation is one signed record. Weekly random sample
+  of policy-sealed reports seeded by a proof-log head hash, with a signed sample review. Opinions typed or transcribed from a
+  voice note (its SHA-256 is signed); the tool suggests an outline but never writes the opinion. Reviewer roles
+  (owner, partner) with their own keys and signed conflict-of-interest declarations. Formats follow the AEB
+  human sign-off and sample review profiles.
+- Readiness reports (HTML and Markdown) gain a "Review and sign-off" section: who signed, the opinion, or
+  "awaiting human review".
 - Proof deck (`tallyward deck <scan-dir> [--html] [--md] [--audience general|bank|insurer|health] [--claims]
   [--trust] [--at] [--title]`, `tallyward/tenx/deck.py`, [docs/DECK.md](docs/DECK.md)): a slide deck for a
   customer security review from a signed scan. Every figure is sealed to `aibom.json`, `graph.json` or the KEL
