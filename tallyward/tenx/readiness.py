@@ -397,3 +397,34 @@ def write(scan_dir: str, out_html: str | None = None, out_md: str | None = None,
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(text)
     return rep
+
+
+def check(scan_dir: str, report: str, *, trust_path: str | None = None, title: str | None = None) -> list[str]:
+    """Rebuild the report from the scan folder and name every part of `report` that does not match.
+
+    Runs where the scan lives, so a reader can prove the report in hand says what the evidence says.
+    An empty list means every figure in the report is the one the scan produces.
+    """
+    with open(report, encoding="utf-8", newline="") as fh:
+        text = fh.read().replace("\r\n", "\n")
+    if report.lower().endswith(".json"):
+        try:
+            got = json.loads(text)
+        except ValueError as exc:
+            raise ReportError(f"{report}: not JSON ({exc})") from None
+        if not isinstance(got, dict) or got.get("format") != "tallyward-readiness-report":
+            raise ReportError(f"{report}: not a Tallyward readiness report")
+        want = build(scan_dir, trust_path=trust_path, title=title or got.get("title"))
+        if trust_path is None:      # verification state depends on --trust, not on the scan
+            for r in (got, want):
+                if isinstance(r.get("evidence"), dict):
+                    r["evidence"] = {k: v for k, v in r["evidence"].items() if not k.startswith("verif")}
+        bad = [k for k in sorted(set(got) | set(want)) if got.get(k) != want.get(k)]
+    else:
+        want = build(scan_dir, trust_path=trust_path, title=title)
+        same = text == (to_markdown(want) if report.lower().endswith(".md") else to_html(want))
+        bad = [] if same else ["text (pass --title and --trust as they were given when the report was made)"]
+    ev = want.get("evidence")
+    if trust_path and ev and ev.get("verified") is False:
+        bad.append("evidence signature")
+    return bad

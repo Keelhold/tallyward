@@ -143,6 +143,43 @@ class ReadinessTest(unittest.TestCase):
         with open(out, encoding="utf-8") as fh:
             self.assertIn("FAILED", fh.read())
 
+    def test_check_passes_on_true_report_and_names_a_changed_figure(self):
+        out = os.path.join(self.tmp, "chk")
+        paths = {k: os.path.join(out, "r." + k) for k in ("html", "md", "json")}
+        readiness.write(self.unsigned, paths["html"], paths["md"], paths["json"])
+        for p in paths.values():
+            self.assertEqual(readiness.check(self.unsigned, p), [], p)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(["readiness-check", self.unsigned, paths["json"]]), 0)
+        rep = json.load(open(paths["json"], encoding="utf-8"))
+        rep["summary"]["ghost_agents"] += 1          # one figure edited by hand
+        json.dump(rep, open(paths["json"], "w", encoding="utf-8"))
+        self.assertEqual(readiness.check(self.unsigned, paths["json"]), ["summary"])
+        text = open(paths["md"], encoding="utf-8").read()
+        open(paths["md"], "w", encoding="utf-8").write(text.replace("critical", "low", 1))
+        self.assertTrue(readiness.check(self.unsigned, paths["md"]))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(cli.main(["readiness-check", self.unsigned, paths["json"]]), 1)
+        self.assertIn("NOT match", buf.getvalue())
+
+    def test_check_fails_when_the_scan_changed_after_the_report(self):
+        d = os.path.join(self.tmp, "moved")
+        shutil.copytree(self.unsigned, d)
+        j = os.path.join(d, "r.json")
+        readiness.write(d, out_json=j)
+        ctl = json.load(open(os.path.join(d, "controls.json"), encoding="utf-8"))
+        ctl["results"].pop()
+        json.dump(ctl, open(os.path.join(d, "controls.json"), "w", encoding="utf-8"))
+        self.assertTrue(readiness.check(d, j))
+
+    @unittest.skipUnless(kel.crypto_available(), "cryptography not installed")
+    def test_check_with_trust_verifies_the_signature(self):
+        j = os.path.join(self.tmp, "signed.json")
+        readiness.write(self.signed, out_json=j, trust_path=self.trust)
+        self.assertEqual(readiness.check(self.signed, j, trust_path=self.trust), [])
+        self.assertEqual(readiness.check(self.signed, j), [])     # made with --trust, checked without
+
     def test_cli_writes_html_md_json(self):
         out = os.path.join(self.tmp, "cli")
         buf = io.StringIO()

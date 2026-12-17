@@ -217,6 +217,20 @@ def cmd_demo10x(a) -> int:
     return demo10x.run(a.out, a.with_products)
 
 
+def cmd_readiness_check(a) -> int:
+    from . import readiness
+    from ..kel import core as kel
+    try:
+        bad = readiness.check(a.scan_dir, a.report, trust_path=a.trust, title=a.title)
+    except (OSError, ValueError, KeyError, kel.KELError) as exc:
+        return _err(str(exc))
+    if bad:
+        print("report does NOT match the scan: " + ", ".join(bad))
+        return 1
+    print("report matches the scan" + ("" if a.trust else " (signature not checked: no --trust)"))
+    return 0
+
+
 def add_parsers(sub) -> None:
     s = sub.add_parser("scan", help="free offline scan of exported platform configs: AI-BOM, ghost agents, evidence")
     s.add_argument("paths", nargs="+", help="tallyward-export JSON files or folders of them")
@@ -312,6 +326,14 @@ def add_parsers(sub) -> None:
     r.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: verify the bundle while generating")
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
+
+    rc = sub.add_parser("readiness-check", help="rebuild a readiness report from its scan folder and fail "
+                                                "if any figure in the report differs")
+    rc.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    rc.add_argument("report", help="the report to check (.json data file, .html or .md)")
+    rc.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: also verify the bundle signature")
+    rc.add_argument("--title", help="the --title the report was made with (.html and .md only)")
+    rc.set_defaults(func=cmd_readiness_check)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
     d.add_argument("--out", default="tallyward-demo-10x-out")
