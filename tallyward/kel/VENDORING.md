@@ -19,6 +19,17 @@ Rules:
    tests check `KEL_LIB_VERSION`.
 3. The exporter is product code: it maps that product's own output to KEL records and lives in the product.
 
+## Version note (KEL library 0.2.2, 2026-12-17)
+
+0.2.2 is a security fix with no format change: `verify_blob` honours a key's `created` and `expires` times
+(new keyword `at`, default now), and refuses a `name` holding a lone surrogate or a `format_version` too
+large to print with a problem instead of raising. The version now changes whenever the bytes of `core.py`
+change, and `tests/test_kel_blob_hardening.py` fails the build if they change without it: two different files were both
+labelled 0.2.1 (the copy in tag v0.3.0 and the copy on main differ on the copyright line).
+
+State of the copies on 2026-12-17: Keydue, agent-ledger and ai-vendor-kit still vendor **0.2.0** (checked in
+their working trees that day). They should copy 0.2.2 and pin it in their tests.
+
 ## Version note (KEL library 0.2.1, 2026-12-10)
 
 0.2.1 is a security fix with no format change: `verify_blob` now refuses malformed detached signatures

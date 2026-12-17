@@ -51,7 +51,7 @@ import secrets
 import sys
 from typing import Any
 
-KEL_LIB_VERSION = "0.2.1"
+KEL_LIB_VERSION = "0.2.2"
 KEL_MAGIC = "keelhold-evidence-link"
 KEL_VERSION = "0.2"
 SUPPORTED_VERSIONS = ("0.1", "0.2")
@@ -1101,8 +1101,12 @@ BLOB_SIG_FORMAT_VERSIONS = (1,)
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
-def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> list[str]:
+def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str, *, at: str | None = None) -> list[str]:
     """Verify a detached `kel-blob-signature` over `data`. Returns a list of problems (empty = valid).
+
+    Since library 0.2.2 a key's published `created` and `expires` times are honoured. A blob signature
+    carries no time of its own, so the keys must be valid at `at` (a KEL timestamp; default: now). Pass
+    the time the signed content itself states when it has one, the way a bundle is judged by `issued_at`.
 
     Since library 0.2.1 the document's shape is checked before any cryptography: exact field set,
     `format_version` (an unknown major version is refused), a list of 1..8 well-formed signature
@@ -1114,21 +1118,31 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> l
     if not isinstance(fv, int) or isinstance(fv, bool):
         return ["blob signature format_version is missing or not an integer"]
     if fv not in BLOB_SIG_FORMAT_VERSIONS:
-        return [f"unsupported blob signature format_version {fv} (this verifier knows "
+        shown = fv if -10**6 < fv < 10**6 else "(a number too large to print)"    # str() of a huge int raises
+        return [f"unsupported blob signature format_version {shown} (this verifier knows "
                 f"{', '.join(map(str, BLOB_SIG_FORMAT_VERSIONS))})"]
     extra, missing = set(sigdoc) - BLOB_SIG_FIELDS, BLOB_SIG_FIELDS - set(sigdoc)
     if missing:
         return [f"blob signature is missing field(s): {', '.join(sorted(missing))}"]
     if extra:
-        return [f"blob signature has unknown field(s): {', '.join(sorted(str(x)[:40] for x in extra))}"]
+        return [f"blob signature has unknown field(s): {', '.join(sorted(ascii(str(x)[:40]) for x in extra))}"]
     version = sigdoc["kel_version"]
     if version not in SUPPORTED_VERSIONS:
         return ["unsupported kel_version in blob signature"]
     if sigdoc["producer"] != producer:
-        return [f"blob signature names producer {str(sigdoc['producer'])[:40]!r}, expected {producer!r}"]
+        named = sigdoc["producer"][:40] if isinstance(sigdoc["producer"], str) else "(not text)"
+        return [f"blob signature names producer {named!r}, expected {producer!r}"]
     name = sigdoc["name"]
     if not isinstance(name, str) or not name or len(name) > 200 or _CTRL.search(name):
         return ["blob signature name must be a non-empty string of at most 200 characters"]
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:    # a lone surrogate cannot be hashed or signed, so it cannot be a signed name
+        return ["blob signature name is not valid Unicode text"]
+    try:
+        at = ts(parse_ts(at)) if at is not None else ts()
+    except (KELError, ValueError) as exc:
+        return [f"blob signature cannot be dated: {exc}"]
     if not isinstance(sigdoc["sha256"], str) or not _HEX64.fullmatch(sigdoc["sha256"]):
         return ["blob signature sha256 must be 64 lowercase hex characters"]
     if sigdoc["sha256"] != sha256_hex(data):
@@ -1152,6 +1166,13 @@ def verify_blob(data: bytes, sigdoc: Any, trust: TrustStore, producer: str) -> l
             continue
         if trust.is_revoked(s["kid"]):
             problems.append(f"blob signature by revoked key {s['kid']}")
+            continue
+        meta = trust.key_meta(s["kid"])
+        if "expires" in meta and at >= meta["expires"]:
+            problems.append(f"blob signature by key {s['kid']}, which expired at {meta['expires']} (checked as of {at})")
+            continue
+        if "created" in meta and at < meta["created"]:
+            problems.append(f"blob signature by key {s['kid']}, which was created at {meta['created']} (checked as of {at})")
             continue
         try:
             sig = unb64u(s["sig"])

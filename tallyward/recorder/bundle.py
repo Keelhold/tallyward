@@ -231,7 +231,7 @@ def read_manifest(path: str, trust: kel.TrustStore, fmt: str, producer: str | No
         if not isinstance(msig, dict) or msig.get("name") != sig_name.format(run_id=run_id):
             problems.append("manifest signature is for a different run")
         else:
-            problems.extend(f"manifest: {p}" for p in kel.verify_blob(mraw, msig, trust, str(signer)))
+            problems.extend(f"manifest: {p}" for p in kel.verify_blob(mraw, msig, trust, str(signer), at=man.get("exported_at")))
     except FileNotFoundError:
         problems.append("manifest.sig.json is missing")
     files = man.get("files") if isinstance(man.get("files"), dict) else {}

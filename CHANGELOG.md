@@ -9,6 +9,22 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Security
+- **KEL library 0.2.2** (`tallyward/kel/core.py`, format unchanged): `verify_blob` now honours key expiry. A
+  detached signature made by a key that is past its published `expires` (or before its `created`) is refused.
+  A blob signature has no time of its own, so validity is judged as of the new keyword `at`: the transparency
+  log passes the tree head's `timestamp`, the recorder the manifest's `exported_at`, custody each event's `at`;
+  the auditor package's `SHA256SUMS` signature is judged as of now. **Behaviour change:** a package whose
+  signing key has since expired no longer verifies; re-sign it with a current key.
+- `verify_blob` returns a problem instead of raising on a `name` holding a lone surrogate
+  (`UnicodeEncodeError`) and on a `format_version` too large to print (`ValueError`).
+- `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
+  list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
+
+### Changed
+- `KEL_LIB_VERSION` changes whenever the bytes of `core.py` change; `tests/test_kel_blob_hardening.py` enforces it. The
+  copies of `core.py` in tag v0.3.0 and on main were both labelled 0.2.1 while differing on the copyright line.
+
 ### Added
 - `tallyward review` ([docs/REVIEW.md](docs/REVIEW.md)): every readiness report carries a person's signed review
   and opinion. One reviewer signature covers the report's Merkle root (every KEL record plus the report body) and

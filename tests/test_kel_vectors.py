@@ -110,7 +110,7 @@ class VectorsTest(unittest.TestCase):
         for b in blobs:
             with self.subTest(b["id"]):
                 doc = kel.strict_loads(self.load(b["file"]))
-                problems = kel.verify_blob(b["data"].encode("utf-8"), doc, self.trust, b["producer"])
+                problems = kel.verify_blob(b["data"].encode("utf-8"), doc, self.trust, b["producer"], at=self.m["verify_at"])
                 self.assertEqual(not problems, b["expect"]["ok"], (b["id"], problems))
                 if not b["expect"]["ok"]:
                     self.assertTrue(any(b["expect"]["problem"] in p for p in problems), (b["id"], problems))
