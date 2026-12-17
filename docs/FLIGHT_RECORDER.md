@@ -22,8 +22,11 @@ is not part of this repository.
    **checkpoint**: an RFC 6962 Merkle tree head over all entries so far, signed **Ed25519 + ML-DSA-65**
    (the KEL transparency-log tree head of [`TLOG.md`](../tallyward/kel/TLOG.md)).
 4. Closing the run writes a **run-end receipt** (with the receipt count) and a final checkpoint over it.
-5. `export` writes an offline bundle: the signed entries, checkpoints, optional RFC 3161 tokens, the same
-   receipts as standard KEL bundles, and a hybrid-signed manifest.
+5. In the background, at most once a minute, at the seal and on close, the latest checkpoint's SHA-256 is
+   sent to a public RFC 3161 time-stamp authority (see [Outside anchor](#outside-anchor)). Turn it off with
+   `--no-anchor`.
+6. `export` writes an offline bundle: the signed entries, checkpoints, RFC 3161 tokens, the same receipts as
+   standard KEL bundles, and a hybrid-signed manifest.
 
 Receipts carry the seven audit items of draft-ietf-wimse-aims section 11 (an Internet-Draft; the mapping is
 this format's reading of it):
@@ -162,11 +165,69 @@ complete record matters.
   receipt under the final checkpoint (a plain hash chain cannot detect a removed tail; checkpoints can);
 - that the standard KEL bundles verify, chain, and hold exactly the same receipts in the same order;
 - the hybrid-signed manifest and the SHA-256 of every file;
-- that each RFC 3161 token's message imprint equals its checkpoint's digest.
+- each RFC 3161 token: its message imprint equals its checkpoint's digest, the TSA's CMS signature verifies,
+  and the TSA certificate has the time-stamping usage and chains to a trusted root.
+
+The last line of the report is one of:
+
+```text
+anchored at 2026-12-13T16:19:10Z by DigiCert SHA256 RSA4096 Timestamp Responder 2026 1 (RFC 3161): entries 0-3 existed in this form by then; ...
+not anchored: history could have been rewritten by the key holder
+```
 
 A store that was tampered with on disk (an edited, removed or reordered entry, a truncated log) is refused when
 the recorder reopens it. A torn last line after a crash is moved to `quarantine/` and a signed
 `recorder.recovered` receipt records it.
+
+## Outside anchor
+
+The producer holds the signing key, so on its own it can sign a different history at any time. To make a
+later rewrite visible, the recorder sends the hash of the latest checkpoint to a time-stamp authority (TSA)
+that the producer does not control, and keeps the signed token in `anchors.jsonl`.
+
+- **Default witnesses:** DigiCert (`http://timestamp.digicert.com`), then Sectigo
+  (`http://timestamp.sectigo.com`) if DigiCert fails. Both are public RFC 3161 services used for code signing:
+  no account, no key. Plain HTTP is fine because the token is signed.
+- **When:** at most once per minute (`anchor_seconds`), always at the seal, and for the last checkpoint on
+  close. Each checkpoint covers every entry before it, so one token covers the whole run up to that point.
+  It runs on a background thread; a slow or unreachable TSA never blocks or stops recording, and the failure
+  is written to `anchors.jsonl`.
+- **What is sent:** the SHA-256 of one signed checkpoint, nothing else. The TSA learns your IP address and when
+  you checkpoint.
+- **Choose your own:** `--tsa-url URL` (repeat it for fallbacks), and `--tsa-ca root.pem` on `verify` to trust
+  that TSA's root. Python: `Recorder.in_process(..., timestamper=FallbackTimestamper([...]))`.
+- **Offline:** `--no-anchor` (Python: `timestamper=None`). The run still verifies; the report says "not
+  anchored".
+- **Verifying:** offline. The verifier checks the imprint, the TSA's CMS signature, the time-stamping usage of
+  its certificate and the chain to a root in [`tsa-roots.pem`](../tallyward/recorder/tsa-roots.pem) (DigiCert
+  Trusted Root G4 and USERTrust RSA, taken from the operating system root store; their SHA-256 fingerprints are
+  in the file). You can check any token with `openssl ts -verify -digest <imprint_sha256> -in token.tsr
+  -token_in -CAfile tsa-roots.pem`.
+
+What an anchor proves: the checkpoint over entries 0 to N-1, exactly as they are, existed by the time in the
+token, according to the TSA. If the key holder later rewrites any of those entries, the old tokens no longer
+match. They can get new tokens, but those carry the time of the rewrite, and the verifier warns when a token is
+more than an hour later than the checkpoint it covers.
+
+What it does not prove:
+
+- That the receipts are true or complete. The key holder can still record a false history as it happens and
+  have it time-stamped.
+- Anything after the last anchored checkpoint (up to a minute of entries in a run that was never closed).
+- That there is only one history. A key holder could run two stores at once and time-stamp both; a TSA does not
+  publish what it stamped, so a verifier cannot see the other one. Sending checkpoints to the people who rely on
+  them (an auditor, a customer) or to a public log covers this; neither is built in.
+- That the receipt times are right, only that the entries existed by the anchor time.
+- Anything if the TSA itself is dishonest or its key is stolen. TSA certificate revocation and the ESS
+  signing-certificate attribute are not checked.
+
+Why RFC 3161 and not a transparency log or a blockchain: a token is one signed object that any verifier can
+check offline, with `openssl` or this code, using the `cryptography` package the recorder already needs; only a
+hash leaves the machine; nothing is published. Sigstore Rekor would also defend against split views because
+everything is public, but every checkpoint would be in a public log forever, offline checking needs Rekor's key
+and log checkpoints as well, and its API is moving to Rekor v2; it is a candidate for a later opt-in.
+OpenTimestamps needs no trusted party, but a proof takes hours to complete and needs Bitcoin block headers to
+check.
 
 ## Performance
 
@@ -188,14 +249,15 @@ Run the benchmark on your own hardware before relying on these numbers.
 | Someone edits, deletes or reorders receipts after the fact | Entry signatures, the hash chain and hybrid-signed Merkle checkpoints make it visible to any verifier |
 | Someone removes the most recent receipts (tail truncation) | Checkpoints over a larger size and the sealed run-end receipt expose it |
 | The actor's process is compromised and tries to forge or rewrite history | With the separate signer (`serve`), the process never holds the keys; it can only append new receipts, which are numbered and signed by the signer |
-| The producer back-dates a whole run | Optional RFC 3161 time-stamps on checkpoints bind them to a third-party time; publish checkpoints where auditors can compare them |
+| The producer (key holder) rewrites or back-dates a run later | Checkpoints are time-stamped by an outside RFC 3161 authority by default; a rewritten history cannot carry the original token times, and the verifier says "not anchored" when there are none |
 | A quantum adversary forges Ed25519 in future | Checkpoints are also signed with ML-DSA-65 (FIPS 204); per-entry signatures are Ed25519 only, so PQ protection is at checkpoint granularity |
 | Low-entropy arguments are guessed from their hashes | Digests are HMAC-SHA256 under a random per-run salt kept in the store, never in the bundle unless `--include-salt` |
 
-Not covered: a compromised signer host or key (use a different OS account, encrypted keys or a KMS/HSM signer
-through the KEL Signer protocol); a producer who never records an action at all; split views (showing
-different checkpoints to different people) unless checkpoints are published or time-stamped; the content of
-what the actor did (receipts prove what was recorded, not that it was right).
+Not covered: a compromised signer host or key at the time of recording (use a different OS account, encrypted
+keys or a KMS/HSM signer through the KEL Signer protocol); a producer who never records an action at all; split
+views (two histories time-stamped side by side) unless checkpoints are sent to the people who rely on them; runs
+recorded with `--no-anchor`; the content of what the actor did (receipts prove what was recorded, not that it
+was right).
 
 ## Privacy
 
@@ -204,15 +266,17 @@ what the actor did (receipts prove what was recorded, not that it was right).
 - The salt never leaves the store unless exported on purpose; anyone with the salt can test guesses.
 - Actor ids, tool names, `on_behalf_of` and times are stored in clear because they are the audit trail. Use
   pseudonymous ids where that matters.
-- RFC 3161 anchoring sends only a SHA-256 digest of a checkpoint to the TSA, never receipts.
+- RFC 3161 anchoring sends only a SHA-256 digest of a checkpoint to the TSA, never receipts. The TSA sees
+  your IP address and how often you checkpoint. `--no-anchor` sends nothing.
 
 ## Honest limits (v0.1)
 
 - This is evidence a producer generates about itself. It makes changes after the fact detectable; it is not a
   claim that any auditor, regulator or standard accepts it as sufficient. The AIMS mapping follows an
   Internet-Draft that may change.
-- Time-stamp tokens are checked for their message imprint only; the TSA's CMS signature and certificate chain
-  must be checked with the TSA's CA (for example `openssl ts -verify`).
+- Time-stamp tokens are checked for imprint, CMS signature, time-stamping usage and chain to a trusted root.
+  Revocation of the TSA certificate and the ESS signing-certificate attribute are not checked, and RSASSA-PSS
+  signed tokens are not supported (DigiCert and Sectigo use PKCS#1 v1.5).
 - The OpenTelemetry GenAI conventions are in Development status and may change; `observed` receipts depend on
   spans actually reaching the processor.
 - The MCP proxy covers the stdio transport; a Streamable HTTP reverse proxy is not included yet.

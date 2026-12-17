@@ -9,8 +9,58 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Added
+- `tallyward review` ([docs/REVIEW.md](docs/REVIEW.md)): every readiness report carries a person's signed review
+  and opinion. One reviewer signature covers the report's Merkle root (every KEL record plus the report body) and
+  its conclusion; one signature approves a whole batch (Merkle tree with an inclusion path per report). Review
+  queue with risk flags and what changed since the last approved version (text and one HTML page). Delegation
+  policy signed once by the owner (clients, routine classes, risk up to medium, expiry) under which the system
+  key seals routine reports whose scan evidence verified; revocation is one signed record. Weekly random sample
+  of policy-sealed reports seeded by a proof-log head hash, with a signed sample review. Opinions typed or transcribed from a
+  voice note (its SHA-256 is signed); the tool suggests an outline but never writes the opinion. Reviewer roles
+  (owner, partner) with their own keys and signed conflict-of-interest declarations. Formats follow the AEB
+  human sign-off and sample review profiles.
+- Readiness reports (HTML and Markdown) gain a "Review and sign-off" section: who signed, the opinion, or
+  "awaiting human review".
+- Proof deck (`tallyward deck <scan-dir> [--html] [--md] [--audience general|bank|insurer|health] [--claims]
+  [--trust] [--at] [--title]`, `tallyward/tenx/deck.py`, [docs/DECK.md](docs/DECK.md)): a slide deck for a
+  customer security review from a signed scan. Every figure is sealed to `aibom.json`, `graph.json` or the KEL
+  bundle (relative path, SHA-256, bundle SHA-256) and listed in a seal index; `--claims` statements are shown as
+  "claim, not proved" and never sealed. The build stops, writing nothing, if the bundle does not verify (signatures,
+  expiry, evidence files), if `aibom.json` or `graph.json` no longer hash to what the bundle covers, or if
+  `controls.json` disagrees with the signed records. Single-file HTML with inline CSS, no scripts, CSP
+  `default-src 'none'`, print CSS with one slide per page, and a Markdown twin. Sample in `examples/proof-deck/`.
+  The deck file itself is not signed: each seal also names where in the source file the value is, so a reviewer
+  can recount it and run the verifier; it is proof only once they do. Hardening before release:
+  - The bundle must be `bundles/kel-<32 hex>.kel.json` inside the scan folder and named after its own bundle id
+    (also when `evidence-chain.json` names it); paths in the printed verify command are shell-quoted.
+  - The printed command uses `--trust <keys-you-got-from-the-company-separately>`; the last slide lists the producer
+    and signer key ids; a deck checked against keys inside the scan folder (including the default) says "checked
+    only against keys shipped in the scan folder, not independent proof" on the cover, the last slide and the CLI.
+  - "Assets affected" uses the signed `failing_count` (the scan signs at most 50 ids); `controls.json` must agree
+    with it. Every signed record must reference both `aibom.json` and `graph.json`.
+  - Each source file is read once (hashed bytes are the parsed bytes); missing values show as "absent" with no
+    seal; ghost-agent rows are sealed to `graph.json`; severity buckets gain "other or no severity" when needed.
+  - `--title` is ringed as "title chosen by the presenter" and may hold no digits and no certification words.
+  - Markdown twin escapes inline syntax and fences code longer than any backtick run; control characters are
+    refused; malformed input is a clean error (exit 2); both outputs are written via temporary files and replaced
+    only once both are written. Bank preset headings: "Control check results", "Statements by management".
+- **Answer cards** `tallyward answers <scan-dir>` (`tallyward/tenx/answers.py`, PolyForm; [docs/ANSWERS.md](docs/ANSWERS.md)): answers the AI-governance part of a security questionnaire, one card per question, from a bank of 26 questions (`tallyward/tenx/answer_bank.json`) mapped to Tallyward controls and to requirement ids already in the mapping packs. Statuses: proved (only from a scan file covered by a bundle signed by Tallyward's own producer that verifies against `--trust`, with source and bundle SHA-256, producer, signer key ids, `issued_at` and `expires_at`), declared (`--declared`, who, when and which key, not proved) and unknown (needs an owner). Of the bundles in `bundles/` that verify, the one with the newest signed `issued_at` is used; its file name must be `<bundle_id>.kel.json`. A tampered source file, `controls.json` or bundle, or another producer's bundle, turns proof off and the command exits 1 when `--trust` was given. Answer wording is no broader than each control and says "at the scan date"; process questions never say "no gap found". `--questions` maps a buyer's CSV (comma or semicolon, column names in any case, optional `bank_id` column to confirm a mapping; 5 MB and 2000 rows at most) by whole-word keyword rules with a stop list, keeps its ids, order and columns, and marks keyword-matched proved answers "proved for matched question, confirm mapping" next to the bank question answered; bank-id declarations apply only to exact or confirmed mappings. CSV (formula injection defused, UTF-8), escaped Markdown and script-free single-file HTML; output paths that are symbolic links are refused, and new output files are created readable by their owner only; a `--trust` file inside the scan folder is flagged. Indicative, not an audit opinion.
 - `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward seal-check <scan-dir> <report> <countersignature> --key <office-key.json>`: checks a countersignature from a signing office: that it was signed by the key you hold, for the organisation the inventory names, and for this exact inventory and report. Fetch the office's public key yourself from its published address; the address written inside the countersignature is not used. Exits 0 when every line holds, 1 when any does not (a countersignature from a test payment does not hold unless `--allow-test` is given), 2 for a file it cannot read.
 - `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
+
+### Changed
+
+- The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then
+  Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
+  `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the
+  option more than once.
+- `verify` checks each time-stamp token fully (imprint, CMS signature, a time-stamping certificate whose critical EKU
+  names timeStamping only, a chain of CA certificates to `tallyward/recorder/tsa-roots.pem` or `--tsa-ca`) and reports `anchored at <time> by <TSA>` or `not anchored:
+  history could have been rewritten by the key holder`. Reports gain `anchor` and `anchor_status`.
+- The README covers the recorder only; the AI governance features and the Governance Index moved to
+  [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
 
 ## [0.3.0] - 2026-12-13
 

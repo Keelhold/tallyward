@@ -17,8 +17,10 @@ The verifier checks every entry signature, sequence numbers and the `prev` hash 
 checkpoint's hybrid signature and that its root equals the Merkle root of that many entries, that
 no checkpoint covers more entries than the bundle holds (tail truncation), that the run is sealed
 (the last entry is the run-end receipt and a checkpoint covers it), that the KEL bundles verify and
-hold exactly the same receipts in the same order, the signed manifest and its file hashes, and that
-each time-stamp token's message imprint matches its checkpoint.
+hold exactly the same receipts in the same order, the signed manifest and its file hashes, and each
+RFC 3161 time-stamp token: its imprint is the checkpoint's digest, the TSA's CMS signature verifies
+and its certificate chains to a trusted root (tsa-roots.pem plus --tsa-ca). The report then says
+"anchored at <time> by <TSA>" for the largest anchored checkpoint, or "not anchored".
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ from ..kel import core as kel
 from ..kel import tlog
 from . import common as c
 from .store import ANCHORS, CHECKPOINTS, ENTRIES, RUN_FILE, SALT_FILE, _read_lines, check_record, parse_entry_line
-from .tsa import check_token
+from . import tsa
 
 MANIFEST = "manifest.json"
 MANIFEST_SIG = "manifest.sig.json"
@@ -169,16 +171,18 @@ def _entry_sig_problem(doc: dict, trust: kel.TrustStore, producer: str) -> str |
 def new_report() -> dict:
     return {"ok": False, "problems": [], "warnings": [], "run_id": None, "producer": None, "entries": 0,
             "checkpoints": 0, "covered": 0, "sealed": False, "kel_bundles": 0, "anchors": 0,
+            "anchor": None, "anchor_status": UNANCHORED,
             "evidence_classes": {}, "actor_types": {}, "decisions": {}, "aims_coverage": {}}
 
 
 def verify_bundle_dir(path: str, trust: kel.TrustStore, *, producer: str | None = None,
-                      allow_unsealed: bool = False, now: dt.datetime | None = None) -> dict:
+                      allow_unsealed: bool = False, now: dt.datetime | None = None,
+                      tsa_roots: list[str] | None = None) -> dict:
     """Verify a flight bundle folder offline. Never raises on bad input; returns a report dict
     whose `ok` is True only when there are no problems."""
     rep = new_report()
     try:
-        _verify(path, trust, producer, allow_unsealed, now, rep)
+        _verify(path, trust, producer, allow_unsealed, now, rep, tsa_roots)
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         rep["problems"].append(f"bundle unreadable: {type(exc).__name__}: {str(exc)[:200]}")
     rep["ok"] = not rep["problems"]
@@ -249,11 +253,11 @@ def read_manifest(path: str, trust: kel.TrustStore, fmt: str, producer: str | No
     return man
 
 
-def _verify(path, trust, producer, allow_unsealed, now, rep) -> None:
+def _verify(path, trust, producer, allow_unsealed, now, rep, tsa_roots=None) -> None:
     man = read_manifest(path, trust, c.BUNDLE_FORMAT, producer, rep)
     if man is None:
         return
-    items = verify_log(path, trust, rep["producer"], rep["run_id"], allow_unsealed, rep)
+    items = verify_log(path, trust, rep["producer"], rep["run_id"], allow_unsealed, rep, tsa_roots)
     check_kel_bundles(path, man, trust, now, [it["record"] for it in items[:rep["covered"]]], rep)
 
 
@@ -316,7 +320,8 @@ def _tally(rep: dict, rec: dict) -> None:
         rep["aims_coverage"][k] = rep["aims_coverage"].get(k, 0) + (v is not None)
 
 
-def verify_log(path: str, trust, prod: str, run_id: str, allow_unsealed: bool, rep: dict) -> list[dict]:
+def verify_log(path: str, trust, prod: str, run_id: str, allow_unsealed: bool, rep: dict,
+               tsa_roots: list[str] | None = None) -> list[dict]:
     """Check entries.jsonl, checkpoints.jsonl and anchors.jsonl in `path`. Fills `rep` and returns one
     item per readable entry: {seq, record, problems, covered}."""
     problems, warnings = rep["problems"], rep["warnings"]
@@ -411,14 +416,25 @@ def verify_log(path: str, trust, prod: str, run_id: str, allow_unsealed: bool, r
     else:
         problems.append("run is not sealed: the last entry is not a run-end receipt covered by a final checkpoint, "
                         "so a removed tail cannot be ruled out (use --allow-unsealed for a live run)")
-    check_anchors(path, cps, rep)
+    check_anchors(path, cps, rep, tsa_roots)
     rep["_checkpoints"] = cps
     return items
 
 
-def check_anchors(path: str, cps: dict, rep: dict) -> None:
+UNANCHORED = "not anchored: history could have been rewritten by the key holder"
+
+
+def _cn(subject: str) -> str:
+    return next((p[3:] for p in subject.split(",") if p.startswith("CN=")), subject)
+
+
+def check_anchors(path: str, cps: dict, rep: dict, tsa_roots: list[str] | None = None) -> None:
+    """Check each RFC 3161 token in anchors.jsonl (imprint, TSA signature, chain to a trusted root)
+    and set rep["anchor"] / rep["anchor_status"] from the largest checkpoint a trusted token covers."""
     problems, warnings = rep["problems"], rep["warnings"]
     alines, _ = _read_lines(os.path.join(path, ANCHORS))
+    roots = tsa.load_roots(tsa_roots) if alines else []
+    best = None
     for i, raw in enumerate(alines):
         try:
             a = kel.strict_loads(raw)
@@ -433,16 +449,41 @@ def check_anchors(path: str, cps: dict, rep: dict) -> None:
             if "error" in a:
                 warnings.append(f"anchor {i}: time-stamp request failed at record time ({str(a['error'])[:120]})")
                 continue
-            tp = check_token(kel.unb64u(a["token"], 64 * 1024), digest)
+            token = kel.unb64u(a["token"], 64 * 1024)
+            tp = tsa.check_token(token, digest)
             if tp:
                 problems.append(f"anchor {i}: {tp[0]}")
-            else:
-                rep["anchors"] += 1
-        except (ValueError, KeyError, TypeError) as exc:
+                continue
+            try:
+                got = tsa.verify_token(token, digest, roots)
+            except tsa.TSAUntrusted as exc:
+                warnings.append(f"anchor {i}: {exc} (add its root with --tsa-ca); not counted as an anchor")
+                continue
+            except tsa.TSAError as exc:
+                problems.append(f"anchor {i}: {exc}")
+                continue
+            rep["anchors"] += 1
+            size = a["tree_size"]
+            if best is None or size > best["tree_size"] or (size == best["tree_size"] and
+                                                             got["gen_time"] < best["gen_time"]):
+                best = {"tree_size": size, "gen_time": got["gen_time"], "tsa": _cn(got["tsa"]),
+                        "checkpoint_time": sth["sth"]["timestamp"]}
+        except (ValueError, KeyError, TypeError, IndexError) as exc:
             problems.append(f"anchor {i}: malformed ({str(exc)[:80]})")
-    if rep["anchors"]:
-        warnings.append(f"{rep['anchors']} time-stamp token(s) match their checkpoints; the TSA's own signature and "
-                        f"certificate are not checked offline here (use openssl ts -verify with the TSA CA)")
+    rep["anchor"] = best
+    if best is None:
+        rep["anchor_status"] = UNANCHORED
+        return
+    status = (f"anchored at {best['gen_time']} by {best['tsa']} (RFC 3161): entries 0-{best['tree_size'] - 1} "
+              f"existed in this form by then; a history rewritten later, even by the key holder, cannot carry this time")
+    left = max(cps, default=0) - best["tree_size"]
+    if left > 0:
+        status += f"; the last {left} entries are after the last anchor"
+    rep["anchor_status"] = status
+    lag = kel.parse_ts(best["gen_time"]) - kel.parse_ts(best["checkpoint_time"])
+    if lag.total_seconds() > 3600:
+        warnings.append(f"the anchor is {lag} later than the checkpoint's own time: the history is only fixed "
+                        f"from {best['gen_time']}, not from the times the receipts claim")
 
 
 def public_report(rep: dict) -> dict:
