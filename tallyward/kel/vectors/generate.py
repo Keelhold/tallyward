@@ -271,9 +271,10 @@ def build(out: str) -> dict:
         data = BLOB_DATA.encode("utf-8")
         good = kel.sign_blob(data, main, PRODUCER, "SHA256SUMS")
 
-        def bvec(vid: str, desc: str, doc, ok: bool, problem: str | None = None, blob_data: str = BLOB_DATA):
+        def bvec(vid: str, desc: str, doc, ok: bool, problem: str | None = None, blob_data: str = BLOB_DATA,
+                 producer: str = PRODUCER):
             name = put(f"{vid}.sig.json", doc)
-            b = {"id": vid, "file": name, "description": desc, "data": blob_data, "producer": PRODUCER,
+            b = {"id": vid, "file": name, "description": desc, "data": blob_data, "producer": producer,
                  "expect": {"ok": ok}}
             if problem:
                 b["expect"]["problem"] = problem
@@ -310,6 +311,12 @@ def build(out: str) -> dict:
              mut(lambda d: d.update(note="x")), False, "unknown field")
         bvec("blob-12-changed-data", "The signed file was changed after signing.", good, False, "SHA-256 differs",
              blob_data=BLOB_DATA + "!")
+        # KEL library 0.2.2: key expiry is honoured, and input that cannot be encoded or printed is a problem, not a crash
+        bvec("blob-13-expired-key", "Valid signatures by keys whose published expiry is before the verification time.",
+             kel.sign_blob(data, expiring, EXPIRING, "SHA256SUMS"), False, "expired at 2026-10-28", producer=EXPIRING)
+        bvec("blob-14-lone-surrogate-name", "name holds a lone surrogate (\\ud800), which is not Unicode text.",
+             (json.dumps(mut(lambda d: d.update(name="SHA256\ud800SUMS")), indent=2, sort_keys=True) + "\n").encode("ascii"),
+             False, "not valid Unicode text")
         manifest = {"format": "kel-conformance-vectors", "format_version": 1,
                     "kel_versions": list(kel.SUPPORTED_VERSIONS), "generated_with": f"KEL library {kel.KEL_LIB_VERSION}",
                     "verify_at": AT, "trust": "trust.json",
@@ -317,7 +324,7 @@ def build(out: str) -> dict:
                              "equal and, for failures, one reported problem contains the expected text. Sequences "
                              "use one replay guard, accepting each bundle that verifies. Chains verify every file, "
                              "then check previous links in the order given (ordered, genesis not required). Blobs verify the "
-                             "detached signature file over the UTF-8 bytes of data for the named producer.",
+                             "detached signature file over the UTF-8 bytes of data for the named producer, as of verify_at.",
                     "vectors": vectors, "sequences": sequences, "chains": chains,
                     "blobs": blobs}
         files["manifest.json"] = kel.dumps(manifest)

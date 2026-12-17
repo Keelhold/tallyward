@@ -245,7 +245,8 @@ def verify_package(zip_path: str, *, trust_path: str | None = None, at: dt.datet
         if os.path.isfile(sig_path):
             with open(sig_path, "rb") as fh:
                 problems += [f"package signature: {p}" for p in
-                             kel.verify_blob(sums, kel.strict_loads(fh.read()), trust, "tallyward")]
+                             kel.verify_blob(sums, kel.strict_loads(fh.read()), trust, "tallyward",
+                                             at=kel.ts(at) if at else None)]
         else:
             notes.append("package is not signed (no SHA256SUMS.kel-sig.json)")
         results = []
