@@ -18,7 +18,7 @@ from tallyward.openscan import exports
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Bump KEL_LIB_VERSION whenever core.py's bytes change, then set this pair to the new version and hash.
-PIN = ("0.2.2", "1a63718bb06de7c2e9fd19d65c704d0b7b48d946e2b728ec3e25997e149ff82d")
+PIN = ("0.2.2", "554d7d6f1c1327e0b5ee63f998384cfc70a1cab613b0d3fdf1b0017f730e3ce2")
 
 
 def _keys(**kw):
@@ -88,6 +88,29 @@ class BlobHardening(unittest.TestCase):
             else:
                 kw["at"] = rng.choice([j for j in junk if j is not None])
             self.assertTrue(self.check(doc, **kw), (where, doc))
+
+    def test_regression_review_a_surrogate_producer_a_huge_field_name_and_a_day_that_does_not_exist(self):
+        out = kel.verify_blob(b"x", dict(self.good, producer="\ud800"), self.trust, "\ud800")
+        self.assertTrue(any("producer" in p for p in out), out)
+        self.assertTrue(self.check({**self.good, 10 ** 5000: 1}))
+        for at in ("2026-13-01T00:00:00Z", "2026-02-31T00:00:00Z", "0000-01-01T00:00:00Z", "x" * 1000000, [[[]]]):
+            out = self.check(self.good, at=at)
+            self.assertTrue(any("cannot be dated" in p for p in out) and all(len(p) < 200 for p in out), out)
+            with self.assertRaises(kel.KELError):
+                kel.parse_ts(at)
+
+    def test_a_tree_head_is_judged_by_its_own_signed_time_and_a_bad_date_in_it_is_a_problem(self):
+        from tallyward.kel import tlog
+        d = _keys(valid_days=30, now=dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc))
+        self.addCleanup(shutil.rmtree, d, True)
+        trust, signers = _trust(d), kel.load_signers(d)
+        inside = tlog.sign_tree_head("log", 1, b"\x00" * 32, signers, "tallyward", "2026-01-15T00:00:00Z")
+        self.assertEqual(tlog.verify_tree_head(inside, trust, "tallyward")[1], [], "the key has expired since, but was valid then")
+        after = tlog.sign_tree_head("log", 1, b"\x00" * 32, signers, "tallyward", "2026-03-01T00:00:00Z")
+        self.assertTrue(any("expired at" in p for p in tlog.verify_tree_head(after, trust, "tallyward")[1]))
+        bad = copy.deepcopy(inside)
+        bad["sth"]["timestamp"] = "2026-13-01T00:00:00Z"
+        self.assertTrue(tlog.verify_tree_head(bad, trust, "tallyward")[1])
 
     def test_regression_an_expired_key_cannot_sign_a_blob(self):
         d = _keys(valid_days=30, now=dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc))

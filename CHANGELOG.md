@@ -14,10 +14,14 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   detached signature made by a key that is past its published `expires` (or before its `created`) is refused.
   A blob signature has no time of its own, so validity is judged as of the new keyword `at`: the transparency
   log passes the tree head's `timestamp`, the recorder the manifest's `exported_at`, custody each event's `at`;
-  the auditor package's `SHA256SUMS` signature is judged as of now. **Behaviour change:** a package whose
-  signing key has since expired no longer verifies; re-sign it with a current key.
+  the auditor package's `SHA256SUMS` signature is judged as of `--at` when given, otherwise now. **Behaviour
+  change:** an auditor package whose signing key has since expired verifies only with `--at` set to a time
+  inside the key's life; recorder bundles, custody events and tree heads are judged by their own signed time.
+  A holder of an expired key can back-date that time, exactly as with a bundle's `issued_at`: revoke a stolen key.
 - `verify_blob` returns a problem instead of raising on a `name` holding a lone surrogate
-  (`UnicodeEncodeError`) and on a `format_version` too large to print (`ValueError`).
+  or `producer` (`UnicodeEncodeError`) and on a `format_version`, `producer` or field name too large to print
+  (`ValueError`). `parse_ts` raises `KELError`, not a bare `ValueError`, on a well-shaped time that names no real
+  day (month 13, 31 February), so a tree head or keys file carrying one is a clean problem.
 - `tallyward/openscan/exports.py`: an export whose `platform` is not text, or whose `org_domains` is not a
   list of text, is refused with a clear `ValueError` (it could raise `TypeError` or `AttributeError`).
 
