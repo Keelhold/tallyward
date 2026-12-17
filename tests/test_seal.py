@@ -92,6 +92,7 @@ class SealTest(unittest.TestCase):
         for over in ({"office": None}, {"v": True}, {"issued_to": " "}, {"inventory_sha256": "A" * 64}, {"test": "no"}):
             rc, out = self.run_cli(self.seal(**over))
             self.assertEqual(rc, 2, (over, out))
+        self.assertEqual(self.run_cli(self.seal(issued_to="\ufeff"))[0] in (1, 2), True)     # a name that is only spacing never holds
         rc, out = self.run_cli(self.seal(issued_to="\u0410cme Health"))     # a look-alike name fails cleanly, whatever the console encoding
         self.assertEqual(rc, 1, out)
 
