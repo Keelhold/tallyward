@@ -298,13 +298,14 @@ def _verified_text(ev: dict) -> str:
 
 # ------------------------------------------------------------------ HTML
 CSS = """
-body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+body{overflow-wrap:break-word;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
 main{max-width:1100px;margin:0 auto;padding:32px 24px}
 h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:36px 0 10px;border-bottom:1px solid #d8dde3;padding-bottom:4px}
 .muted{color:#57606a;font-size:13px}.note{background:#fff8e1;border-left:4px solid #c99a06;padding:8px 12px;font-size:13px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
 .tile{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:12px}
 .tile b{display:block;font-size:26px}.tile span{font-size:13px;color:#57606a}
+.scroll{overflow-x:auto}.scroll:focus-visible{outline:2px solid #4a6a8a;outline-offset:2px}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px;margin:8px 0}
 th,td{border:1px solid #d8dde3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#eef1f4}
 code,pre{font-family:ui-monospace,Consolas,monospace;font-size:12px}
@@ -312,6 +313,7 @@ pre{background:#fff;border:1px solid #d8dde3;padding:10px;overflow:auto;white-sp
 .sev{font-weight:600;border-radius:4px;padding:0 6px;color:#fff}
 .critical{background:#8b1a1a}.high{background:#c4321c}.medium{background:#a86400}.low{background:#4a6a8a}
 .none,.info{background:#5b6570}.gap{color:#b3261e;font-weight:600}.ok{color:#1a7f37}
+@media screen{.scroll table{min-width:900px}}@media print{.scroll{overflow:visible}}
 .ghost{background:#fdecea}footer{margin-top:40px;font-size:12px;color:#57606a;border-top:1px solid #d8dde3;padding-top:10px}
 """
 
@@ -326,8 +328,10 @@ def _sev(s) -> str:
 
 
 def _table(head: list[str], rows: list[str]) -> str:
-    return ("<table><thead><tr>" + "".join(f"<th>{_e(h)}</th>" for h in head) + "</tr></thead><tbody>"
-            + "".join(rows) + "</tbody></table>")
+    label = _e("Table: " + ", ".join(head))      # on a phone the table scrolls in its own box, also by keyboard
+    return (f'<div class="scroll" role="region" tabindex="0" aria-label="{label}">'
+            "<table><thead><tr>" + "".join(f"<th>{_e(h)}</th>" for h in head) + "</tr></thead><tbody>"
+            + "".join(rows) + "</tbody></table></div>")
 
 
 def to_html(rep: dict, review: dict | None = None) -> str:
@@ -388,14 +392,14 @@ def to_html(rep: dict, review: dict | None = None) -> str:
 
     P += ["<h2>Evidence (KEL bundle)</h2>"]
     if ev:
-        P += ["<table><tbody>",
+        P += ['<div class="scroll" role="region" tabindex="0" aria-label="Table: evidence"><table><tbody>',
               f"<tr><th>Bundle</th><td><code>{_e(ev['file'])}</code> (KEL {_e(ev['kel_version'])}, "
               f"{_e(ev['records'])} records)</td></tr>",
               f"<tr><th>Bundle id</th><td><code>{_e(ev['bundle_id'])}</code></td></tr>",
               f"<tr><th>Bundle file SHA-256</th><td><code>{_e(ev['sha256'])}</code></td></tr>",
               f"<tr><th>Statement digest</th><td><code>{_e(ev['digest'])}</code></td></tr>",
               f"<tr><th>Issued / expires</th><td>{_e(ev['issued_at'])} / {_e(ev['expires_at'])}</td></tr>",
-              f"<tr><th>Checked at generation</th><td>{_e(_verified_text(ev))}</td></tr></tbody></table>",
+              f"<tr><th>Checked at generation</th><td>{_e(_verified_text(ev))}</td></tr></tbody></table></div>",
               "<p>Verify offline with the free Apache-2.0 verifier (one file, <code>tallyward/kel/core.py</code>; "
               "Python 3.10+ and <code>cryptography&gt;=44</code>), from the scan folder:</p>",
               f"<pre>{_e(verify_command(rep))}</pre>",
