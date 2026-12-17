@@ -32,15 +32,19 @@ ORDER = {"allow": 0, "ask": 1, "deny": 2}
 
 CMD = r"(?:^|[;&|\n]\s*|`|\$\(\s*)"   # where a command starts: so text that merely mentions a word (srv.shutdown()) does not match
 
+_ROOT = r"\bfind\s+[\"']?(?:/|/\*|~|~/|\$home|[a-z]:[\\/]?)[\"']?\s"
+_ARGS = r"(?:(?!%s)(?:[^|;&\n]|\\;|';'|>&))*"   # the rest of one command; stops at the next find, so long input stays fast
+_KILL = r"(?:(?<!-)-delete\b|-(?:exec|ok)(?:dir)?\s+(?:\S*/)?rm\b)"
+
 # (id, verdict, pattern, reason). Patterns are case-insensitive and run on the command with hidden characters removed.
 RULES = [
     # destroying data
     ("rm-root", "deny", r"\brm\s+(-[a-z]*\s+)*-[a-z]*r[a-z]*f?[a-z]*\s+(-[a-z]+\s+)*(/|/\*|~|~/|\$home|\.\.?/?\*?|/[a-z]+/?)(\s|$|;|&|\|)",
      "recursive delete of a root, home or system folder"),
     ("rm-recursive", "ask", r"\brm\s+(-[a-z]*\s+)*-[a-z]*r", "recursive delete"),
-    ("find-delete-root", "deny", r"\bfind\s+[\"']?(/|/\*|~|~/|\$home|[a-z]:[\\/]?)[\"']?\s.*(-delete\b|-exec\s+rm\b)", "deletes everything found under a root or home folder"),
-    ("find-delete", "ask", r"\bfind\b.*(-delete\b|-exec\s+rm\b)", "deletes every file a search finds"),
-    ("script-delete", "ask", r"\bshutil\s*\.\s*rmtree\b|\bos\s*\.\s*removedirs\b|\.\s*(rm|rmdir)(sync)?\s*\(.*recursive|\brimraf\b"
+    ("find-delete-root", "deny", _ROOT + _ARGS % _ROOT + _KILL, "deletes everything found under a root or home folder"),
+    ("find-delete", "ask", r"\bfind\b" + _ARGS % r"\bfind\b" + _KILL, "deletes every file a search finds"),
+    ("script-delete", "ask", r"\brmtree\b|\bos\s*\.\s*removedirs\b|\.\s*(rm|rmdir)(sync)?\s*\(.*recursive|\brimraf\b"
      r"|\bfileutils\s*\.\s*(rm_rf|rm_r|remove_dir)\b|\bremove_dir_all\b", "a recursive delete written in a script language"),
     ("ps-remove-recurse", "ask", r"\bremove-item\b.*-recurse|\b(rd|rmdir)\s+/s\b|\bdel\s+/[sq]", "recursive delete (Windows)"),
     # the target may come before or after -Recurse, with or without -Path, quotes or a trailing \*
@@ -81,6 +85,8 @@ RULES = [
     ("fork-bomb", "deny", r":\(\)\s*\{\s*:\|:&\s*\};:", "a fork bomb"),
     ("history-wipe", "ask", r"\bhistory\s+-c\b|\bclear-history\b|\bunset\s+histfile\b|\bwevtutil\s+cl\b|\bclear-eventlog\b", "erases command history or logs"),
 ]
+# Only these also run on the command with its quoting removed: quotes tell the other rules that a word is just text.
+_UNQUOTED = {"rm-root", "rm-recursive", "find-delete-root", "find-delete", "script-delete", "ps-remove-recurse", "ps-remove-root"}
 _COMPILED = [(i, v, re.compile(p, re.I), r) for i, v, p, r in RULES]
 
 # hidden characters: invisible tags, zero-width, bidi controls and other format characters
@@ -140,9 +146,11 @@ def inspect(command: str, *, rules_file: str | None = None, trusted_file: str | 
     plain = unicodedata.normalize("NFKC", plain)      # full-width and compatibility forms read as their plain letters
     extra = [(r["id"], r["verdict"], re.compile(r["pattern"], re.I), r.get("reason", r["id"]))
              for r in (_load(rules_file, {}).get("rules") or []) if r.get("verdict") in ORDER]
-    bare = re.sub(r"[\"'\\`^]", "", plain)   # the shell drops these, so r"m" -r -f / and r\m are still rm
+    # the shell drops quotes, escapes and line continuations, so r"m" -r -f / and r\m are still rm
+    bare = re.sub(r"[\\`^]\r?\n|[\"'\\`^]", "", plain)
+    bare = re.sub(r"(?<!\S)--(recursive|force|no-preserve-root)\b", lambda m: "-" + m[1][0], bare)
     for rid, verdict, rx, reason in _COMPILED + extra:
-        if rx.search(plain) or rx.search(bare):
+        if rx.search(plain) or (rid in _UNQUOTED and rx.search(bare)):
             findings.append({"rule": rid, "verdict": verdict, "reason": reason})
     verdict = max((x["verdict"] for x in findings), key=ORDER.get, default="allow")
     key = _key(command)
