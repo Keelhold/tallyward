@@ -231,6 +231,9 @@ what the actor did (receipts prove what was recorded, not that it was right).
 Reads each shell command an agent wants to run (bash, zsh, sh, PowerShell) and answers **allow**, **ask** (a person
 confirms first) or **deny**, with a signed receipt for every ask and deny.
 
+It is a guard against an agent's mistakes, not a sandbox: it reads the command text, so a determined program can
+still do harm in a form it does not recognise. Run agents with least privilege as well.
+
 What it stops: recursive deletes of roots or home, disk formats, dropped databases, deleted cloud volumes, buckets,
 clusters and stacks, `terraform destroy`, HTTP DELETEs against APIs (the 2026 PocketOS incident was one `curl -X DELETE`),
 code fetched from the internet into a shell (`curl | sh`, `iwr | iex`, encoded PowerShell), secrets sent off the machine,

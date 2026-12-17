@@ -38,6 +38,10 @@ RULES = [
     ("rm-root", "deny", r"\brm\s+(-[a-z]*\s+)*-[a-z]*r[a-z]*f?[a-z]*\s+(-[a-z]+\s+)*(/|/\*|~|~/|\$home|\.\.?/?\*?|/[a-z]+/?)(\s|$|;|&|\|)",
      "recursive delete of a root, home or system folder"),
     ("rm-recursive", "ask", r"\brm\s+(-[a-z]*\s+)*-[a-z]*r", "recursive delete"),
+    ("find-delete-root", "deny", r"\bfind\s+[\"']?(/|/\*|~|~/|\$home|[a-z]:[\\/]?)[\"']?\s.*(-delete\b|-exec\s+rm\b)", "deletes everything found under a root or home folder"),
+    ("find-delete", "ask", r"\bfind\b.*(-delete\b|-exec\s+rm\b)", "deletes every file a search finds"),
+    ("script-delete", "ask", r"\bshutil\s*\.\s*rmtree\b|\bos\s*\.\s*removedirs\b|\.\s*(rm|rmdir)(sync)?\s*\(.*recursive|\brimraf\b"
+     r"|\bfileutils\s*\.\s*(rm_rf|rm_r|remove_dir)\b|\bremove_dir_all\b", "a recursive delete written in a script language"),
     ("ps-remove-recurse", "ask", r"\bremove-item\b.*-recurse|\b(rd|rmdir)\s+/s\b|\bdel\s+/[sq]", "recursive delete (Windows)"),
     # the target may come before or after -Recurse, with or without -Path, quotes or a trailing \*
     ("ps-remove-root", "deny", r"\b(remove-item|ri|rm|rd|rmdir|del)\b(?=[^|;&\n]*\s-r(ecurse)?\b)[^|;&\n]*?\s[\"']?"
@@ -136,8 +140,9 @@ def inspect(command: str, *, rules_file: str | None = None, trusted_file: str | 
     plain = unicodedata.normalize("NFKC", plain)      # full-width and compatibility forms read as their plain letters
     extra = [(r["id"], r["verdict"], re.compile(r["pattern"], re.I), r.get("reason", r["id"]))
              for r in (_load(rules_file, {}).get("rules") or []) if r.get("verdict") in ORDER]
+    bare = re.sub(r"[\"'\\`^]", "", plain)   # the shell drops these, so r"m" -r -f / and r\m are still rm
     for rid, verdict, rx, reason in _COMPILED + extra:
-        if rx.search(plain):
+        if rx.search(plain) or rx.search(bare):
             findings.append({"rule": rid, "verdict": verdict, "reason": reason})
     verdict = max((x["verdict"] for x in findings), key=ORDER.get, default="allow")
     key = _key(command)
