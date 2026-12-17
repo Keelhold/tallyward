@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Separate signer process: the agent sends receipts, the signer holds the keys and the store.
 
 A compromised agent process can then still lie in new receipts, but it cannot read the private

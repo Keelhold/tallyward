@@ -22,6 +22,8 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   human sign-off and sample review profiles.
 - Readiness reports (HTML and Markdown) gain a "Review and sign-off" section: who signed, the opinion, or
   "awaiting human review".
+- `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
 
 ## [0.3.0] - 2026-12-13
 

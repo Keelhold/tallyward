@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Flight recorder demo: record a service account, a CI command, an RPA event and an AI agent's denied
 call; export an offline bundle; verify it; then show that removing the last receipts is detected.
 

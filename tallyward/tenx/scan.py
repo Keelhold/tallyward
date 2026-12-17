@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """`tallyward scan`: offline AI-BOM, toxic-combinations graph and control
 checks from exported platform configs. No account, no network.
 
