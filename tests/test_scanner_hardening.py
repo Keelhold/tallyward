@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 S.V., trading as Invictra
+# Copyright (c) 2026 Invictra
 """Hostile export files against the scanner's readers. Each test says what it proves.
 
 Found by the test lab on 2026-12-17: JSON nested a few thousand deep raised RecursionError out of the scanner, and an
