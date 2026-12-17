@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Google live read-only connector (Cloud): Agent Platform / Vertex AI agent
 engines (reasoningEngines), Gemini Enterprise (Discovery Engine) engines and
 agents, the project IAM bindings those agents' service accounts hold, and

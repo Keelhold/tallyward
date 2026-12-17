@@ -9,6 +9,11 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 
 ## [Unreleased]
 
+### Added
+
+- `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
+
 ### Changed
 
 - The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Flight recorder front-ends, all offline: MCP stdio proxy with policy, generic decorator / command
 wrapper / event ingest / HTTP receiver, Claude Code hook and Agent SDK hooks, LangChain callback and
 OpenTelemetry span processor (frameworks mocked when not installed)."""

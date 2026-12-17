@@ -81,4 +81,4 @@ narrower licence.
 - [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), and
   design notes in [docs/DESIGN.md](docs/DESIGN.md).
 
-Copyright Saivignesh-1177.
+Copyright S.V., trading as Invictra.

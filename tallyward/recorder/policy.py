@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """A small allow/deny policy for tool calls (JSON, first matching rule wins).
 
     {"format": "tallyward-recorder-policy", "version": 1, "default": "allow",

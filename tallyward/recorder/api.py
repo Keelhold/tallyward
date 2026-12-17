@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """The Recorder API: turn any non-human actor's action or decision into a signed KEL `action_receipt`.
 
 Actors are AI agents, bots, RPA bots, service accounts, API keys, scripts, CI and scheduled jobs:

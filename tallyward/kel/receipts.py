@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 Saivignesh-1177 (Keelhold)
+# Copyright (c) 2026 S.V., trading as Invictra
 """Import policy decision logs as KEL 0.2 `action_receipt` records.
 
 Gateways and policy engines already log "who asked to do what, and what the
