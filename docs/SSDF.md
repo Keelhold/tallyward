@@ -58,5 +58,5 @@ AI-assisted *development* of the code: see [AI_DEVELOPMENT.md](AI_DEVELOPMENT.md
 |---|---|
 | Code produced with AI assistance is treated as untrusted until checked | every change runs the full test suite, CodeQL and the claims tests before it reaches `main` ([AI_DEVELOPMENT.md](AI_DEVELOPMENT.md)) |
 | No secrets or customer data given to AI tools | test fixtures are synthetic and say so; no credentials are stored in the repository |
-| Provenance of AI-written changes | commits made with an AI assistant carry a `Co-Authored-By` trailer naming it |
+| Provenance of AI-written changes | disclosed for the project as a whole, not commit by commit, in [AI_DEVELOPMENT.md](AI_DEVELOPMENT.md) |
 | Model and dataset protection (model producers) | not applicable: Tallyward trains and hosts no model |
