@@ -201,7 +201,7 @@ entries, non-canonical base64url, a signature of the wrong length for its algori
 both hybrid halves, each with a clear problem instead of an exception. Conformance vectors `blob-01`..`blob-12`
 cover these cases.
 
-Changes in library 0.2.2 (format unchanged, still KEL 0.2): the blob-signature verifier honours key validity.
+Changes in library 0.2.2 (format unchanged, still KEL 0.2): the blob-signature verifier honors key validity.
 A blob signature carries no time of its own, so its keys must be valid (`created` <= t < `expires`) at the
 time the caller checks "as of": the time the signed content states when it has one (a tree head's
 `timestamp`, a recorder manifest's `exported_at`, a custody event's `at`), otherwise the verification time.
