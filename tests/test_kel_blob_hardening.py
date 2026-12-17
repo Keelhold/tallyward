@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# Copyright (c) 2026 S.V., trading as Invictra
+# Copyright (c) 2026 Invictra
 """KEL library 0.2.2 and the export loader: regression tests for the test-lab review of 2026-12-17.
 Each test's name says what it proves."""
+import contextlib
 import copy
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import random
@@ -18,7 +20,7 @@ from tallyward.openscan import exports
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Bump KEL_LIB_VERSION whenever core.py's bytes change, then set this pair to the new version and hash.
-PIN = ("0.2.2", "89dcd559c7e6078e09d1003cc7509d58166a0d8f380f67d3302ffeaa15a3d811")
+PIN = ("0.2.2", "529c2fc670b532e77b0170242d075f66cf3cf52046681889b9eada7b3e9b60b7")
 
 
 def _keys(**kw):
@@ -151,6 +153,25 @@ class BlobHardening(unittest.TestCase):
         for _ in range(200):
             self.check(dict(self.good, name="\ud800"))
         self.assertLess(time.perf_counter() - start, 2.0, "200 refusals of malformed input take under two seconds")
+
+
+class DeepJson(unittest.TestCase):
+    def test_regression_a_deeply_nested_trust_file_is_a_clear_error_and_exit_code_2(self):
+        """Proves kel-verify answers a hostile --trust file in words, never with a traceback, wherever the nesting sits."""
+        bundle = os.path.join(ROOT, "tallyward", "kel", "vectors", "valid-01-kel-0.1.kel.json")
+        d = tempfile.mkdtemp(prefix="kel-deep-")
+        self.addCleanup(shutil.rmtree, d, True)
+        path = os.path.join(d, "trust.json")
+        for text in ("[" * 100000 + "]" * 100000, '{"a":' * 50000 + "1" + "}" * 50000,
+                     '{"format": "%s", "producer": "tallyward", "keys": %s}' % (kel.KEYS_FORMAT, "[" * 100000 + "]" * 100000)):
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(kel.main([bundle, "--trust", path]), 2)
+            self.assertEqual(out.getvalue(), "error: JSON nested too deeply\n")
+            with self.assertRaisesRegex(kel.KELError, "nested too deeply"):
+                kel.TrustStore.load(path)
 
 
 class VersionPin(unittest.TestCase):

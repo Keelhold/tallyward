@@ -376,8 +376,11 @@ def _reject_float(text):
 
 
 def strict_loads(raw: bytes | str) -> Any:
-    """Parse JSON, rejecting duplicate keys, NaN/Infinity and floats."""
-    return json.loads(raw, object_pairs_hook=_no_dupes, parse_constant=_reject_constant, parse_float=_reject_float)
+    """Parse JSON, rejecting duplicate keys, NaN/Infinity, floats and nesting deeper than Python can read."""
+    try:
+        return json.loads(raw, object_pairs_hook=_no_dupes, parse_constant=_reject_constant, parse_float=_reject_float)
+    except RecursionError:
+        raise KELError("JSON nested too deeply") from None
 
 
 def dumps(obj: Any) -> bytes:
@@ -1315,7 +1318,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         trust = TrustStore.load(a.trust)
         now = parse_ts(a.at) if a.at else None
-    except (KELError, ValueError, OSError) as exc:
+    except (KELError, ValueError, OSError, RecursionError) as exc:
         print(f"error: {exc}")
         return 2
     seen: dict[str, str] = {}
