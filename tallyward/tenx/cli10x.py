@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
 # Copyright (c) 2026 S.V., trading as Invictra
 """CLI commands for the 10x prototype: scan, kel, hub, package, package-verify,
-trust-page, export, meter, connectors, readiness-report, deck, demo-10x."""
+trust-page, export, meter, connectors, readiness-report, answers, deck, demo-10x."""
 from __future__ import annotations
 
 import json
@@ -229,6 +229,28 @@ def cmd_deck(a) -> int:
     return 0
 
 
+def cmd_answers(a) -> int:
+    from . import answers
+    from ..kel import core as kel
+    if not (a.html or a.md or a.csv):
+        a.html = os.path.join(a.scan_dir, "answers.html")
+    try:
+        rep = answers.write(a.scan_dir, questions_path=a.questions, declared_path=a.declared, trust_path=a.trust,
+                            out_csv=a.csv, out_md=a.md, out_html=a.html, title=a.title)
+    except (OSError, ValueError, kel.KELError) as exc:
+        return _err(str(exc))
+    print(answers.headline(rep))
+    if rep["proof"].get("trust_in_scan"):
+        print(f"warning: --trust is inside the scan folder: {answers.TRUST_IN_SCAN}; use keys obtained "
+              "independently", file=sys.stderr)
+    print("wrote " + ", ".join(p for p in (a.csv, a.md, a.html) if p))
+    # a bundle exists and --trust was given, but nothing could be proved (bad signature, wrong producer, tampered
+    # source file or controls.json): fail, so a pipeline does not ship unproved answers by accident
+    if a.trust and rep["proof"]["bundle"] and not rep["proof"]["ok"]:
+        return 1
+    return 0
+
+
 def cmd_demo10x(a) -> int:
     from . import demo10x
     return demo10x.run(a.out, a.with_products)
@@ -262,6 +284,23 @@ def cmd_readiness_check(a) -> int:
         return 1
     print("report matches the scan" + ("; signature verified" if a.trust else
                                       "; signature NOT checked, and any 'verified' line in the report is untested: pass --trust"))
+    return 0
+
+
+def cmd_seal_check(a) -> int:
+    from . import seal
+    from ..kel import core as kel
+    try:
+        s, bad = seal.check(a.scan_dir, a.report, a.countersignature, a.key)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, kel.KELError) as exc:
+        return _err(str(exc))
+    if a.allow_test and bad == ["made from a test payment: not a real countersignature"]:
+        bad = []
+    if bad:    # ascii(): a hostile name cannot break or forge console lines
+        print(ascii("countersignature does NOT hold: " + "; ".join(bad))[1:-1])
+        return 1
+    print(ascii(f"countersigned by {s['office']} for {s['issued_to']} on {s['on']}, ref {s['ref']}")[1:-1]
+          + (" (TEST payment: not a real countersignature)" if s["test"] else ""))
     return 0
 
 
@@ -378,6 +417,20 @@ def add_parsers(sub) -> None:
                                     "certification words such as certified, compliant, SOC, ISO, audited, guaranteed)")
     dk.set_defaults(func=cmd_deck)
 
+    an = sub.add_parser("answers", help="answer cards for the AI-governance part of a security questionnaire, "
+                                         "proved from signed scan evidence (CSV, Markdown, HTML)")
+    an.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    an.add_argument("--questions", help="the buyer's questionnaire CSV, comma or semicolon (columns id,question; "
+                                        "optional bank_id to confirm a mapping; others kept)")
+    an.add_argument("--declared", help="JSON: question id -> {answer, by, date} for answers a person declares")
+    an.add_argument("--trust", help="the producer's kel-public-keys.json or a kel-trust.json, obtained independently "
+                                    "(not from the scan folder); without it nothing is proved")
+    an.add_argument("--csv", help="CSV file to write")
+    an.add_argument("--md", help="Markdown file to write")
+    an.add_argument("--html", help="HTML file to write (default: <scan_dir>/answers.html)")
+    an.add_argument("--title")
+    an.set_defaults(func=cmd_answers)
+
     ms = sub.add_parser("missing", help="what the scan was not given: things the inputs point to that no input "
                                         "describes, empty or old exports, platforms to confirm; --md writes a sign-off sheet")
     ms.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
@@ -392,6 +445,15 @@ def add_parsers(sub) -> None:
     rc.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: also verify the bundle signature")
     rc.add_argument("--title", help="the --title the report was made with")
     rc.set_defaults(func=cmd_readiness_check)
+
+    sc = sub.add_parser("seal-check", help="check a countersignature against the scan folder, the report and "
+                                           "your own copy of the signing office's public key")
+    sc.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
+    sc.add_argument("report", help="the report that was countersigned")
+    sc.add_argument("countersignature", help="the countersignature file")
+    sc.add_argument("--key", required=True, help="the office's public key file, fetched by you from its published address")
+    sc.add_argument("--allow-test", action="store_true", help="let a countersignature from a test payment pass (for trying it out)")
+    sc.set_defaults(func=cmd_seal_check)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
     d.add_argument("--out", default="tallyward-demo-10x-out")

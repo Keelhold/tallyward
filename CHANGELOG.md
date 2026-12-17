@@ -33,8 +33,22 @@ Fields and formats are removed only after at least 6 months' notice here; securi
   - Markdown twin escapes inline syntax and fences code longer than any backtick run; control characters are
     refused; malformed input is a clean error (exit 2); both outputs are written via temporary files and replaced
     only once both are written. Bank preset headings: "Control check results", "Statements by management".
+- **Answer cards** `tallyward answers <scan-dir>` (`tallyward/tenx/answers.py`, PolyForm; [docs/ANSWERS.md](docs/ANSWERS.md)): answers the AI-governance part of a security questionnaire, one card per question, from a bank of 26 questions (`tallyward/tenx/answer_bank.json`) mapped to Tallyward controls and to requirement ids already in the mapping packs. Statuses: proved (only from a scan file covered by a bundle signed by Tallyward's own producer that verifies against `--trust`, with source and bundle SHA-256, producer, signer key ids, `issued_at` and `expires_at`), declared (`--declared`, who, when and which key, not proved) and unknown (needs an owner). Of the bundles in `bundles/` that verify, the one with the newest signed `issued_at` is used; its file name must be `<bundle_id>.kel.json`. A tampered source file, `controls.json` or bundle, or another producer's bundle, turns proof off and the command exits 1 when `--trust` was given. Answer wording is no broader than each control and says "at the scan date"; process questions never say "no gap found". `--questions` maps a buyer's CSV (comma or semicolon, column names in any case, optional `bank_id` column to confirm a mapping; 5 MB and 2000 rows at most) by whole-word keyword rules with a stop list, keeps its ids, order and columns, and marks keyword-matched proved answers "proved for matched question, confirm mapping" next to the bank question answered; bank-id declarations apply only to exact or confirmed mappings. CSV (formula injection defused, UTF-8), escaped Markdown and script-free single-file HTML; output paths that are symbolic links are refused, and new output files are created readable by their owner only; a `--trust` file inside the scan folder is flagged. Indicative, not an audit opinion.
 - `tallyward readiness-check <scan-dir> <report>`: rebuilds a readiness report from its scan folder and fails if any part of the report differs. Reports from another Tallyward version are refused, not judged.
+- `tallyward seal-check <scan-dir> <report> <countersignature> --key <office-key.json>`: checks a countersignature from a signing office: that it was signed by the key you hold, for the organisation the inventory names, and for this exact inventory and report. Fetch the office's public key yourself from its published address; the address written inside the countersignature is not used. Exits 0 when every line holds, 1 when any does not (a countersignature from a test payment does not hold unless `--allow-test` is given), 2 for a file it cannot read.
 - `tallyward missing <scan-dir>`: names inputs the scan was not given; `--md` writes a per-platform sign-off sheet.
+
+### Changed
+
+- The flight recorder time-stamps checkpoints with a public RFC 3161 authority by default (DigiCert, then
+  Sectigo): at most once a minute, at the seal and on close, in the background. `--no-anchor` (Python:
+  `timestamper=None`) records offline; `--tsa-url` picks other authorities. `serve --tsa-url` now takes the
+  option more than once.
+- `verify` checks each time-stamp token fully (imprint, CMS signature, a time-stamping certificate whose critical EKU
+  names timeStamping only, a chain of CA certificates to `tallyward/recorder/tsa-roots.pem` or `--tsa-ca`) and reports `anchored at <time> by <TSA>` or `not anchored:
+  history could have been rewritten by the key holder`. Reports gain `anchor` and `anchor_status`.
+- The README covers the recorder only; the AI governance features and the Governance Index moved to
+  [docs/GOVERNANCE.md](docs/GOVERNANCE.md).
 
 ## [0.3.0] - 2026-12-13
 

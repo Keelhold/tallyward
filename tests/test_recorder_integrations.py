@@ -44,7 +44,8 @@ POLICY = {"format": "tallyward-recorder-policy", "version": 1, "default": "allow
 def _rec(path, **kw):
     kw.setdefault("actor", "agent-1")
     kw.setdefault("actor_type", "ai_agent")
-    return Recorder.in_process(path, signers=kel.load_signers(keys(P)), producer=P, checkpoint_seconds=None, **kw)
+    return Recorder.in_process(path, signers=kel.load_signers(keys(P)), producer=P, checkpoint_seconds=None,
+                                timestamper=kw.pop("timestamper", None), **kw)
 
 
 def _records(path):

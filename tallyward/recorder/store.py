@@ -164,11 +164,13 @@ class RecorderCore:
     agent never holds the keys. Thread-safe. `signers` are KEL signers (Ed25519 AND ML-DSA-65;
     any object with alg, kid and sign() works, e.g. a KMS signer). `timestamper(digest) -> token`
     is an optional external anchor (see tsa.py); it runs on a background thread and its failures
-    are recorded, never raised into the agent."""
+    are recorded, never raised into the agent. It is asked at most once per `anchor_seconds`, at
+    the seal, and for the last checkpoint on close: each checkpoint covers every entry before it."""
 
     def __init__(self, path: str, signers: list, producer: str, *, checkpoint_every: int = 256,
                  checkpoint_seconds: float | None = 5.0, fsync: str = "checkpoint",
-                 timestamper: Callable[[bytes], bytes] | None = None, validate: bool = False,
+                 timestamper: Callable[[bytes], bytes] | None = None, anchor_seconds: float = 60.0,
+                 validate: bool = False,
                  verify_on_open: bool = True, lock_timeout: float = 5.0, timer: bool = True,
                  run_info: dict | None = None):
         if fsync not in FSYNC_POLICIES:
@@ -189,6 +191,10 @@ class RecorderCore:
         self.checkpoint_seconds = checkpoint_seconds
         self.fsync = fsync
         self.timestamper = timestamper
+        self.anchor_seconds = anchor_seconds
+        self._last_anchor_time: float | None = None
+        self._last_sth: dict | None = None
+        self._anchored_size = 0
         self.validate = validate
         self.recovered: list[dict] = []
         self.anchor_errors: list[str] = []
@@ -443,11 +449,18 @@ class RecorderCore:
             self._last_cp_size = self._range.size
             self._last_cp_ts = stamp
             self._last_cp_time = time.monotonic()
-            if self.timestamper is not None:
-                t = threading.Thread(target=self._anchor, args=(sth,), name="flight-recorder-anchor", daemon=True)
-                self._anchor_threads.append(t)
-                t.start()
+            self._last_sth = sth
+            if self.timestamper is not None and (force or self._last_anchor_time is None or
+                                                 time.monotonic() - self._last_anchor_time >= self.anchor_seconds):
+                self._start_anchor(sth)
             return sth
+
+    def _start_anchor(self, sth: dict) -> None:
+        self._last_anchor_time = time.monotonic()
+        self._anchored_size = sth["sth"]["tree_size"]
+        t = threading.Thread(target=self._anchor, args=(sth,), name="flight-recorder-anchor", daemon=True)
+        self._anchor_threads.append(t)
+        t.start()
 
     def _anchor(self, sth: dict) -> None:
         digest = hashlib.sha256(kel.canonical_json(sth)).digest()
@@ -496,6 +509,10 @@ class RecorderCore:
             self.seal(reason)
         else:
             self.checkpoint()
+        with self._lock:
+            last = self._last_sth
+            if self.timestamper is not None and last and last["sth"]["tree_size"] > self._anchored_size:
+                self._start_anchor(last)
         if hasattr(self, "_timer_stop"):
             self._timer_stop.set()
         if self._timer is not None:
