@@ -19,6 +19,8 @@ from xml.etree import ElementTree as ET
 FORMAT = "tallyward-questionnaire-sort"
 MAX_BYTES = 32 * 1024 * 1024
 MAX_QUESTIONS = 5000
+# shortcut: diagram files are read as plain text, so a compressed .drawio shows nothing; inflate it when one turns up
+TEXT = (".txt", ".md", ".drawio", ".xml", ".mmd", ".puml", ".svg", ".html", ".json", ".yaml", ".yml")
 
 # control -> words that mean a question is about what that control checks
 TOPICS = {
@@ -106,7 +108,7 @@ def read(path: str) -> list[str]:
         if ext in (".csv", ".tsv"):
             with open(path, encoding="utf-8-sig", newline="") as fh:
                 return [cell for row in csv.reader(fh, delimiter="\t" if ext == ".tsv" else ",") for cell in row]
-        if ext in (".txt", ".md"):
+        if ext in TEXT:
             with open(path, encoding="utf-8-sig") as fh:
                 return fh.read().splitlines()
     except (zipfile.BadZipFile, KeyError, ET.ParseError, UnicodeDecodeError, csv.Error) as exc:

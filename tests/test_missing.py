@@ -114,6 +114,33 @@ class MissingTest(unittest.TestCase):
         self.assertEqual(sorted(q["kind"] for q in m["must_fix"]), ["future_export", "old_export"])
         self.assertIn("not happened yet", " ".join(q["ask"] for q in m["must_fix"]))
 
+    def test_documents_name_what_no_export_describes(self):
+        docs = os.path.join(self.tmp, "docs")
+        os.makedirs(os.path.join(docs, "sub"), exist_ok=True)
+        w = lambda n, t: open(os.path.join(docs, n), "w", encoding="utf-8").write(t)
+        w("arch.md", "Support bot calls Azure OpenAI. Finance uses ChatGPT and Okta SSO.")
+        w("sub/map.drawio", '<mxfile><diagram><mxCell value="Vertex AI [x](http://e.example) | agent"/></diagram></mxfile>')
+        w("notes.txt", "Nothing about the opening of the airport, or a cohered plan.")
+        w("old.doc", "binary")
+        part = os.path.join(self.tmp, "no-vertex")
+        scan.run([p for p in self.exports if "vertex" not in p], part)
+        q = missing.find(part, docs=[docs])["must_confirm"][0]
+        self.assertEqual((q["kind"], q["subject"], q["files"]), ("not_given", "vertex", ["map.drawio"]))
+        self.assertIn("Google Vertex AI is named in map.drawio, but no vertex export was given", q["ask"])
+        m = missing.find(self.full, docs=[docs])
+        by = {q["subject"]: q for q in m["must_confirm"]}
+        self.assertEqual(by["OpenAI"]["kind"], "mentioned")
+        self.assertEqual(by["OpenAI"]["files"], ["arch.md"])
+        self.assertNotIn("Cohere", by)
+        self.assertNotIn("Azure AI", by)                          # azure_ai was exported: nothing to confirm
+        self.assertEqual([q["kind"] for q in m["must_fix"]], ["unread_document"])
+        sheet = missing.to_markdown(m)
+        self.assertIn("| OpenAI | named in arch.md; no export read | 0 | What runs there", sheet)
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            self.assertEqual(cli.main(["missing", self.full, "--docs", docs]), 1)
+        self.assertIn("CONFIRM  OpenAI is named in arch.md", buf.getvalue())
+        self.assertIn("FIX      Could not read old.doc", buf.getvalue())
+
     def test_utc_evening_exports_are_not_future_and_odd_numbers_do_not_crash(self):
         import datetime as dt
         now = dt.datetime.now(dt.timezone.utc)

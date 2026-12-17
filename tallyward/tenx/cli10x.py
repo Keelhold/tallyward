@@ -237,7 +237,7 @@ def cmd_questionnaire(a) -> int:
 def cmd_missing(a) -> int:
     from . import missing
     try:
-        m = missing.find(a.scan_dir)
+        m = missing.find(a.scan_dir, docs=a.docs)
         for path, text in ((a.md, missing.to_markdown(m)), (a.json_out, json.dumps(m, indent=2, sort_keys=True) + "\n")):
             if path:
                 with open(path, "w", encoding="utf-8", newline="\n") as fh:
@@ -395,6 +395,9 @@ def add_parsers(sub) -> None:
                                         "describes, empty or old exports, platforms to confirm; --md writes a sign-off sheet")
     ms.add_argument("scan_dir", help="the --out folder of `tallyward scan`")
     ms.add_argument("--md", help="sign-off sheet to write (Markdown)")
+    ms.add_argument("--docs", nargs="+", help="the customer's own documents and diagrams (files or folders: .pdf .docx .xlsx "
+                                               ".md .txt .drawio .mmd .puml .svg .json .yaml): names of AI platforms found in "
+                                               "them and described by no export are listed to confirm")
     ms.add_argument("--json", dest="json_out", help="JSON file with the same findings")
     ms.set_defaults(func=cmd_missing)
 

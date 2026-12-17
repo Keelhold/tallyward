@@ -14,11 +14,62 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 
 from ..openscan.aibom import STALE_DAYS
 from ..openscan.exports import NORMALIZERS
 
 FORMAT = "tallyward-missing-inputs"
+
+# Names a document or diagram may use for somewhere AI runs, and the export that would describe it (None: no export exists).
+MENTIONS = {
+    "Amazon Bedrock": (r"\bbedrock\b", "bedrock"),
+    "Google Vertex AI": (r"\bvertex\s*ai\b|\bgemini\b", "vertex"),
+    "Azure AI": (r"\bazure\s+open\s*ai\b|\bazure\s+ai\b|\bai\s+foundry\b", "azure_ai"),
+    "Microsoft Entra": (r"\bentra\b|\bazure\s+ad\b", "entra"),
+    "Okta": (r"\bokta\b", "okta"),
+    "GitHub": (r"\bgithub\b", "github"),
+    "OpenAI": (r"(?<!azure )\bopen\s?ai\b|\bchatgpt\b", None),
+    "Anthropic": (r"\banthropic\b|\bclaude\b", None),
+    "Microsoft Copilot": (r"\bcopilot\b", None),
+    "Salesforce Agentforce": (r"\bagentforce\b|\beinstein\s+(gpt|copilot)\b", None),
+    "ServiceNow": (r"\bservicenow\b|\bnow\s+assist\b", None),
+    "Snowflake Cortex": (r"\bsnowflake\s+cortex\b|\bcortex\s+ai\b", None),
+    "Databricks": (r"\bdatabricks\b", None),
+    "Hugging Face": (r"\bhugging\s?face\b", None),
+    "Cohere": (r"\bcohere\b", None),
+    "Mistral": (r"\bmistral\b", None),
+    "Ollama": (r"\bollama\b", None),
+    "LangChain": (r"\blang(chain|graph|smith)\b", None),
+    "Zapier or n8n": (r"\bzapier\b|\bn8n\b", None),
+}
+_MENTION = {k: re.compile(v[0], re.I) for k, v in MENTIONS.items()}
+MAX_DOCS = 2000
+
+
+def mentions(paths: list[str]) -> tuple[dict, list[str]]:
+    """Which names the customer's own documents and diagrams use, by file; and the files that could not be read."""
+    from . import questionnaire
+    files = []
+    for p in paths:
+        if os.path.isdir(p):
+            files += [os.path.join(d, n) for d, _, names in os.walk(p) for n in sorted(names)]
+        else:
+            files.append(p)
+    if len(files) > MAX_DOCS:
+        raise ValueError(f"{len(files)} documents given; the limit is {MAX_DOCS}")
+    seen, unread = {}, []
+    for f in files:
+        try:
+            text = "\n".join(questionnaire.read(f))
+        except (OSError, ValueError) as exc:
+            unread.append(f"{os.path.basename(f)}: {str(exc).split(': ', 1)[-1]}")
+            continue
+        for name, rx in _MENTION.items():
+            if rx.search(text):
+                seen.setdefault(name, []).append(os.path.basename(f))
+    return seen, unread
+
 
 
 def _day(s) -> dt.date | None:
@@ -32,7 +83,7 @@ def _strs(v) -> list[str]:
     return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
 
 
-def find(scan_dir: str, today: dt.date | None = None) -> dict:
+def find(scan_dir: str, today: dt.date | None = None, docs: list[str] | None = None) -> dict:
     path = os.path.join(scan_dir, "aibom.json")
     with open(path, "rb") as fh:
         raw = fh.read()
@@ -76,6 +127,19 @@ def find(scan_dir: str, today: dt.date | None = None) -> dict:
     for plat in sorted(set(NORMALIZERS) - given):
         ask.append({"kind": "not_given", "subject": plat,
                     "ask": f"No {plat} export was given. Add one, or have its owner confirm no AI runs there."})
+    if docs:
+        seen, unread = mentions(docs)
+        for u in unread:
+            hard.append({"kind": "unread_document", "subject": u.split(":", 1)[0], "ask": f"Could not read {u}. Give it in another form."})
+        for name, where in seen.items():
+            plat, files = MENTIONS[name][1], ", ".join(where[:5]) + (f" and {len(where) - 5} more" if len(where) > 5 else "")
+            if plat is None:
+                ask.append({"kind": "mentioned", "subject": name, "files": where,
+                            "ask": f"{name} is named in {files}. The scan reads no export for it: its owner lists what runs there."})
+            elif plat not in given:
+                q = next(x for x in ask if x["subject"] == plat)
+                q["files"] = where
+                q["ask"] = f"{name} is named in {files}, but no {plat} export was given. Add one, or have its owner confirm no AI runs there."
     return {"format": FORMAT, "format_version": 1, "org": bom.get("org"), "as_of": bom.get("as_of"),
             "inventory_sha256": hashlib.sha256(raw).hexdigest(), "given": sources, "must_fix": hard, "must_confirm": ask}
 
@@ -94,7 +158,11 @@ def to_markdown(m: dict) -> str:
     L += ["## Sign-off, one line per platform", "",
           "| Platform | Input | Assets found | The list is complete (name, role, date) |", "|---|---|---|---|"]
     L += [f"| {_t(g['platform'])} | {_t(g['file'])} {_t(g['sha256'])[:12]} | {g['assets']} | |" for g in m["given"]]
-    L += [f"| {_t(q['subject'])} | none given | 0 | We run no AI here (name, role, date): |" for q in m["must_confirm"]]
+    for q in m["must_confirm"]:
+        named = f"named in {_t(', '.join(q['files'][:5]))}; " if q.get("files") else ""
+        L.append(f"| {_t(q['subject'])} | {named}no export read | 0 | " +
+                 ("What runs there, listed by its owner (name, role, date): |" if q["kind"] == "mentioned"
+                  else "We run no AI here (name, role, date): |"))
     L += ["", "| Anything else that runs or calls AI and is not in this table | | | Named here, or none (name, role, date): |", "",
           "The scan maps what it is given. A system no input mentions is not in the report until someone names it here.", ""]
     return "\n".join(L)
