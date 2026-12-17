@@ -255,11 +255,13 @@ def cmd_seal_check(a) -> int:
         s, bad = seal.check(a.scan_dir, a.report, a.countersignature, a.key)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError, kel.KELError) as exc:
         return _err(str(exc))
-    if bad:
-        print("countersignature does NOT hold: " + "; ".join(bad))
+    if a.allow_test and bad == ["made from a test payment: not a real countersignature"]:
+        bad = []
+    if bad:    # ascii(): a hostile name cannot break or forge console lines
+        print(ascii("countersignature does NOT hold: " + "; ".join(bad))[1:-1])
         return 1
-    print(ascii(f"countersigned by {s.get('office')} for {s.get('issued_to')} on {s.get('on')}, ref {s.get('ref')}")[1:-1]
-          + (" (TEST payment: not a real countersignature)" if s.get("test") else ""))
+    print(ascii(f"countersigned by {s['office']} for {s['issued_to']} on {s['on']}, ref {s['ref']}")[1:-1]
+          + (" (TEST payment: not a real countersignature)" if s["test"] else ""))
     return 0
 
 
@@ -380,6 +382,7 @@ def add_parsers(sub) -> None:
     sc.add_argument("report", help="the report that was countersigned")
     sc.add_argument("countersignature", help="the countersignature file")
     sc.add_argument("--key", required=True, help="the office's public key file, fetched by you from its published address")
+    sc.add_argument("--allow-test", action="store_true", help="let a countersignature from a test payment pass (for trying it out)")
     sc.set_defaults(func=cmd_seal_check)
 
     d = sub.add_parser("demo-10x", help="offline 10x demo: fake org, ghost agents, hub, auditor package")
