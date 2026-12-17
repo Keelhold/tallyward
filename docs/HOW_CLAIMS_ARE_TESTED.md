@@ -1,4 +1,4 @@
-# Verification
+# How our claims are tested
 
 How Tallyward's correctness and safety claims are backed, and where an outside reviewer should look.
 

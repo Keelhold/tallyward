@@ -33,7 +33,7 @@ honest. It is a disclosure, not a certification.
 ## Limits
 
 - Tests show the presence of bugs, not their absence; an outside review is still listed as open in
-  [VERIFICATION.md](VERIFICATION.md).
+  [HOW_CLAIMS_ARE_TESTED.md](HOW_CLAIMS_ARE_TESTED.md).
 - The assistant can be wrong about external facts it could not check online; such facts are marked where they
   appear.
 
