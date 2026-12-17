@@ -54,7 +54,7 @@ class ScannerHardening(unittest.TestCase):
 
     def test_fuzz_no_wrong_typed_field_in_any_platform_export_gets_past_valueerror(self):
         """Proves the whole inventory step answers a wrong type anywhere (the Okta list-for-text case included) with
-        ValueError or a result: every field of every example export is swapped for thirteen hostile values in turn."""
+        ValueError or a result: 120 swaps per example export, drawn from its fields and thirteen hostile values by a fixed seed."""
         self.assertGreaterEqual(len(EXAMPLES), 6)
 
         def paths(o, p=()):
@@ -64,7 +64,8 @@ class ScannerHardening(unittest.TestCase):
                 yield from paths(v, p + (k,))
         rng, n = random.Random(1217), 0
         for src in EXAMPLES:
-            base = json.load(open(src, encoding="utf-8"))
+            with open(src, encoding="utf-8") as fh:
+                base = json.load(fh)
             cases = [(p, b) for p in paths(base) for b in BAD]
             for p, b in rng.sample(cases, min(len(cases), 120)) + [(("platform",), b) for b in BAD]:
                 doc = copy.deepcopy(base)
