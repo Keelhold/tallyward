@@ -51,7 +51,7 @@ def _unwrap(doc: Any) -> list:
     if isinstance(doc, dict) and isinstance(doc.get("Records"), list):       # trail delivery file
         return doc["Records"]
     if isinstance(doc, dict) and isinstance(doc.get("Events"), list):        # `aws cloudtrail lookup-events`
-        return [json.loads(e["CloudTrailEvent"]) if isinstance(e, dict) and isinstance(e.get("CloudTrailEvent"), str)
+        return [_loads(e["CloudTrailEvent"]) if isinstance(e, dict) and isinstance(e.get("CloudTrailEvent"), str)
                 else e for e in doc["Events"]]
     return [doc]
 
@@ -71,6 +71,8 @@ def inflate(raw: bytes, name: str, limit: int | None = None) -> bytes:
         raise AgentEvidenceError(f"{name}: unreadable gzip ({exc})"[:300]) from None
     if len(raw) > limit:
         raise AgentEvidenceError(f"{name}: CloudTrail input over {MAX_BYTES} bytes in total once decompressed")
+    if raw[:2] == b"\x1f\x8b":  # gzip in gzip would slip past the run's limit
+        raise AgentEvidenceError(f"{name}: gzip inside gzip is not read")
     return raw
 
 
@@ -122,11 +124,11 @@ def load_agents(scan_dir: str) -> tuple[dict, dict, str]:
         raise AgentEvidenceError("aibom.json must be a JSON object")
     by_role: dict[str, list] = {}
     by_ref: dict[tuple, dict] = {}
-    for a in bom.get("assets") or []:
+    for a in bom["assets"] if isinstance(bom.get("assets"), list) else []:
         if (not isinstance(a, dict) or a.get("kind") != "agent" or a.get("platform") != "bedrock"
                 or not isinstance(a.get("id"), str) or not a["id"]):
             continue
-        for c in a.get("credentials") or []:
+        for c in a["credentials"] if isinstance(a.get("credentials"), list) else []:
             m = _ROLE.match(str(c.get("id") or "")) if isinstance(c, dict) and c.get("type") == "iam_role" else None
             if m:
                 by_role.setdefault(c["id"], []).append(a)
@@ -255,7 +257,8 @@ def build(events: list[dict], by_role: dict, by_ref: dict, *, window_s: int = WI
             who, link, strength = None, "none", ""
             acct = role.split(":")[4]  # only invocations in the role's own account count
             near = [(tt, te, tp) for tt, te, tp in triggers.get((acct, agent["id"]), [])
-                    if dt.timedelta(0) <= t - tt <= dt.timedelta(seconds=window_s)]
+                    if dt.timedelta(0) <= t - tt <= dt.timedelta(seconds=window_s)
+                    and role_of(te) != role]  # an agent invoking itself is not who started it
             people = {}
             for tt, te, tp in near:
                 p, k, s = person(te)

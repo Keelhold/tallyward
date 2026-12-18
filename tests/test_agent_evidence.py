@@ -119,6 +119,14 @@ class ReviewFindingsTest(unittest.TestCase):
         run = next(x for x in r["records"] if x["correlation_id"] == "act-runtime")
         self.assertEqual(run["data"]["link_strength"], "asserted")  # the claims agent passed the user id on
 
+    def test_an_agent_invoking_itself_does_not_hide_the_person_who_started_it(self):
+        events = _events()
+        me = copy.deepcopy(_ev(events, "inv-alice-1"))
+        me.update(eventID="self", eventTime="2026-12-01T10:00:20Z",
+                  userIdentity=copy.deepcopy(_ev(events, "act-no-trigger")["userIdentity"]))
+        rec = next(x for x in _build(events + [me])["records"] if x["correlation_id"] == "act-linked")
+        self.assertEqual(rec["on_behalf_of"]["id"], "sso:111122223333/alice@acme.example")
+
     def test_an_agent_action_with_an_unreadable_time_is_a_finding(self):
         for bad in ([1], {}, "yesterday"):
             events = _events()
@@ -175,7 +183,8 @@ class InputTest(unittest.TestCase):
             ae.parse(b'{"Records": [1]}', "x")
         with self.assertRaises(ae.AgentEvidenceError):
             ae.parse(b'{"a": 1}\nnot json', "x")
-        for bad in (b'{"a": 1, "a": 2}', b'{"a": NaN}', b"[" * 100_000, gzip.compress(b'{"Records": []}')[:-6],
+        dup = json.dumps({"Events": [{"CloudTrailEvent": '{"eventID": "a", "eventID": "b"}'}]}).encode()
+        for bad in (dup, b'{"a": 1, "a": 2}', b'{"a": NaN}', b"[" * 100_000, gzip.compress(b'{"Records": []}')[:-6],
                     b"\xff\xfe"):
             with self.assertRaises(ae.AgentEvidenceError, msg=bad[:20]):
                 ae.parse(bad, "x")
@@ -195,6 +204,8 @@ class InputTest(unittest.TestCase):
                 shutil.rmtree(d)
         finally:
             ae.MAX_BYTES = old
+            with self.assertRaises(ae.AgentEvidenceError):  # gzip in gzip would dodge the run's limit
+                ae.parse(gzip.compress(gzip.compress(b'{"Records": []}')), "nested")
         old = ae.MAX_EVENTS
         ae.MAX_EVENTS = 3
         try:
@@ -287,7 +298,11 @@ class SignedTest(unittest.TestCase):
         cut = os.path.join(self.d, "cut.json.gz")
         with open(cut, "wb") as fh:
             fh.write(gzip.compress(open(TRAIL, "rb").read())[:-10])
-        for files, scan, want in (([odd], SCAN, 0), ([cut], SCAN, 2), ([TRAIL], bom, 2)):
+        odd_bom = os.path.join(self.d, "odd-scan")
+        os.makedirs(odd_bom, exist_ok=True)
+        with open(os.path.join(odd_bom, "aibom.json"), "w", encoding="utf-8") as fh:
+            json.dump({"assets": [{"id": "a", "kind": "agent", "platform": "bedrock", "credentials": 5}]}, fh)
+        for files, scan, want in (([odd], SCAN, 0), ([cut], SCAN, 2), ([TRAIL], bom, 2), ([TRAIL], odd_bom, 2)):
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 rc = cli.main(["agent-evidence", *files, "--scan", scan, "--keys", self.keys, "--out", self.d + "/y"])
             self.assertEqual(rc, want, (files, scan))

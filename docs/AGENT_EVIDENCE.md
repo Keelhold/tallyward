@@ -33,8 +33,9 @@ window, the action is reported as `ambiguous` and is given to nobody. Other find
 - `unreadable-time`: the event's time cannot be read, so it is not signed.
 
 An event is joined to an owner only when the role's account, the session issuer's account and the event's
-account all match. Only invocations in that same account count as triggers. A person's id carries the account
-or identity store they belong to. An agent that invokes another agent is recorded as an action of the first
+account all match. Only invocations in that same account count as triggers. A person's id from IAM carries the
+account or identity store they belong to; a `runtimeUserId` carries neither, which is one reason it is only
+asserted. An agent that invokes another agent is recorded as an action of the first
 agent and a trigger of the second.
 
 ## Which files to give it
