@@ -7,9 +7,9 @@
   "version": "0.3.0",
   "provider": {
     "organization": "Keelhold",
-    "url": "https://home.tallyward.invalid/"
+    "url": "https://invictra.dev/"
   },
-  "documentationUrl": "https://home.tallyward.invalid/docs/mcp/",
+  "documentationUrl": "https://invictra.dev/docs/mcp/",
   "capabilities": {
     "streaming": false,
     "pushNotifications": false,

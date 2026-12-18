@@ -2,7 +2,7 @@
 # security.txt (RFC 9116) for Tallyward, served at the project home under /.well-known/security.txt.
 # Contact and Policy point at the home; the address is set with the other home links in one sed.
 # Renew Expires before it passes (at most one year ahead).
-Contact: https://home.tallyward.invalid/security/report/
-Policy: https://home.tallyward.invalid/security/
+Contact: https://invictra.dev/security/report/
+Policy: https://invictra.dev/security/
 Preferred-Languages: en
 Expires: 2027-12-01T00:00:00Z
