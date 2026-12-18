@@ -538,8 +538,8 @@ def add_parsers(sub) -> None:
 
     ae = sub.add_parser("agent-evidence", help="AWS agent actions from CloudTrail, joined to owner and person, "
                                               "signed as KEL action receipts (offline)")
-    ae.add_argument("cloudtrail", nargs="+", help="CloudTrail files: trail .json / .json.gz, JSON lines or "
-                                                  "lookup-events output")
+    ae.add_argument("cloudtrail", nargs="+", help="CloudTrail files: trail .json / .json.gz or JSON lines "
+                                                  "(lookup-events output reads, but holds no data events)")
     ae.add_argument("--scan", required=True, help="the --out folder of `tallyward scan` (owners and agent roles)")
     ae.add_argument("--keys", required=True, help="KEL signing keys folder")
     ae.add_argument("--out", default="agent-evidence")

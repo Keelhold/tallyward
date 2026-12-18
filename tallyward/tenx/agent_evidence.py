@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import datetime as dt
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -36,6 +37,7 @@ PROVISIONAL = "AgentCore runtime ARN and runtimeUserId: field names not yet chec
 _ROLE = re.compile(r"^arn:aws[a-z-]*:iam::(\d{12}):role/[\w+=,.@/-]{1,512}$")
 _ALIAS = re.compile(r"^arn:aws[a-z-]*:bedrock:[a-z0-9-]+:(\d{12}):agent-alias/([A-Z0-9]{1,20})/[A-Z0-9]{1,20}$")
 _RUNTIME = re.compile(r"^arn:aws[a-z-]*:bedrock-agentcore:[a-z0-9-]+:(\d{12}):runtime/([A-Za-z0-9_-]{1,100})$")
+_SSO_PATH = ":role/aws-reserved/sso.amazonaws.com/"  # IAM Identity Center's own roles; nobody else can make this path
 
 
 class AgentEvidenceError(ValueError):
@@ -54,22 +56,43 @@ def _unwrap(doc: Any) -> list:
     return [doc]
 
 
-def parse(raw: bytes, name: str) -> list[dict]:
-    if raw[:2] == b"\x1f\x8b":
-        raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read(MAX_BYTES + 1)  # bounded: a small bomb cannot fill memory
-        if len(raw) > MAX_BYTES:
-            raise AgentEvidenceError(f"{name}: more than {MAX_BYTES} bytes once decompressed")
-    text = raw.decode("utf-8-sig")
+def _loads(text: str) -> Any:
+    # duplicate keys and NaN are refused: two parsers must never read one event two ways
+    return json.loads(text, object_pairs_hook=kel._no_dupes, parse_constant=kel._reject_constant)
+
+
+def inflate(raw: bytes, name: str, limit: int | None = None) -> bytes:
+    """The file's bytes, decompressed if gzip, refused past `limit` so a small bomb cannot fill memory."""
+    limit = MAX_BYTES if limit is None else limit
     try:
-        items = _unwrap(json.loads(text))
-    except json.JSONDecodeError:
-        items = []
-        for n, line in enumerate(text.splitlines(), 1):
-            if line.strip():
-                try:
-                    items += _unwrap(json.loads(line))
-                except json.JSONDecodeError as exc:
-                    raise AgentEvidenceError(f"{name} line {n}: not JSON ({exc.msg})") from exc
+        if raw[:2] == b"\x1f\x8b":
+            raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read(limit + 1)
+    except (OSError, EOFError) as exc:
+        raise AgentEvidenceError(f"{name}: unreadable gzip ({exc})"[:300]) from None
+    if len(raw) > limit:
+        raise AgentEvidenceError(f"{name}: CloudTrail input over {MAX_BYTES} bytes in total once decompressed")
+    return raw
+
+
+def parse(raw: bytes, name: str) -> list[dict]:
+    """Events in one file (trail delivery file, lookup-events output, a list, one event, or JSON lines)."""
+    raw = inflate(raw, name)
+    try:
+        text = raw.decode("utf-8-sig")
+        try:
+            items = _unwrap(_loads(text))
+        except json.JSONDecodeError:
+            items = []
+            for n, line in enumerate(text.splitlines(), 1):
+                if line.strip():
+                    try:
+                        items += _unwrap(_loads(line))
+                    except json.JSONDecodeError as exc:
+                        raise AgentEvidenceError(f"{name} line {n}: not JSON ({exc.msg})") from exc
+    except AgentEvidenceError:
+        raise
+    except (UnicodeDecodeError, RecursionError, kel.KELError) as exc:
+        raise AgentEvidenceError(f"{name}: unreadable ({type(exc).__name__}: {exc})"[:300]) from None
     if not all(isinstance(e, dict) for e in items):
         raise AgentEvidenceError(f"{name}: every CloudTrail event must be a JSON object")
     return items
@@ -77,14 +100,14 @@ def parse(raw: bytes, name: str) -> list[dict]:
 
 def read_events(paths: list[str]) -> tuple[list[dict], list[dict]]:
     """Events from every file, and a hashed evidence reference per file (the files themselves are not copied)."""
-    events, refs, total = [], [], 0
+    # shortcut: whole files in memory (peak a few times MAX_BYTES); stream if a run must read more
+    events, refs, left = [], [], MAX_BYTES
     for p in paths:
         with open(p, "rb") as fh:
-            raw = fh.read(MAX_BYTES + 1)
-        total += len(raw)
-        if total > MAX_BYTES:
-            raise AgentEvidenceError(f"CloudTrail input larger than {MAX_BYTES} bytes in total")
-        events += parse(raw, os.path.basename(p))
+            raw = fh.read(left + 1)
+        plain = inflate(raw, os.path.basename(p), left)
+        left -= len(plain)
+        events += parse(plain, os.path.basename(p))
         refs.append(kel.evidence_ref(_text(os.path.basename(p)), raw, "application/json"))
         if len(events) > MAX_EVENTS:
             raise AgentEvidenceError(f"more than {MAX_EVENTS} CloudTrail events: split the run by day or account")
@@ -95,16 +118,19 @@ def load_agents(scan_dir: str) -> tuple[dict, dict, str]:
     """{role ARN: [agents]}, {(account, agent ref): agent}, org. Only AWS agents with an IAM role are joinable."""
     with open(os.path.join(scan_dir, "aibom.json"), encoding="utf-8") as fh:
         bom = json.load(fh)
+    if not isinstance(bom, dict):
+        raise AgentEvidenceError("aibom.json must be a JSON object")
     by_role: dict[str, list] = {}
     by_ref: dict[tuple, dict] = {}
     for a in bom.get("assets") or []:
-        if not isinstance(a, dict) or a.get("kind") != "agent" or a.get("platform") != "bedrock":
+        if (not isinstance(a, dict) or a.get("kind") != "agent" or a.get("platform") != "bedrock"
+                or not isinstance(a.get("id"), str) or not a["id"]):
             continue
         for c in a.get("credentials") or []:
             m = _ROLE.match(str(c.get("id") or "")) if isinstance(c, dict) and c.get("type") == "iam_role" else None
             if m:
                 by_role.setdefault(c["id"], []).append(a)
-                ref = str(a.get("id", "")).split(":", 2)[-1]  # bedrock:agent:<id> or agentcore-runtime/<id>
+                ref = a["id"].split(":", 2)[-1]  # bedrock:agent:<id> or agentcore-runtime/<id>
                 by_ref[(m.group(1), ref)] = a
     return by_role, by_ref, bom.get("org") or "unknown"
 
@@ -133,35 +159,42 @@ def person(e: dict) -> tuple[dict | None, str, str]:
     """(principal, link kind, strength) for whoever made event `e`; (None, 'service', '') for a machine caller."""
     ui = _ui(e)
     obo = ui.get("onBehalfOf") if isinstance(ui.get("onBehalfOf"), dict) else {}
-    if obo.get("userId"):
-        return {"type": "human", "id": _ident(f"idc:{obo['userId']}", 200)}, "identity-center", "verified"
-    if ui.get("type") == "AssumedRole" and str(_issuer(e).get("userName", "")).startswith("AWSReservedSSO_"):
+    if isinstance(obo.get("userId"), str) and obo["userId"]:
+        store = str(obo.get("identityStoreArn") or "").rsplit("/", 1)[-1]
+        return ({"type": "human", "id": _ident(f"idc:{store + '/' if store else ''}{obo['userId']}", 200)},
+                "identity-center", "verified")
+    issuer = str(_issuer(e).get("arn") or "")
+    if ui.get("type") == "AssumedRole" and _SSO_PATH in issuer and role_of(e):
         session = str(ui.get("arn") or "").rsplit("/", 1)[-1]
-        if session:
-            return ({"type": "human", "id": _ident(f"sso:{session}", 200), "name": _text(session)},
-                    "sso-session", "verified")
+        if session:  # the account is part of the id: alice in one account is not alice in another
+            return ({"type": "human", "id": _ident(f"sso:{issuer.split(':')[4]}/{session}", 200),
+                     "name": _text(session)}, "sso-session", "verified")
     if ui.get("type") == "IAMUser" and ui.get("arn"):  # long-lived keys may be automation: inferred, not verified
         return {"type": "human", "id": _ident(str(ui["arn"]), 200)}, "iam-user", "inferred"
     rp = e.get("requestParameters") if isinstance(e.get("requestParameters"), dict) else {}
-    if rp.get("runtimeUserId"):  # AWS: the header path "does not verify the userId" (runtime-oauth.html)
+    if isinstance(rp.get("runtimeUserId"), str) and rp["runtimeUserId"]:  # AWS: the header path "does not verify the userId" (runtime-oauth.html)
         return {"type": "human", "id": _ident(f"runtime-user:{rp['runtimeUserId']}", 200)}, "runtime-user-id", "asserted"
     return None, "service", ""
 
 
-def invoked_agent(e: dict, by_ref: dict) -> tuple[dict | None, bool]:
-    """(agent, provisional) for an invocation event, matched by alias or runtime ARN within the same account."""
-    arns = [r.get("ARN") for r in e.get("resources") or [] if isinstance(r, dict)]
+def _resources(e: dict) -> list[dict]:
+    return [r for r in e["resources"] if isinstance(r, dict)] if isinstance(e.get("resources"), list) else []
+
+
+def invoked_agent(e: dict, by_ref: dict) -> tuple[dict | None, str, bool]:
+    """(agent, account, provisional) for an invocation, matched by alias or runtime ARN within one account."""
+    arns = [r.get("ARN") for r in _resources(e)]
     rp = e.get("requestParameters") if isinstance(e.get("requestParameters"), dict) else {}
     arns += [rp.get("agentRuntimeArn"), rp.get("agentAliasArn")]
     for arn in arns:
         s = str(arn or "")
         m = _ALIAS.match(s)
         if m and (m.group(1), m.group(2)) in by_ref:
-            return by_ref[(m.group(1), m.group(2))], False
+            return by_ref[(m.group(1), m.group(2))], m.group(1), False
         m = _RUNTIME.match(s)
         if m and (m.group(1), f"agentcore-runtime/{m.group(2)}") in by_ref:
-            return by_ref[(m.group(1), f"agentcore-runtime/{m.group(2)}")], True
-    return None, False
+            return by_ref[(m.group(1), f"agentcore-runtime/{m.group(2)}")], m.group(1), True
+    return None, "", False
 
 
 # ------------------------------------------------------------------ join
@@ -172,39 +205,47 @@ def _when(e: dict) -> dt.datetime:
 def build(events: list[dict], by_role: dict, by_ref: dict, *, window_s: int = WINDOW_S,
           evidence: list | None = None) -> dict:
     """Records (one receipt per agent action), findings, and counts."""
-    seen, triggers, actions = set(), {}, []
+    seen, triggers, actions, ids = set(), {}, [], set()
     counts = {"events": len(events), "duplicates": 0, "unreadable": 0, "invocations": 0, "agent_actions": 0,
               "shared_role": 0, "ignored": 0}
+    findings: list[dict] = []
     for e in events:
         eid = str(e.get("eventID") or "")
         if eid and eid in seen:
             counts["duplicates"] += 1  # overlapping files deliver the same event twice
             continue
         seen.add(eid)
+        role = role_of(e)
         try:
             t = _when(e)
-        except (ValueError, kel.KELError):
+        except (ValueError, TypeError, kel.KELError):
             counts["unreadable"] += 1
+            if role in by_role:  # an agent's own action is never dropped silently
+                one = by_role[role][0] if len(by_role[role]) == 1 else None
+                findings.append(_finding(e, one, role, "unreadable-time", "eventTime cannot be read: not signed"))
             continue
         if e.get("eventName") in INVOKE:
-            agent, prov = invoked_agent(e, by_ref)
+            agent, acct, prov = invoked_agent(e, by_ref)
             if agent is not None and not e.get("errorCode"):
                 counts["invocations"] += 1
-                triggers.setdefault(agent["id"], []).append((t, e, prov))
-                continue
-        role = role_of(e)
+                triggers.setdefault((acct, agent["id"]), []).append((t, e, prov))
+        # an invocation made by an agent's own role is also that agent's action
         if role in by_role:
             actions.append((t, e, role))
-        else:
+        elif e.get("eventName") not in INVOKE:
             counts["ignored"] += 1
     actions.sort(key=lambda x: (x[0], str(x[1].get("eventID"))))
-    records, findings = [], []
+    records = []
     for t, e, role in actions:
         agents = by_role[role]
+        rid = _record_id(e, ids)
         if len(agents) > 1:  # one role behind several agents: the actor cannot be told apart, so nobody is guessed
             counts["shared_role"] += 1
-            findings.append(_finding(e, None, role, "shared-role",
-                                     f"role used by {len(agents)} agents: {', '.join(sorted(a['id'] for a in agents))}"))
+            names = ", ".join(sorted(a["id"] for a in agents))
+            findings.append(_finding(e, None, role, "shared-role", f"role used by {len(agents)} agents: {names}"))
+            shared = {"id": role, "name": f"role shared by {len(agents)} agents", "owner": "none",
+                      "owner_status": "shared-role"}
+            records.append(_receipt(e, shared, role, None, "none", "", None, False, evidence or [], rid))
             continue
         agent = agents[0]
         counts["agent_actions"] += 1
@@ -212,7 +253,8 @@ def build(events: list[dict], by_role: dict, by_ref: dict, *, window_s: int = WI
         trigger, prov = None, False
         if who is None or link != "identity-center":
             who, link, strength = None, "none", ""
-            near = [(tt, te, tp) for tt, te, tp in triggers.get(agent["id"], [])
+            acct = role.split(":")[4]  # only invocations in the role's own account count
+            near = [(tt, te, tp) for tt, te, tp in triggers.get((acct, agent["id"]), [])
                     if dt.timedelta(0) <= t - tt <= dt.timedelta(seconds=window_s)]
             people = {}
             for tt, te, tp in near:
@@ -229,8 +271,21 @@ def build(events: list[dict], by_role: dict, by_ref: dict, *, window_s: int = WI
                     "no-trigger": f"no invocation of this agent in the {window_s} s before the action",
                     "ambiguous": f"{len(people)} different callers invoked this agent in the {window_s} s before it",
                     "service-trigger": "the agent was invoked by a service, not a person"}[reason]))
-        records.append(_receipt(e, agent, role, who, link, strength, trigger, prov, evidence or []))
+        records.append(_receipt(e, agent, role, who, link, strength, trigger, prov, evidence or [], rid))
     return {"records": records, "findings": findings, "counts": counts}
+
+
+def _record_id(e: dict, used: set) -> str:
+    """rcpt-ct-<eventID>; a missing or clashing id falls back to the event's hash, so one event cannot sink the run."""
+    eid = e.get("eventID")
+    rid = _ident(f"rcpt-ct-{eid}") if isinstance(eid, str) and eid else ""
+    if not rid or rid in used:
+        rid = "rcpt-ct-sha256-" + hashlib.sha256(json.dumps(e, sort_keys=True, default=str).encode()).hexdigest()[:40]
+    n, base = 2, rid
+    while rid in used:
+        rid, n = f"{base}-{n}", n + 1
+    used.add(rid)
+    return rid
 
 
 def _finding(e: dict, agent: dict | None, role: str, reason: str, detail: str) -> dict:
@@ -240,9 +295,9 @@ def _finding(e: dict, agent: dict | None, role: str, reason: str, detail: str) -
             "reason": reason, "detail": detail}
 
 
-def _receipt(e, agent, role, who, link, strength, trigger, prov, evidence) -> dict:
+def _receipt(e, agent, role, who, link, strength, trigger, prov, evidence, record_id) -> dict:
     svc = str(e.get("eventSource") or "unknown").split(".")[0]
-    res = [r.get("ARN") for r in e.get("resources") or [] if isinstance(r, dict) and r.get("ARN")]
+    res = [r.get("ARN") for r in _resources(e) if r.get("ARN")]
     code = e.get("errorCode")
     args_sha, why = _args_hash(e.get("requestParameters"))
     ui = _ui(e)
@@ -260,7 +315,7 @@ def _receipt(e, agent, role, who, link, strength, trigger, prov, evidence) -> di
     action = _ident(f"{svc}:{e.get('eventName')}")
     title = f"{agent.get('name') or agent['id']} {action}" + (f" for {who['id']}" if who else ", nobody behind it")
     return kel.make_receipt(
-        record_id=_ident(f"rcpt-ct-{e.get('eventID')}"), ran_at=_ts_ms(e.get("eventTime")),
+        record_id=record_id, ran_at=_ts_ms(e.get("eventTime")),
         actor={"type": "agent", "id": _ident(agent["id"], 200), "name": _text(agent.get("name") or agent["id"]),
                "platform": "aws"},
         on_behalf_of=who, resource={"kind": _ident(svc, 60), "id": _text(res[0] if res else e.get("eventSource"), 300)},

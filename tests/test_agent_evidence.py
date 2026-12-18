@@ -34,7 +34,7 @@ class JoinTest(unittest.TestCase):
     def test_each_action_names_agent_owner_and_person(self):
         rec = self.by["act-linked"]
         self.assertEqual((rec["actor"]["id"], rec["data"]["owner"]), ("bedrock:agent:CLAIMS01", "erin@acme.example"))
-        self.assertEqual(rec["on_behalf_of"]["id"], "sso:alice@acme.example")
+        self.assertEqual(rec["on_behalf_of"]["id"], "sso:111122223333/alice@acme.example")
         self.assertEqual((rec["data"]["link"], rec["data"]["link_strength"]), ("time-window:sso-session", "inferred"))
         self.assertEqual(rec["data"]["trigger_event"], "inv-alice-1")
         self.assertEqual(rec["resource"]["id"], "arn:aws:s3:::claims-docs/2026/claim-17.pdf")
@@ -81,6 +81,83 @@ class JoinTest(unittest.TestCase):
         r = ae.build(events, by_role, by_ref)
         self.assertFalse([x for x in r["records"] if x["actor"]["id"] == "bedrock:agent:CLAIMS01"])
         self.assertIn("shared-role", {f["reason"] for f in r["findings"]})
+        shared = [x for x in r["records"] if x["data"]["owner_status"] == "shared-role"]
+        self.assertTrue(shared)  # still signed, so deleting one is detectable
+        for x in shared:
+            self.assertEqual((x["actor"]["id"], x["on_behalf_of"], x["severity"]),
+                             ("arn:aws:iam::111122223333:role/claims-agent", None, "high"))
+
+
+def _events():
+    return ae.read_events([TRAIL])[0]
+
+
+def _ev(events, eid):
+    return next(e for e in events if e["eventID"] == eid)
+
+
+class ReviewFindingsTest(unittest.TestCase):
+    """Each case broke the join before the review of 4832f3e."""
+
+    def test_an_agent_with_a_role_in_two_accounts_keeps_each_accounts_callers_apart(self):
+        by_role, by_ref, _ = ae.load_agents(SCAN)
+        claims = by_role["arn:aws:iam::111122223333:role/claims-agent"][0]
+        other = "arn:aws:iam::444455556666:role/claims-agent"
+        by_role[other], by_ref[("444455556666", "CLAIMS01")] = [claims], claims
+        r = ae.build(_events(), by_role, by_ref)
+        rec = next(x for x in r["records"] if x["correlation_id"] == "act-after-b")
+        self.assertIsNone(rec["on_behalf_of"])  # mallory invoked it in account B; the action ran in account A
+        self.assertNotIn("mallory", json.dumps(rec))
+
+    def test_an_agent_invoking_another_agent_is_signed_as_an_action(self):
+        events = _events()
+        inv = _ev(events, "inv-runtime")
+        inv["userIdentity"] = copy.deepcopy(_ev(events, "act-no-trigger")["userIdentity"])  # claims-agent's session
+        r = _build(events)
+        rec = next(x for x in r["records"] if x["correlation_id"] == "inv-runtime")
+        self.assertEqual(rec["actor"]["id"], "bedrock:agent:CLAIMS01")
+        run = next(x for x in r["records"] if x["correlation_id"] == "act-runtime")
+        self.assertEqual(run["data"]["link_strength"], "asserted")  # the claims agent passed the user id on
+
+    def test_an_agent_action_with_an_unreadable_time_is_a_finding(self):
+        for bad in ([1], {}, "yesterday"):
+            events = _events()
+            _ev(events, "act-no-trigger")["eventTime"] = bad
+            r = _build(events)
+            self.assertEqual({f["event_id"]: f["reason"] for f in r["findings"]}["act-no-trigger"], "unreadable-time")
+
+    def test_a_role_named_like_sso_outside_the_sso_path_is_not_a_person(self):
+        events = _events()
+        inv = _ev(events, "inv-alice-1")
+        inv["userIdentity"]["sessionContext"]["sessionIssuer"]["arn"] = "arn:aws:iam::111122223333:role/AWSReservedSSO_Fake"
+        inv["userIdentity"]["sessionContext"]["sessionIssuer"]["userName"] = "AWSReservedSSO_Fake"
+        self.assertEqual(ae.person(inv)[1], "service")
+        rec = next(x for x in _build(events)["records"] if x["correlation_id"] == "act-linked")
+        self.assertIsNone(rec["on_behalf_of"])
+
+    def test_ids_from_odd_fields_do_not_pass_as_verified_people(self):
+        e = copy.deepcopy(_ev(_events(), "act-idc"))
+        e["userIdentity"]["onBehalfOf"]["userId"] = {"x": 1}
+        self.assertNotEqual(ae.person(e)[2], "verified")
+        e["requestParameters"] = {"runtimeUserId": ["a"]}
+        self.assertEqual(ae.person(e)[1], "service")
+
+    def test_a_user_identity_account_that_disagrees_with_the_role_is_not_joined(self):
+        events = _events()
+        _ev(events, "act-no-trigger")["userIdentity"]["accountId"] = "444455556666"
+        self.assertNotIn("act-no-trigger", {x["correlation_id"] for x in _build(events)["records"]})
+
+    def test_missing_or_clashing_event_ids_still_sign_every_action(self):
+        events = _events()
+        a, b = copy.deepcopy(_ev(events, "act-no-trigger")), copy.deepcopy(_ev(events, "act-no-trigger"))
+        del a["eventID"]
+        b.pop("eventID")
+        b["requestID"] = "other"
+        c, d = (dict(copy.deepcopy(_ev(events, "act-denied")), eventID=x) for x in ("x y", "x-y"))
+        r = _build(events + [a, b, c, d])
+        ids = [x["record_id"] for x in r["records"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), r["counts"]["agent_actions"])
 
 
 class InputTest(unittest.TestCase):
@@ -98,13 +175,33 @@ class InputTest(unittest.TestCase):
             ae.parse(b'{"Records": [1]}', "x")
         with self.assertRaises(ae.AgentEvidenceError):
             ae.parse(b'{"a": 1}\nnot json', "x")
+        for bad in (b'{"a": 1, "a": 2}', b'{"a": NaN}', b"[" * 100_000, gzip.compress(b'{"Records": []}')[:-6],
+                    b"\xff\xfe"):
+            with self.assertRaises(ae.AgentEvidenceError, msg=bad[:20]):
+                ae.parse(bad, "x")
         old = ae.MAX_BYTES
         ae.MAX_BYTES = 1000
         try:
             with self.assertRaises(ae.AgentEvidenceError):  # a small gzip that inflates past the limit
                 ae.parse(gzip.compress(b'{"Records": [' + b'{"a": 1},' * 500 + b'{}]}'), "bomb")
+            d = tempfile.mkdtemp()
+            try:  # the run's limit counts decompressed bytes across files, not compressed ones
+                for n in range(2):
+                    with open(os.path.join(d, f"{n}.json.gz"), "wb") as fh:
+                        fh.write(gzip.compress(b'{"Records": [' + b'{"a": 1},' * 70 + b'{}]}'))
+                with self.assertRaises(ae.AgentEvidenceError):
+                    ae.read_events([os.path.join(d, "0.json.gz"), os.path.join(d, "1.json.gz")])
+            finally:
+                shutil.rmtree(d)
         finally:
             ae.MAX_BYTES = old
+        old = ae.MAX_EVENTS
+        ae.MAX_EVENTS = 3
+        try:
+            with self.assertRaises(ae.AgentEvidenceError):
+                ae.read_events([TRAIL])
+        finally:
+            ae.MAX_EVENTS = old
 
 
 @unittest.skipUnless(kel.crypto_available(), "cryptography>=44 not installed")
@@ -175,6 +272,25 @@ class SignedTest(unittest.TestCase):
         sts = [json.loads(open(p, encoding="utf-8").read())["statement"] for p in paths]
         self.assertEqual(sts[1]["previous"], kel.statement_digest(sts[0]))
         self.assertTrue(kel.verify_chain(sts, require_genesis=True)["ok"])
+
+    def test_bad_input_is_a_clean_error_not_a_traceback(self):
+        bom = os.path.join(self.d, "list-scan")
+        os.makedirs(bom, exist_ok=True)
+        with open(os.path.join(bom, "aibom.json"), "w", encoding="utf-8") as fh:
+            json.dump([], fh)
+        trail = json.load(open(TRAIL, encoding="utf-8"))
+        for e in trail["Records"]:
+            e["resources"] = 5
+        odd = os.path.join(self.d, "odd.json")
+        with open(odd, "w", encoding="utf-8") as fh:
+            json.dump(trail, fh)
+        cut = os.path.join(self.d, "cut.json.gz")
+        with open(cut, "wb") as fh:
+            fh.write(gzip.compress(open(TRAIL, "rb").read())[:-10])
+        for files, scan, want in (([odd], SCAN, 0), ([cut], SCAN, 2), ([TRAIL], bom, 2)):
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                rc = cli.main(["agent-evidence", *files, "--scan", scan, "--keys", self.keys, "--out", self.d + "/y"])
+            self.assertEqual(rc, want, (files, scan))
 
     def test_refuses_a_scan_without_aws_agents(self):
         empty = os.path.join(self.d, "empty-scan")

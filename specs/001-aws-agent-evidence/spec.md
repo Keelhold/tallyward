@@ -60,7 +60,10 @@ match its role ARN is not joined at all.
 ### Edge Cases
 
 - CloudTrail files as delivered by a trail (`{"Records": [...]}`, `.json` or `.json.gz`), as JSON Lines, and as
-  `lookup-events` output (`{"Events": [{"CloudTrailEvent": "..."}]}`).
+  `lookup-events` output (`{"Events": [{"CloudTrailEvent": "..."}]}`), which holds management events only.
+- An event with no readable `eventTime` made by an agent's role: an `unreadable-time` finding, not signed.
+- An event whose `eventID` is missing or clashes once made safe: signed under its hash instead.
+- An agent that invokes another agent: an action of the first, a trigger of the second.
 - Records with `errorCode` (for example `AccessDenied`): kept, with decision `deny` and outcome `failure`.
 - `runtimeUserId` on `InvokeAgentRuntime`: used, but marked `asserted` because AWS does not verify it.
 - Files over 64 MB in total, malformed JSON, or more than 200,000 records: refused with a clear message.
@@ -76,13 +79,15 @@ match its role ARN is not joined at all.
   account.
 - **FR-003**: Identify invocations by `eventName` `InvokeAgent`, `InvokeInlineAgent` or `InvokeAgentRuntime`, matched
   to an agent through the resource ARN (agent alias or runtime), whose account must equal the agent role's account.
-- **FR-004**: Human from, in order: `onBehalfOf.userId` (verified), an `IAMUser`, an `AWSReservedSSO_` role session
-  (federated person), `runtimeUserId` (asserted). Service roles and AWS services are not humans.
-- **FR-005**: Link an action to the invocations of the same agent in the 300 s before it (configurable). One person
-  is a link; zero is a `no-trigger` finding; more than one is an `ambiguous` finding.
+- **FR-004**: Human from, in order: `onBehalfOf.userId` (verified), an `IAMUser`, a session of a role under
+  `/aws-reserved/sso.amazonaws.com/` (federated person, id carries its account), `runtimeUserId` (asserted). Service roles and AWS services are not humans.
+- **FR-005**: Link an action to the invocations of the same agent in the 300 s before it (configurable). Only
+  invocations in the agent role's own account count. One caller who is a person is a link; zero is a `no-trigger`
+  finding; more than one caller is an `ambiguous` finding. A role shared by several agents is signed with the
+  role as actor and a `shared-role` finding.
 - **FR-006**: Each action is a KEL 0.2 `action_receipt` record. Request parameters are never copied, only hashed
   (`args_sha256`). The bundle is signed with the scan's KEL keys (Ed25519 and ML-DSA-65).
-- **FR-007**: Write `agent-evidence.kel.json` (the signed bundle) and `agent-evidence.json` (counts, findings, and the
+- **FR-007**: Write `agent-evidence-NNN.kel.json` (signed bundles of up to 2,000 records, chained) and `agent-evidence.json` (counts, findings, and each
   bundle's SHA-256) to the output folder.
 
 ### Key Entities
@@ -95,9 +100,13 @@ match its role ARN is not joined at all.
 
 Tallyward needs no AWS permission for this feature: it reads files. To export the files, the operator needs only:
 
-- `s3:GetObject` on `arn:aws:s3:::<trail-bucket>/AWSLogs/<account-id>/CloudTrail/*`;
+- `s3:GetObject` on `arn:aws:s3:::<trail-bucket>/<log-path>/CloudTrail/*`, where `<log-path>` is
+  `[prefix/]AWSLogs/<account-id>` or, for an organization trail, `[prefix/]AWSLogs/<org-id>/<account-id>`;
 - `s3:ListBucket` on the bucket, with an `s3:prefix` condition for the same prefix;
-- `kms:Decrypt` on the trail's key, with a `kms:ViaService` condition for S3, only if the trail uses SSE-KMS.
+- `kms:Decrypt` on the trail's key (which may sit in a log-archive account), with a `kms:ViaService` condition
+  for S3, only if the trail uses SSE-KMS. The key policy must also allow the principal.
+
+The full policy and its variants are in docs/AGENT_EVIDENCE.md.
 
 Invocations are CloudTrail data events: `InvokeAgent` uses resource type `AWS::Bedrock::AgentAlias` (AWS, "Monitor
 Amazon Bedrock API calls using CloudTrail",
