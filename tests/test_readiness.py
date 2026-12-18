@@ -324,6 +324,13 @@ class SampleReportTest(unittest.TestCase):
                 self.assertFalse(n.endswith(".pem"), n)  # never commit private keys
 
     @unittest.skipUnless(kel.crypto_available(), "cryptography>=44 not installed")
+    def test_sample_summary_is_a_44px_tap_target(self):
+        # WCAG 2.5.5 target size; the site's browser check measures it
+        with open(os.path.join(SAMPLE, "readiness-report.html"), encoding="utf-8") as fh:
+            h = fh.read()
+        self.assertIn("<summary>", h)
+        self.assertIn("summary{min-height:44px;box-sizing:border-box;", h)
+
     def test_sample_bundle_verifies_at_issue_time(self):
         rep = readiness.build(os.path.join(SAMPLE, "scan"))
         ev = rep["evidence"]
