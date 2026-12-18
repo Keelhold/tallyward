@@ -1,0 +1,42 @@
+{
+ "format": "tallyward-aibom",
+ "org": "Acme (synthetic)",
+ "assets": [
+  {
+   "id": "bedrock:agent:CLAIMS01",
+   "kind": "agent",
+   "name": "claims-triage",
+   "platform": "bedrock",
+   "owner": "erin@acme.example",
+   "owner_status": "active",
+   "credentials": [
+    {
+     "id": "arn:aws:iam::111122223333:role/claims-agent",
+     "type": "iam_role",
+     "last_used": null
+    }
+   ]
+  },
+  {
+   "id": "bedrock:agent:agentcore-runtime/support_rt-01",
+   "kind": "agent",
+   "name": "support-runtime",
+   "platform": "bedrock",
+   "owner": "frank@acme.example",
+   "owner_status": "active",
+   "credentials": [
+    {
+     "id": "arn:aws:iam::111122223333:role/service-role/support-runtime",
+     "type": "iam_role",
+     "last_used": null
+    }
+   ]
+  },
+  {
+   "id": "bedrock:model:amazon.nova-pro-v1:0",
+   "kind": "model",
+   "name": "Nova Pro",
+   "platform": "bedrock"
+  }
+ ]
+}

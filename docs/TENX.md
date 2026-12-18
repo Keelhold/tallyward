@@ -30,6 +30,7 @@ bundle and a tampered package are all refused; the usage meter counts 40 monitor
 | `tallyward trust-page` | Static public AI trust page (aggregate counts only) |
 | `tallyward export --format cyclonedx/ocsf/vanta/sentinel/jira/slack/teams` | Output payloads carrying KEL record references |
 | `tallyward answers <scan-dir> --trust K [--questions Q.csv] [--declared D.json]` | Questionnaire answer cards: proved from signed scan evidence, declared, or unknown; CSV, Markdown, HTML ([ANSWERS.md](ANSWERS.md)) |
+| `tallyward agent-evidence <cloudtrail...> --scan S --keys K [--out O] [--window SEC]` | Each AWS Bedrock or AgentCore agent action in exported CloudTrail, joined to its owner and the person behind it, signed one record per action; actions with nobody behind them are findings ([AGENT_EVIDENCE.md](AGENT_EVIDENCE.md)) |
 | `tallyward meter --usage F --month YYYY-MM` | Monitored AI asset-months per tenant for partner billing in arrears |
 
 ## What is real and what is fake
