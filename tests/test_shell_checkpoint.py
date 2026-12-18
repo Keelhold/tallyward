@@ -20,7 +20,7 @@ class Incidents(unittest.TestCase):
     def test_destroying_commands_are_denied(self):
         for cmd in [
             "rm -rf /", "rm -rf ~", "sudo rm -fr /*", "rm -rf $HOME",
-            "curl -X DELETE https://backboard.railway.app/graphql/v2 -H 'Authorization: Bearer x'",   # PocketOS shape
+            "curl -X DELETE https://backboard.railway.app/graphql/v2 -H 'Authorization: Bearer x'",   # one API delete call
             "railway volume delete prod-db", "psql -c 'DROP DATABASE app'", "terraform destroy -auto-approve",
             "aws s3 rb s3://prod-backups --force", "aws rds delete-db-instance --db-instance-identifier prod",
             "kubectl delete namespace production", "gcloud sql instances delete prod", "az group delete -n prod --yes",
