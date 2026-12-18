@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# security.txt (RFC 9116) for Tallyward. Serve it at https://<project domain>/.well-known/security.txt
-# once the project has a domain; until then the Contact and Policy lines below are the way to report.
+# security.txt (RFC 9116) for Tallyward, served at the project home under /.well-known/security.txt.
+# Contact and Policy point at the home; the address is set with the other home links in one sed.
 # Renew Expires before it passes (at most one year ahead).
-Contact: https://github.com/Keelhold/tallyward/security/advisories/new
-Policy: https://github.com/Keelhold/tallyward/blob/main/SECURITY.md
+Contact: https://home.tallyward.invalid/security/report/
+Policy: https://home.tallyward.invalid/security/
 Preferred-Languages: en
 Expires: 2027-12-01T00:00:00Z

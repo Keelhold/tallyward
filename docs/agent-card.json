@@ -7,9 +7,9 @@
   "version": "0.3.0",
   "provider": {
     "organization": "Keelhold",
-    "url": "https://github.com/Keelhold/tallyward"
+    "url": "https://home.tallyward.invalid/"
   },
-  "documentationUrl": "https://github.com/Keelhold/tallyward/blob/main/docs/MCP.md",
+  "documentationUrl": "https://home.tallyward.invalid/docs/mcp/",
   "capabilities": {
     "streaming": false,
     "pushNotifications": false,

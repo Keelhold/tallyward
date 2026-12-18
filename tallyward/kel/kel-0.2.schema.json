@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Keelhold/tallyward/tallyward/kel/kel-0.2.schema.json",
+  "$id": "https://home.tallyward.invalid/schemas/kel/kel-0.2.schema.json",
   "title": "Keelhold Evidence Link (KEL) bundle v0.2",
   "description": "A control ran, or an agent acted, here is the signed proof. KEL 0.2 adds open namespaced framework mappings, rule_version and correlation_id on every record, millisecond record times and the action_receipt record kind. The reference verifier (core.py) applies these rules plus checks JSON Schema cannot express: signatures under the v0.2 domain string, trust per producer, key validity and revocation, time window, replay, record-id uniqueness, data size and evidence hashes.",
   "type": "object",
