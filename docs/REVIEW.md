@@ -44,6 +44,7 @@ are replaced atomically. Nothing is deleted.
 tallyward review enroll  --key dana.pem --hint dana --role owner --name "Dana Reyes" --id reviewer:dana
 tallyward review enroll  --key system.pem --hint system --role machine
 tallyward review declare --key dana.pem --hint dana [--client acme=former-employer ...]
+tallyward review kel-trust kel-public-keys.json         # producer keys the scan evidence must verify against
 tallyward review add     <scan-dir> --kel-trust kel-public-keys.json [--custom-scope "board pack"]
 tallyward review queue   [--html queue.html]          # one page: risk flags, what changed since last approved
 tallyward review outline <id>                          # headings and facts; never opinion text
@@ -66,11 +67,15 @@ tallyward review verify  <id> [--html r.html --md r.md]
   declared (`E_COI`). A declaration must exist at or before the sign-off, and a client named in any of the
   reviewer's declarations, earlier or later, blocks them: the sign-off time is the signer's claim, so it cannot
   be used to slip in before a declaration.
-- **Delegation policy, signed once.** The owner signs a policy (`tallyward review policy`): which clients, finding
-  classes (routine readiness, not custom scope), risk up to medium at most, and an expiry (default 90 days),
-  naming the system key that may seal under it. `tallyward review seal` seals queued reports it covers; the rest
-  stay in the queue with the reason (high or critical risk, new client, custom scope, or scan evidence that was not
-  verified against KEL trust keys when it was queued with `--kel-trust`). The verifier shows
+- **One key, one person.** A public key is enrolled under one hint only, and a reviewer id with one key only
+  (`E_TRUST`), so one person never counts as two signers, and a reviewer's key is never also the system key.
+- **Delegation policy, signed by two people.** The owner signs a policy (`tallyward review policy`): which clients,
+  finding classes (routine readiness, not custom scope), risk up to medium at most, and an expiry (default 90 days),
+  naming the system key that may seal under it. A second enrolled reviewer, not the owner, co-signs it
+  (`tallyward review cosign <policy-id>`); until then the policy is not in force. `tallyward review seal` seals queued reports it covers; the rest
+  stay in the queue with the reason (high or critical risk, new client, custom scope, or scan evidence that does
+  not verify against the KEL keys set with `tallyward review kel-trust`). The evidence is verified again every
+  time, as of the bundle's issue time; the report's own `evidence.verified` flag is never trusted. The verifier shows
   "sealed under policy P (signed by <owner>, expires ...)". Policy-sealed reports still wait for a person's opinion
   and appear in the queue as "opinion pending". Expired, revoked (`tallyward review revoke`, one signed record
   appended to `trust.json`) and out-of-scope use fail (`E_POLICY_EXPIRED`, `E_POLICY_REVOKED`,

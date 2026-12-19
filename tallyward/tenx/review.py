@@ -29,6 +29,7 @@ import os
 import re
 import shutil
 
+from ..kel import core as kel
 from ..kel import tlog
 from . import readiness
 
@@ -156,7 +157,7 @@ def open_statement(doc, kind: str, trust: dict) -> tuple[dict, dict | None, str]
 # ------------------------------------------------------------------ trust
 def new_trust() -> dict:
     return {"format": TRUST_FORMAT, "format_version": 1, "reviewers": {}, "keys": {}, "revocations": [],
-            "declarations": []}
+            "declarations": [], "kel_trust": None}
 
 
 def load_trust(path: str) -> dict:
@@ -175,9 +176,16 @@ def save_trust(path: str, trust: dict) -> None:
 
 def enroll(trust: dict, hint: str, public_pem: str, role: str, *, name: str | None = None,
           reviewer_id: str | None = None) -> None:
-    """Add a reviewer key (role owner or partner) or a machine key (role machine). A hint names one key only."""
+    """Add a reviewer key (role owner or partner) or a machine key (role machine). A hint names one key only,
+    a key has one hint only and a reviewer id one key only, so one person never counts as two signers."""
     if hint in trust["reviewers"] or hint in trust["keys"]:
         raise ReviewError("E_TRUST", f"key hint {hint!r} is already enrolled")
+    raw = _raw_key(public_pem)
+    for h, pem in [(h, r["key"]) for h, r in trust["reviewers"].items()] + list(trust["keys"].items()):
+        if _raw_key(pem) == raw:
+            raise ReviewError("E_TRUST", f"this public key is already enrolled as {h!r}")
+    if reviewer_id and any(r["id"] == reviewer_id for r in trust["reviewers"].values()):
+        raise ReviewError("E_TRUST", f"reviewer id {reviewer_id!r} is already enrolled with another key")
     if role == "machine":
         trust["keys"][hint] = public_pem
     elif role in ROLES:
@@ -186,6 +194,24 @@ def enroll(trust: dict, hint: str, public_pem: str, role: str, *, name: str | No
         trust["reviewers"][hint] = {"key": public_pem, "id": reviewer_id, "name": name, "role": role}
     else:
         raise ReviewError("E_TRUST", f"role must be owner, partner or machine, not {role!r}")
+
+
+def _raw_key(pem: str) -> bytes:
+    _, serialization, _ = _crypto()
+    try:
+        return serialization.load_pem_public_key(pem.encode()).public_bytes(serialization.Encoding.Raw,
+                                                                           serialization.PublicFormat.Raw)
+    except ValueError:
+        raise ReviewError("E_TRUST", "not an Ed25519 public key PEM") from None
+
+
+def set_kel_trust(trust: dict, doc: dict) -> None:
+    """Trust these KEL producer keys (a kel-trust or kel-public-keys document) for scan evidence."""
+    try:
+        kel.TrustStore.from_doc(doc)
+    except kel.KELError as exc:
+        raise ReviewError("E_TRUST", f"not a KEL trust document: {exc}") from None
+    trust["kel_trust"] = doc
 
 
 def _reviewer(trust: dict, signer) -> dict:
@@ -257,9 +283,20 @@ def report_id(rep: dict) -> str:
     return check_id(ev["bundle_id"] if ev else "rpt-" + hashlib.sha256(canon(_body(rep))).hexdigest()[:32])
 
 
-def evidence_verified(rep: dict) -> bool:
-    """The scan's KEL bundle verified when the report was built (`review add --kel-trust`)."""
-    return (rep.get("evidence") or {}).get("verified") is True
+def evidence_verified(rep: dict, trust: dict) -> bool:
+    """Recompute: the report's KEL bundle verifies against the KEL keys in trust.json and is the bundle the
+    report names. The report's own `evidence.verified` flag is input, never trusted."""
+    ev = rep.get("evidence") or {}
+    if not trust.get("kel_trust") or not isinstance(ev.get("raw"), str) or not ev["raw"]:
+        return False
+    try:
+        raw = ev["raw"].encode("utf-8")
+        issued = kel.parse_ts(kel.strict_loads(raw)["statement"]["issued_at"])
+        # checked as of the bundle's own issue time, so a report sealed today still verifies after it expires
+        r = kel.verify_bundle(raw, kel.TrustStore.from_doc(trust["kel_trust"]), now=issued)
+    except (kel.KELError, KeyError, TypeError, ValueError):
+        return False
+    return r.ok and r.statement["bundle_id"] == ev.get("bundle_id")
 
 
 def subject(rep: dict) -> str:
@@ -349,11 +386,46 @@ def revocations(trust: dict) -> dict[str, str]:
     return out
 
 
+def cosign_policy(doc: dict, signer, trust: dict) -> dict:
+    """A second reviewer adds their signature to an owner's policy; a policy is in force only with both."""
+    r = _reviewer(trust, signer)
+    p, owner, _ = open_statement(doc, "delegation-policy", trust)
+    if owner and owner["id"] == r["id"]:
+        raise ReviewError("E_POLICY", "the policy's issuer cannot also be its second signer")
+    payload = base64.b64decode(doc["dsseEnvelope"]["payload"])
+    doc["dsseEnvelope"]["signatures"].append({"keyid": signer.hint, "sig": _b64(signer.sign(_pae(payload)))})
+    return doc
+
+
+def _cosigners(doc: dict, trust: dict, issuer: dict) -> list[dict]:
+    """Enrolled human reviewers other than the issuer whose `keyid` signature verifies over the policy."""
+    InvalidSignature, serialization, _ = _crypto()
+    payload, out = base64.b64decode(doc["dsseEnvelope"]["payload"]), []
+    seen_ids, seen_keys = {issuer["id"]}, {_raw_key(issuer["key"])}
+    for s in doc["dsseEnvelope"]["signatures"]:
+        r = trust["reviewers"].get(s.get("keyid")) if isinstance(s, dict) and isinstance(s.get("keyid"), str) else None
+        if not r or r["id"] in seen_ids or _raw_key(r["key"]) in seen_keys:
+            continue
+        try:
+            serialization.load_pem_public_key(r["key"].encode()).verify(base64.b64decode(s["sig"]), _pae(payload))
+        except (InvalidSignature, KeyError, TypeError, ValueError):
+            continue
+        seen_ids.add(r["id"])
+        seen_keys.add(_raw_key(r["key"]))
+        out.append(r)
+    return out
+
+
 def open_policy(doc, trust: dict) -> dict:
     p, owner, _ = open_statement(doc, "delegation-policy", trust)
     if not owner or owner["role"] != "owner" or p["issuer"]["id"] != owner["id"]:
         raise ReviewError("E_POLICY", f"policy {p.get('policy_id')!r} is not signed by its issuer as the owner")
-    return dict(p, signed_by=owner["name"])
+    # a policy lets the machine seal without a person, so it needs two people (two keys, two reviewer ids)
+    co = _cosigners(doc, trust, owner)
+    if not co:
+        raise ReviewError("E_POLICY", f"policy {p.get('policy_id')!r} needs a second reviewer's signature "
+                                      "(tallyward review cosign)")
+    return dict(p, signed_by=owner["name"], cosigned_by=co[0]["name"])
 
 
 def policy_problems(it: dict, p: dict, time: str, revoked: dict, verified: bool) -> list[tuple[str, str]]:
@@ -361,7 +433,7 @@ def policy_problems(it: dict, p: dict, time: str, revoked: dict, verified: bool)
     `verified`: the report's scan evidence verified against KEL trust keys when it was queued."""
     out = []
     if not verified:
-        out.append(("E_POLICY_SCOPE", "the scan evidence was not verified (queue it with --kel-trust); a person reviews it"))
+        out.append(("E_POLICY_SCOPE", "the scan evidence does not verify against the KEL keys in trust.json; a person reviews it"))
     if not p["not_before"] <= time < p["expires"]:
         out.append(("E_POLICY_EXPIRED", f"policy {p['policy_id']} runs {p['not_before']} to {p['expires']}"))
     if p["policy_id"] in revoked:  # absolute: a sign-off's time is signer-chosen, so "sealed before" proves nothing
@@ -412,7 +484,7 @@ def check_signoff(doc: dict, rep: dict, trust: dict, revoked: dict | None = None
             if p["policy_id"] != it["policy"] or reviewer is not None or hint != p["delegate"] \
                     or pred["approver"]["kind"] == "human":
                 raise ReviewError("E_POLICY", f"not sealed by the machine key policy {p['policy_id']} delegates to")
-            probs = policy_problems(it, p, pred["time"], revoked, evidence_verified(rep))
+            probs = policy_problems(it, p, pred["time"], revoked, evidence_verified(rep, trust))
             if probs:
                 raise ReviewError(probs[0][0], "; ".join(w for _, w in probs))
             entry.update(kind="policy", by=hint, policy={"id": p["policy_id"], "signed_by": p["signed_by"],
@@ -455,9 +527,9 @@ def verify_report(rep: dict, trust: dict) -> dict:
         out["signoffs"].append(e)
     if not rep.get("signoffs"):
         out["errors"].append({"code": "E_NO_SIGNOFF", "detail": "no sign-off: this report awaits human review"})
-    if not evidence_verified(rep):
-        out["warnings"].append("the scan evidence in this report was not verified against KEL trust keys when it "
-                               "was queued; a sign-off covers what the report says, not that its evidence is genuine")
+    if not evidence_verified(rep, trust):
+        out["warnings"].append("the scan evidence in this report does not verify against the KEL keys in trust.json; "
+                               "a sign-off covers what the report says, not that its evidence is genuine")
     out["valid"] = not out["errors"]
     out["status"] = ("human" if any(e["kind"] == "human" for e in out["signoffs"]) else
                      "policy (opinion pending)" if out["signoffs"] else "awaiting review")
@@ -597,13 +669,13 @@ def queue_rows(d: str, trust: dict, at: str | None = None) -> list[dict]:
         ev = rep.get("evidence")
         if not ev:
             flags.append("evidence not signed")
-        elif ev.get("verified") is False:
+        elif not evidence_verified(rep, trust):
             flags.append("evidence FAILED verification")
         if sealed:
             flags.append("sealed under policy, opinion pending")
         if not os.path.exists(_p(d, "opinions", rid + ".json")):
             flags.append("no opinion yet")
-        ok = evidence_verified(rep)
+        ok = evidence_verified(rep, trust)
         why = [w for _, w in policy_problems(it, pols[0][1], at, {}, ok)] if pols else ["no active policy"]
         cover = next((p["policy_id"] for doc, p in pols if not policy_problems(it, p, at, {}, ok)), None)
         rows.append({"id": rid, "subject": subject(rep), "risk": it["risk"], "flags": flags,
@@ -737,7 +809,7 @@ def seal_queue(d: str, signer, time: str | None = None) -> tuple[list[str], dict
     sealed, skipped = [], {}
     for rep in _reports(_p(d, "queue")):
         it, rid = item(rep), report_id(rep)
-        ok = evidence_verified(rep)
+        ok = evidence_verified(rep, trust)
         fit = next((doc for doc, p in pols if not policy_problems(it, p, time, {}, ok)), None)
         if fit is None:
             skipped[rid] = ("; ".join(w for _, w in policy_problems(it, pols[0][1], time, {}, ok))

@@ -55,14 +55,16 @@ class ReviewTest(unittest.TestCase):
         rv.enroll(t, "system", self.s["system"].public_pem(), "machine")
         rv.declare(self.s["dana"], t, [], time=ts(-24))
         rv.declare(self.s["partner"], t, [{"client": "client-b", "relationship": "former employer"}], time=ts(-24))
+        with open(os.path.join(self.tmp, "kel", kel.PUBLIC_FILE), encoding="utf-8") as fh:
+            rv.set_kel_trust(t, json.load(fh))
         rv.save_trust(self.tp, t)
 
     def trust(self):
         return rv.load_trust(self.tp)
 
     def routine(self, org, verified=True, **over):
-        """A low-risk report for `org`: its evidence is a stub marked verified at queue time (records left out),
-        or with verified=False no evidence at all, so its id comes from its body."""
+        """A low-risk report for `org`: its evidence is a fresh KEL bundle signed with the scan's key, or with
+        verified=False no evidence at all, so its id comes from its body."""
         rep = copy.deepcopy(self.signed_rep)
         rep["evidence"] = None
         rep["risks"] = []
@@ -72,8 +74,11 @@ class ReviewTest(unittest.TestCase):
                               ghost_agents=0)
         rep.update(over)
         if verified:
-            body = hashlib.sha256(rv.canon(rep)).hexdigest()[:32]
-            rep["evidence"] = dict(self.signed_rep["evidence"], raw="", verified=True, bundle_id="kel-" + body)
+            st = json.loads(self.signed_rep["evidence"]["raw"])["statement"]
+            st = kel.new_statement(product=st["producer"]["product"], version=st["producer"]["version"], org=org,
+                                   records=st["records"])
+            raw = kel.dumps(kel.sign_bundle(st, kel.load_signers(os.path.join(self.tmp, "kel")))).decode("utf-8")
+            rep["evidence"] = dict(self.signed_rep["evidence"], raw=raw, verified=True, bundle_id=st["bundle_id"])
         return rep
 
     def opinion(self, rid, by="dana", text="We checked the inventory against the exports; nothing is missing."):
@@ -177,6 +182,23 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaises(rv.ReviewError):
             rv.enroll(t, "new", self.s["dana"].public_pem(), "partner")  # no name or id
 
+    def test_one_key_or_person_is_enrolled_once(self):
+        t = self.trust()
+        with self.assertRaisesRegex(rv.ReviewError, "already enrolled as 'dana'"):
+            rv.enroll(t, "dana2", self.s["dana"].public_pem(), "partner", name="Dana again", reviewer_id="reviewer:d2")
+        with self.assertRaisesRegex(rv.ReviewError, "already enrolled as 'dana'"):
+            rv.enroll(t, "box", self.s["dana"].public_pem(), "machine")  # a person's key as the system key
+        with self.assertRaisesRegex(rv.ReviewError, "already enrolled as 'system'"):
+            rv.enroll(t, "sys2", self.s["system"].public_pem(), "partner", name="S", reviewer_id="reviewer:s")
+        with self.assertRaisesRegex(rv.ReviewError, "reviewer id 'reviewer:dana'"):
+            rv.enroll(t, "dana2", self.s["stranger"].public_pem(), "partner", name="Dana", reviewer_id="reviewer:dana")
+        # an old trust file that already lists one key twice still cannot make that person a second signer
+        t["reviewers"]["dana2"] = dict(t["reviewers"]["partner"], key=self.s["dana"].public_pem(), id="reviewer:d2")
+        del t["reviewers"]["partner"]
+        doc = rv.make_policy(self.s["dana"], t, delegate="system", subjects=["client-a"], now=T0)
+        with self.assertRaisesRegex(rv.ReviewError, "second reviewer"):
+            rv.open_policy(rv.cosign_policy(doc, rv.LocalEd25519Signer.load(self.keys["dana"], "dana2"), t), t)
+
     # ---------------------------------------------------------------- the opinion
     def test_opinion_is_required_and_signed_by_its_author(self):
         a = rv.enqueue_report(self.d, self.routine("client-a"))
@@ -229,6 +251,7 @@ class ReviewTest(unittest.TestCase):
     # ---------------------------------------------------------------- delegation policy
     def policy(self, days=90, subjects=("client-a",), now=T0):
         doc = rv.make_policy(self.s["dana"], self.trust(), delegate="system", subjects=list(subjects), days=days, now=now)
+        doc = rv.cosign_policy(doc, self.s["partner"], self.trust())
         pid = rv.open_policy(doc, self.trust())["policy_id"]
         rv._write(os.path.join(self.d, "policies", pid + ".json"), doc)
         return doc, pid
@@ -238,9 +261,50 @@ class ReviewTest(unittest.TestCase):
         rid = rv.enqueue_report(self.d, self.routine("client-a", verified=False))
         sealed, skipped = rv.seal_queue(self.d, self.s["system"], time=ts(1))
         self.assertEqual(sealed, [])
-        self.assertIn("evidence was not verified", skipped[rid])
+        self.assertIn("does not verify against the KEL keys", skipped[rid])
         r = rv.verify_report(self.routine("client-a", verified=False), self.trust())
-        self.assertTrue(any("not verified" in w for w in r["warnings"]))
+        self.assertTrue(any("does not verify" in w for w in r["warnings"]))
+
+    def test_policy_needs_a_second_person(self):
+        t = self.trust()
+        doc = rv.make_policy(self.s["dana"], t, delegate="system", subjects=["client-a"], now=T0)
+        with self.assertRaisesRegex(rv.ReviewError, "second reviewer"):
+            rv.open_policy(doc, t)  # the owner alone
+        pid = json.loads(base64.b64decode(doc["dsseEnvelope"]["payload"]))["predicate"]["policy_id"]
+        rv._write(os.path.join(self.d, "policies", pid + ".json"), doc)
+        rid = rv.enqueue_report(self.d, self.routine("client-a"))
+        self.assertEqual(rv.seal_queue(self.d, self.s["system"], time=ts(1)), ([], {rid: "no active policy delegates to this key"}))
+        with self.assertRaisesRegex(rv.ReviewError, "cannot also be its second signer"):
+            rv.cosign_policy(copy.deepcopy(doc), self.s["dana"], t)
+        # the owner's own signature relabelled with the partner's hint, or a repeat, does not count
+        own = doc["dsseEnvelope"]["signatures"][0]["sig"]
+        fake = copy.deepcopy(doc)
+        fake["dsseEnvelope"]["signatures"] += [{"keyid": "partner", "sig": own}, {"keyid": "dana", "sig": own}]
+        with self.assertRaisesRegex(rv.ReviewError, "second reviewer"):
+            rv.open_policy(fake, t)
+        with self.assertRaises(rv.ReviewError):
+            rv.cosign_policy(copy.deepcopy(doc), self.s["system"], t)  # a machine key is not a person
+        self.assertEqual(rv.open_policy(rv.cosign_policy(doc, self.s["partner"], t), t)["cosigned_by"], "P.R.")
+
+    def test_evidence_verified_flag_is_recomputed_not_trusted(self):
+        self.policy()
+        forged = self.routine("client-a", verified=False)
+        forged["evidence"] = dict(self.signed_rep["evidence"], raw="", verified=True,
+                                  bundle_id="kel-" + "ab" * 16)  # claims verified, carries no bundle
+        swapped = self.routine("client-a")
+        swapped["evidence"]["bundle_id"] = "kel-" + "cd" * 16  # a genuine bundle, but not the one it names
+        other = self.routine("client-a")
+        for rep in (forged, swapped):
+            self.assertFalse(rv.evidence_verified(rep, self.trust()))
+        self.assertTrue(rv.evidence_verified(other, self.trust()))
+        no_kel = self.trust()
+        no_kel["kel_trust"] = None
+        self.assertFalse(rv.evidence_verified(other, no_kel))  # no trusted producer keys, nothing verifies
+        ids = [rv.enqueue_report(self.d, r) for r in (forged, swapped)]
+        sealed, skipped = rv.seal_queue(self.d, self.s["system"], time=ts(1))
+        self.assertEqual(sealed, [])
+        for rid in ids:
+            self.assertIn("does not verify against the KEL keys", skipped[rid])
 
     def test_report_ids_cannot_leave_the_review_folder(self):
         rep = self.routine("client-a")
@@ -525,6 +589,16 @@ class ReviewTest(unittest.TestCase):
         code, out = self.run_cli("policy", "--key", os.path.join(d, "dana.pem"), "--hint", "dana", "--delegate", "system",
                                  "--subject", "acme-demo", "--days", "90")
         self.assertEqual(code, 0, out)
+        self.assertIn("once a second reviewer runs: tallyward review cosign", out)
+        pid = out.split()[2].rstrip(":")
+        self.assertEqual(self.run_cli("enroll", "--key", k["partner"], "--hint", "partner", "--role", "partner",
+                                      "--name", "P.R.", "--id", "reviewer:pr")[0], 0)
+        code, out = self.run_cli("cosign", pid, "--key", k["partner"], "--hint", "partner")
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"co-signed policy {pid} (issued by Dana Reyes)", out)
+        self.assertEqual(self.run_cli("cosign", "../x", "--key", k["partner"], "--hint", "partner")[0], 2)
+        self.assertEqual(self.run_cli("kel-trust", os.path.join(self.tmp, "kel", kel.PUBLIC_FILE))[0], 0)
+        self.assertTrue(rv.load_trust(os.path.join(d, "trust.json"))["kel_trust"])
         code, out = self.run_cli("sample", "--period", "2026-W51")
         self.assertEqual(code, 2)
         self.assertIn("needs --log", out)

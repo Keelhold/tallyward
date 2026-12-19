@@ -10,6 +10,14 @@ Fields and formats are removed only after at least 6 months' notice here; securi
 ## [Unreleased]
 
 ### Security
+- **`tallyward review`: three approval holes closed.** (1) `enroll` refuses a public key already enrolled under
+  another hint (as reviewer or machine) and a reviewer id already enrolled with another key, so one person cannot
+  count as two signers. (2) A delegation policy now needs two people: the owner signs it and a second enrolled
+  reviewer co-signs it (`tallyward review cosign <policy-id>`); an owner-only policy is not in force. **Behavior
+  change:** existing policies must be co-signed before `seal` uses them again. (3) A report's `evidence.verified`
+  flag is no longer trusted: the KEL bundle is verified again every time against producer keys stored in
+  `trust.json` (`tallyward review kel-trust <kel-public-keys.json>`), and must be the bundle the report names.
+  **Behavior change:** until `kel-trust` is set, nothing is sealed under a policy.
 - **KEL library 0.2.2** (`tallyward/kel/core.py`, format unchanged): `verify_blob` now honors key expiry. A
   detached signature made by a key that is past its published `expires` (or before its `created`) is refused.
   A blob signature has no time of its own, so validity is judged as of the new keyword `at`: the transparency
