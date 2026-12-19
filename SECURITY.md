@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability**. Do not open a public issue for security problems.
+Please report vulnerabilities privately by email to **security@invictra.dev**. You can also use GitHub's private reporting: open the repository's **Security** tab and choose **Report a vulnerability**. Do not open a public issue for security problems.
 
 Include the version or commit, steps to reproduce, and the impact you expect. You should get an acknowledgement within 7 days. Fixes for confirmed issues are released as soon as practical, and reporters are credited unless they ask not to be.
 
@@ -12,7 +12,7 @@ A machine-readable contact file is in [`.well-known/security.txt`](.well-known/s
 
 - **Timeline.** Acknowledgement within 7 days; a first assessment (confirmed or not, and severity) within 14 days; a fix or mitigation for confirmed issues targeted within 90 days. We agree a disclosure date with you, normally when the fix ships or 90 days after the report, whichever comes first. If an issue is being exploited, we may publish earlier, and we will tell you first.
 - **Advisories.** Confirmed issues get a GitHub security advisory with a CVE where one applies. The fix is listed in [CHANGELOG.md](CHANGELOG.md).
-- **Safe harbour.** We will not pursue or support legal action against research done in good faith under this policy. Good faith means you test only your own installation or systems you are authorized to test, avoid privacy violations and service disruption, do not keep or share data you did not need, and give us a reasonable time to fix the issue before you disclose it. If in doubt, ask first through the private report.
+- **Safe harbour.** We will not pursue or support legal action against research done in good faith under this policy. Good faith means you test only your own installation or systems you are authorized to test, avoid privacy violations and service disruption, do not keep or share data you did not need, and give us a reasonable time to fix the issue before you disclose it. If in doubt, ask first at security@invictra.dev.
 - **No bounty.** This is a small project with no paid bug bounty. We credit you in the advisory and changelog.
 
 ## Supported versions

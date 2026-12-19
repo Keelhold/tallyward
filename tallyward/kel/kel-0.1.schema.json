@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Keelhold/tallyward/tallyward/kel/kel-0.1.schema.json",
+  "$id": "https://invictra.dev/schemas/kel/kel-0.1.schema.json",
   "title": "Keelhold Evidence Link (KEL) bundle v0.1",
   "description": "A control ran, here is the signed proof. The reference verifier (core.py) applies these rules plus checks JSON Schema cannot express: signatures, trust per producer, time window, replay, record-id uniqueness and evidence hashes.",
   "type": "object",

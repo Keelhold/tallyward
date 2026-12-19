@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Keelhold/tallyward/tallyward/openscan/export-0.1.schema.json",
+  "$id": "https://invictra.dev/schemas/openscan/export-0.1.schema.json",
   "title": "tallyward-export 0.1",
   "description": "Offline export of one platform's AI agents, tools and models, read by tallyward-scan. Only the fields the parsers read are described; other fields are allowed and ignored. Platform field names follow public API documentation and are UNVERIFIED until tested on a real tenant.",
   "x-field-names-status": "unverified until tested on a real tenant",
