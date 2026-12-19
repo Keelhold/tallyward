@@ -323,7 +323,6 @@ class SampleReportTest(unittest.TestCase):
             for n in files:
                 self.assertFalse(n.endswith(".pem"), n)  # never commit private keys
 
-    @unittest.skipUnless(kel.crypto_available(), "cryptography>=44 not installed")
     def test_sample_footer_names_the_site_without_a_long_dash(self):
         for name in ("readiness-report.html", "readiness-report.md"):
             with open(os.path.join(SAMPLE, name), encoding="utf-8") as fh:
@@ -339,6 +338,7 @@ class SampleReportTest(unittest.TestCase):
         self.assertIn("<summary>", h)
         self.assertIn("summary{min-height:44px;box-sizing:border-box;", h)
 
+    @unittest.skipUnless(kel.crypto_available(), "cryptography>=44 not installed")
     def test_sample_bundle_verifies_at_issue_time(self):
         rep = readiness.build(os.path.join(SAMPLE, "scan"))
         ev = rep["evidence"]
