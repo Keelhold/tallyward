@@ -4,8 +4,10 @@
 trust-page, export, meter, connectors, readiness-report, answers, deck, demo-10x."""
 from __future__ import annotations
 
+import base64
 import json
 import os
+import re
 import sys
 import time
 
@@ -317,10 +319,25 @@ def cmd_review(a) -> int:
         elif a.review_cmd == "policy":
             doc = rv.make_policy(signer, trust, delegate=a.delegate, subjects=a.subject, days=a.days,
                                  max_risk=a.max_risk)
+            pid = json.loads(base64.b64decode(doc["dsseEnvelope"]["payload"]))["predicate"]["policy_id"]
+            rv._write(os.path.join(d, "policies", pid + ".json"), doc)
+            print(f"signed policy {pid}: {a.delegate} may seal routine reports up to {a.max_risk} risk until "
+                  f"{json.loads(base64.b64decode(doc['dsseEnvelope']['payload']))['predicate']['expires']}, once a "
+                  f"second reviewer runs: tallyward review cosign {pid}")
+        elif a.review_cmd == "cosign":
+            if not re.fullmatch(r"P-\d{8}-[0-9a-f]{8}", a.policy_id):
+                return _err(f"{a.policy_id[:80]!r} is not a policy id (P-YYYYMMDD-xxxxxxxx)")
+            path = os.path.join(d, "policies", a.policy_id + ".json")
+            doc = rv.cosign_policy(rv._read(path), signer, trust)
             p = rv.open_policy(doc, trust)
-            rv._write(os.path.join(d, "policies", p["policy_id"] + ".json"), doc)
-            print(f"signed policy {p['policy_id']}: {a.delegate} may seal routine reports up to {a.max_risk} risk "
-                  f"for {', '.join(p['subjects'])} until {p['expires']}")
+            rv._write(path, doc)
+            print(f"co-signed policy {p['policy_id']} (issued by {p['signed_by']}): {p['delegate']} may seal routine "
+                  f"reports for {', '.join(p['subjects'])} until {p['expires']}")
+        elif a.review_cmd == "kel-trust":
+            with open(a.file, encoding="utf-8") as fh:
+                rv.set_kel_trust(trust, json.load(fh))
+            rv.save_trust(tp, trust)
+            print(f"scan evidence is now checked against the KEL keys in {a.file}")
         elif a.review_cmd == "seal":
             done, skipped = rv.seal_queue(d, signer)
             print(f"sealed {len(done)} report(s) under policy" + (": " + ", ".join(done) if done else ""))
@@ -561,6 +578,12 @@ def add_parsers(sub) -> None:
     x.add_argument("--subject", action="append", required=True, help="client (organization) it covers; repeat")
     x.add_argument("--days", type=int, default=90)
     x.add_argument("--max-risk", default="medium", choices=["none", "low", "medium"])
+    x = rs.add_parser("cosign", help="second reviewer: co-sign an owner's delegation policy (in force only then)")
+    signer_args(x)
+    x.add_argument("policy_id")
+    x = rs.add_parser("kel-trust", help="trust a producer's KEL keys (kel-public-keys.json or kel-trust.json) "
+                                        "for scan evidence; policies seal only evidence that verifies against them")
+    x.add_argument("file")
     x = rs.add_parser("seal", help="system: seal queued reports an active policy covers; the rest wait")
     signer_args(x)
     x = rs.add_parser("revoke", help="owner: revoke a delegation policy (one signed record)")
