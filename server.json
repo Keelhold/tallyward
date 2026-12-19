@@ -3,10 +3,6 @@
   "name": "io.github.Keelhold/tallyward",
   "title": "Tallyward",
   "description": "Read-only, offline tools: scan AI platform exports for agent inventory and control gaps, verify signed KEL evidence bundles and transparency-log proofs.",
-  "repository": {
-    "url": "https://github.com/Keelhold/tallyward",
-    "source": "github"
-  },
   "version": "0.3.0",
   "packages": [
     {

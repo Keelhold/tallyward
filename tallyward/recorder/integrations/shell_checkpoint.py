@@ -6,7 +6,7 @@ Works on bash, zsh, sh and PowerShell text, whichever agent produced it (Claude 
 script). It looks for what has actually gone wrong with agents:
 
 - destroying data: recursive deletes of roots or home, disk formats, dropping databases, deleting cloud volumes,
-  buckets, clusters or infrastructure (the 2025 Replit and 2026 PocketOS incidents were one command each);
+  buckets, clusters or infrastructure;
 - running code fetched from the internet (curl | sh, iwr | iex, base64 blobs into a shell);
 - reading or shipping secrets (cloud credentials, SSH keys, .env files, environment dumps sent off the machine);
 - rewriting history or bypassing review (force pushes to main, hard resets);

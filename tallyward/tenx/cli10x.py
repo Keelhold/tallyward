@@ -196,6 +196,22 @@ def cmd_connectors(a) -> int:
     return 0
 
 
+def cmd_agent_evidence(a) -> int:
+    from . import agent_evidence as ae
+    if not 0 < a.window <= 3600:
+        return _err("--window must be 1 to 3600 seconds")
+    try:
+        r = ae.run(a.cloudtrail, a.scan, a.out, a.keys, window_s=a.window)
+    except (OSError, ValueError, UnicodeDecodeError) as exc:
+        return _err(str(exc))
+    c, f = r["counts"], r["findings"]
+    print(f"{len(r['records'])} agent action(s) signed into {len(r['bundles'])} bundle(s) in {a.out}; "
+          f"{c['invocations']} invocation(s) seen; {len(f)} with nobody behind them")
+    if not c["invocations"]:
+        print("note: no InvokeAgent or InvokeAgentRuntime events: are data events on for the trail?")
+    return 0
+
+
 def cmd_readiness(a) -> int:
     from . import readiness
     from ..kel import core as kel
@@ -519,6 +535,16 @@ def add_parsers(sub) -> None:
     r.add_argument("--trust", help="kel-public-keys.json or kel-trust.json: verify the bundle while generating")
     r.add_argument("--title")
     r.set_defaults(func=cmd_readiness)
+
+    ae = sub.add_parser("agent-evidence", help="AWS agent actions from CloudTrail, joined to owner and person, "
+                                              "signed as KEL action receipts (offline)")
+    ae.add_argument("cloudtrail", nargs="+", help="CloudTrail files: trail .json / .json.gz or JSON lines "
+                                                  "(lookup-events output reads, but holds no data events)")
+    ae.add_argument("--scan", required=True, help="the --out folder of `tallyward scan` (owners and agent roles)")
+    ae.add_argument("--keys", required=True, help="KEL signing keys folder")
+    ae.add_argument("--out", default="agent-evidence")
+    ae.add_argument("--window", type=int, default=300, help="seconds before an action to look for who invoked it")
+    ae.set_defaults(func=cmd_agent_evidence)
 
     rv = sub.add_parser("review", help="human review of readiness reports: queue, batch sign-off, policies, "
                                        "opinions, sampling, verify")

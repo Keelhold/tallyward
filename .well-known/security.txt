@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: PolyForm-Small-Business-1.0.0
-# security.txt (RFC 9116) for Tallyward. Serve it at https://<project domain>/.well-known/security.txt
-# once the project has a domain; until then the Contact and Policy lines below are the way to report.
+# security.txt (RFC 9116) for Tallyward. Kept with the source; nothing here serves it (Pages deploys site/ only).
+# Contact matches invictra.dev/.well-known/security.txt; add Policy once invictra.dev/security/ is published.
 # Renew Expires before it passes (at most one year ahead).
-Contact: https://github.com/Keelhold/tallyward/security/advisories/new
-Policy: https://github.com/Keelhold/tallyward/blob/main/SECURITY.md
+Contact: mailto:security@invictra.dev
 Preferred-Languages: en
 Expires: 2027-12-01T00:00:00Z

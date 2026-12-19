@@ -28,7 +28,7 @@ SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "none": 4, "info": 
 DISCLAIMER = ("Framework and mapping-pack links are indicative, not a conformity assessment. They show which "
               "Tallyward checks relate to a requirement for the systems in the exports; they are not an audit "
               "opinion and no auditor has accepted them.")
-REPO = "github.com/Keelhold/tallyward"
+REPO = "invictra.dev"  # the project home, named in report footers
 FIX = {
     "TW-INV-01": "Export every platform that hosts AI agents and rerun the scan so the inventory is complete.",
     "TW-OWN-01": "Assign an active human owner to each listed agent in its platform; disable agents nobody claims.",
